@@ -56,7 +56,7 @@ export default function Editor() {
 
 function AdminPanel() {
   const {
-    birthday, updateBirthday, media, wishes, addMedia, updateMedia, removeMedia, addWish, removeWish, slug,
+    birthday, updateBirthday, media, wishes, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, slug,
   } = useBirthday();
   const { session } = useAuth();
   const [copied, setCopied] = useState(false);
@@ -169,6 +169,7 @@ function AdminPanel() {
 
       <section className="ed-section">
         <h3><span>04</span> Messages <em>{wishes.length}</em></h3>
+        <p className="hint">Anyone with the link can leave a wish from the birthday page. Hide or delete any message here.</p>
         <form
           className="msg-form"
           onSubmit={async (e) => {
@@ -192,9 +193,19 @@ function AdminPanel() {
         </form>
         <ul className="wish-list">
           {wishes.map((w) => (
-            <li key={w.id} className={`w-${w.color}`}>
-              <div><strong>{w.from || "Anonymous"}</strong><span>{w.text}</span></div>
-              <button className="del" onClick={() => confirm("Delete this message?") && removeWish(w.id)} aria-label="Delete message">×</button>
+            <li key={w.id} className={`w-${w.color} ${w.hidden ? "is-hidden" : ""}`}>
+              <div>
+                <strong>{w.from || "Anonymous"}{w.hidden && <em className="hidden-badge">Hidden</em>}</strong>
+                <span>{w.text}</span>
+              </div>
+              <div className="wish-actions">
+                <button
+                  className="wish-toggle"
+                  onClick={() => setWishHidden(w.id, !w.hidden)}
+                  title={w.hidden ? "Show on the slideshow again" : "Hide from the slideshow"}
+                >{w.hidden ? "Show" : "Hide"}</button>
+                <button className="del" onClick={() => confirm("Delete this message for good?") && removeWish(w.id)} aria-label="Delete message">×</button>
+              </div>
             </li>
           ))}
         </ul>

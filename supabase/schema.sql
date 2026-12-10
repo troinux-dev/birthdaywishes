@@ -162,3 +162,32 @@ end $$;
 --   insert into public.admins (email) values ('you@example.com');
 -- and create the same user under Authentication → Users → Add user.
 -- ════════════════════════════════════════════════════════════════
+-- Guest wishes: anyone with a birthday's link can post a wish (no login). Admins can hide or delete any wish.
+alter table public.wishes add column if not exists hidden boolean not null default false;
+
+drop policy if exists "wishes public read" on public.wishes;
+create policy "wishes public read" on public.wishes for select to anon, authenticated
+  using (not hidden or (select public.is_admin()));
+
+drop policy if exists "wishes guest insert" on public.wishes;
+create policy "wishes guest insert" on public.wishes for insert to anon, authenticated
+  with check (not hidden);
+
+-- Spam brake for guests (admins are exempt): 30 wishes per birthday per 10 minutes, 1000 in total.
+create or replace function public.wishes_guest_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then return new; end if;
+  if (select count(*) from public.wishes
+      where birthday_id = new.birthday_id and created_at > now() - interval '10 minutes') >= 30 then
+    raise exception 'Lots of wishes are arriving right now. Please try again in a few minutes.';
+  end if;
+  if (select count(*) from public.wishes where birthday_id = new.birthday_id) >= 1000 then
+    raise exception 'This birthday has reached its wish limit.';
+  end if;
+  new.created_at := now();  -- guests can't backdate wishes
+  return new;
+end $$;
+drop trigger if exists wishes_guest_guard on public.wishes;
+create trigger wishes_guest_guard before insert on public.wishes
+  for each row execute function public.wishes_guest_guard();

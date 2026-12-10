@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useBirthday, type MediaView } from "@/components/BirthdayProvider";
 import { Backdrop } from "@/components/Decor";
+import WishComposer from "@/components/WishComposer";
 import type { Wish } from "@/lib/types";
 
 const SLIDE_MS = 7000; // how long a photo or message stays up
@@ -10,12 +11,16 @@ const SLIDE_MS = 7000; // how long a photo or message stays up
 type Slide = { type: "media"; m: MediaView } | { type: "wish"; w: Wish };
 
 export default function SlideshowPage() {
-  const { ready, settings, media, wishes, setEditorOpen } = useBirthday();
+  const { ready, settings, media, wishes } = useBirthday();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [composing, setComposing] = useState(false);
+  const [jumpToNewest, setJumpToNewest] = useState(false);
+  const visibleWishes = useMemo(() => wishes.filter((w) => !w.hidden), [wishes]);
 
   // Alternate photos/videos and messages.
   const slides = useMemo<Slide[]>(() => {
+    const wishes = visibleWishes;
     const out: Slide[] = [];
     const n = Math.max(media.length, wishes.length);
     for (let k = 0; k < n; k++) {
@@ -23,7 +28,7 @@ export default function SlideshowPage() {
       if (k < wishes.length) out.push({ type: "wish", w: wishes[k] });
     }
     return out;
-  }, [media, wishes]);
+  }, [media, visibleWishes]);
 
   const count = slides.length;
   const idx = count ? i % count : 0;
@@ -40,17 +45,33 @@ export default function SlideshowPage() {
     }
   }, [upcoming]);
 
+  // Arriving from "Leave a wish" on the celebrate page (?new=1): jump to the newest wish.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("new")) {
+      setJumpToNewest(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
+  // After a guest sends a wish, show it straight away.
+  useEffect(() => {
+    if (!jumpToNewest || !visibleWishes.length) return;
+    const newest = visibleWishes[visibleWishes.length - 1];
+    const k = slides.findIndex((sl) => sl.type === "wish" && sl.w.id === newest.id);
+    if (k >= 0) { setI(k); setJumpToNewest(false); }
+  }, [jumpToNewest, visibleWishes, slides]);
+
   // Auto-advance. Videos advance when they finish (see onEnded below).
   useEffect(() => {
-    if (paused || count < 2 || slide?.type === "media" && slide.m.kind === "video") return;
+    if (paused || composing || count < 2 || slide?.type === "media" && slide.m.kind === "video") return;
     const t = setTimeout(next, SLIDE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, paused, count, slide]);
+  }, [idx, paused, composing, count, slide]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, textarea")) return;
+      if (composing || (e.target as HTMLElement).closest("input, textarea")) return;
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === " ") { e.preventDefault(); setPaused((p) => !p); }
@@ -58,16 +79,16 @@ export default function SlideshowPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count]);
+  }, [count, composing]);
 
   return (
     <main className={`stage show ${ready ? "is-ready" : ""}`}>
       <Backdrop />
 
       {ready && count === 0 && (
-        <button className="show-empty" onClick={() => setEditorOpen(true)}>
-          <strong>Nothing here yet</strong>
-          <span>Open Customize to add messages, photos and videos for {settings.firstName || "the birthday star"}.</span>
+        <button className="show-empty" onClick={() => setComposing(true)}>
+          <strong>Be the first to leave a wish</strong>
+          <span>Tap here to write a birthday message for {settings.firstName || "the birthday star"}. It appears on this screen straight away.</span>
         </button>
       )}
 
@@ -106,6 +127,14 @@ export default function SlideshowPage() {
       <header className="show-title">
         Happy Birthday, <em>{settings.firstName}</em>
       </header>
+
+      {ready && (
+        <button className="leave-wish" onClick={() => setComposing(true)}>
+          <span aria-hidden>✍️</span> Leave a wish
+        </button>
+      )}
+
+      {composing && <WishComposer onClose={() => setComposing(false)} onSent={() => setJumpToNewest(true)} />}
 
       {count > 1 && (
         <>

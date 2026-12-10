@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useBirthday } from "@/components/BirthdayProvider";
 import { useBasePath } from "@/lib/links";
+import WishComposer from "@/components/WishComposer";
 import { fireCannons } from "@/components/Confetti";
 import { Backdrop, Balloons, Bunting } from "@/components/Decor";
 
 export default function CelebratePage() {
   const { ready, settings, media, slug } = useBirthday();
   const base = useBasePath(slug);
+  const router = useRouter();
+  const [composing, setComposing] = useState(false);
   const fired = useRef(false);
   const balloonImages = useMemo(
     () => media.filter((m) => m.kind === "image" && m.inBalloons).map((m) => m.url),
@@ -60,13 +64,17 @@ export default function CelebratePage() {
             </>
           ) : settings.tagline}
         </p>
-        <Link href={`${base}/wishes`} className="cta">
-          Start the slideshow
-          <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-        </Link>
+        <div className="hero-actions">
+          <Link href={`${base}/wishes`} className="cta">
+            Start the slideshow
+            <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </Link>
+          <button className="ghost hero-wish" onClick={() => setComposing(true)}>✍️ Leave a wish</button>
+        </div>
       </section>
 
       <p className="pop-hint">tap a balloon to pop it</p>
+      {composing && <WishComposer onClose={() => setComposing(false)} onSent={() => router.push(`${base}/wishes?new=1`)} />}
     </main>
   );
 }
