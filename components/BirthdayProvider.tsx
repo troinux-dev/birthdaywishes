@@ -29,6 +29,7 @@ type Ctx = {
   removeMedia: (m: MediaView) => Promise<void>;
   addWish: (w: { from: string; text: string; color: WishColor }) => Promise<string | null>;
   removeWish: (id: string) => Promise<void>;
+  setWishHidden: (id: string, hidden: boolean) => Promise<void>;
   editorOpen: boolean;
   setEditorOpen: (open: boolean) => void;
 };
@@ -79,7 +80,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       sb.from("media").select("*").eq("birthday_id", id).order("created_at"),
     ]);
     if (w.error || m.error) { setError((w.error || m.error)!.message); setStatus("error"); return; }
-    setWishes((w.data ?? []).map((r) => ({ id: r.id, from: r.from_name, text: r.body, color: r.color, createdAt: r.created_at })));
+    setWishes((w.data ?? []).map((r) => ({ id: r.id, from: r.from_name, text: r.body, color: r.color, createdAt: r.created_at, hidden: !!r.hidden })));
     setMedia((m.data ?? []).map((r) => ({
       id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, createdAt: r.created_at,
       url: sb.storage.from(MEDIA_BUCKET).getPublicUrl(r.path).data.publicUrl,
@@ -110,7 +111,9 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
         .on("postgres_changes", { event: "*", schema: "public", table: "wishes", filter: `birthday_id=eq.${b.id}` }, bump)
         .on("postgres_changes", { event: "*", schema: "public", table: "media", filter: `birthday_id=eq.${b.id}` }, bump)
         .subscribe();
-      const poll = setInterval(loadBirthday, 30000);
+      // Fallback refresh: picks up name/theme changes and wishes an admin hid
+      // (hidden rows stop being sent to visitors, so no realtime event reaches them).
+      const poll = setInterval(() => { loadBirthday(); loadContent(b.id); }, 30000);
       cleanup = () => { sb.removeChannel(channel); clearInterval(poll); clearTimeout(t); };
     })();
     return () => { cancelled = true; cleanup(); };
@@ -190,6 +193,12 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     return error ? error.message : null;
   }, [refresh]);
 
+  const setWishHidden = useCallback(async (id: string, hidden: boolean) => {
+    const { error } = await supabase().from("wishes").update({ hidden }).eq("id", id);
+    if (error) alert(error.message);
+    await refresh();
+  }, [refresh]);
+
   const removeWish = useCallback(async (id: string) => {
     const { error } = await supabase().from("wishes").delete().eq("id", id);
     if (error) alert(error.message);
@@ -207,7 +216,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     <BirthdayCtx.Provider
       value={{
         status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
-        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, editorOpen, setEditorOpen,
+        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, editorOpen, setEditorOpen,
       }}
     >
       {children}

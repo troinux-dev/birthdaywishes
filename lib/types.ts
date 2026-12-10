@@ -17,6 +17,7 @@ export type Wish = {
   text: string;
   color: WishColor;
   createdAt: string;
+  hidden: boolean;
 };
 
 export type MediaView = {
