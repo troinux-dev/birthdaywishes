@@ -33,6 +33,11 @@ create table if not exists public.birthdays (
   updated_at timestamptz not null default now()
 );
 
+-- Visual theme of the birthday site (see lib/themes.ts).
+alter table public.birthdays add column if not exists theme text not null default 'midnight';
+alter table public.birthdays drop constraint if exists birthdays_theme_check;
+alter table public.birthdays add constraint birthdays_theme_check check (theme in ('midnight', 'sky', 'sunset'));
+
 create or replace function public.slug_part(t text)
 returns text language sql immutable set search_path = public, extensions as $$
   select regexp_replace(lower(extensions.unaccent(coalesce(t, ''))), '[^a-z0-9]', '', 'g');

@@ -43,14 +43,16 @@ export function shareDescription(b: Birthday | null) {
 const fontDir = (pkg: string) => join(process.cwd(), "node_modules", "@fontsource", pkg, "files");
 
 export async function ogFonts() {
-  const [serifItalic, serif, sans] = await Promise.all([
+  const [serifItalic, serif, sans, cartoon] = await Promise.all([
     readFile(join(fontDir("fraunces"), "fraunces-latin-800-italic.woff")),
     readFile(join(fontDir("fraunces"), "fraunces-latin-600-normal.woff")),
     readFile(join(fontDir("dm-sans"), "dm-sans-latin-700-normal.woff")),
+    readFile(join(fontDir("luckiest-guy"), "luckiest-guy-latin-400-normal.woff")),
   ]);
   return [
     { name: "Fraunces", data: serifItalic, weight: 800 as const, style: "italic" as const },
     { name: "Fraunces", data: serif, weight: 600 as const, style: "normal" as const },
     { name: "DM Sans", data: sans, weight: 700 as const, style: "normal" as const },
+    { name: "Luckiest Guy", data: cartoon, weight: 400 as const, style: "normal" as const },
   ];
 }

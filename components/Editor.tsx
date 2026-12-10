@@ -6,6 +6,7 @@ import { NewPasswordForm, SignInForm, useAuth } from "./AuthProvider";
 import { isConfigured as configured, supabase } from "@/lib/supabase";
 import { ageFor, WISH_COLORS, type WishColor } from "@/lib/types";
 import { shareUrl } from "@/lib/links";
+import ThemePicker from "./ThemePicker";
 
 export default function Editor() {
   const { editorOpen, setEditorOpen } = useBirthday();
@@ -112,7 +113,12 @@ function AdminPanel() {
       </section>
 
       <section className="ed-section">
-        <h3><span>02</span> Photos &amp; videos <em>{media.length}</em></h3>
+        <h3><span>02</span> Theme</h3>
+        <ThemePicker value={birthday.theme} onChange={(theme) => updateBirthday({ theme })} />
+      </section>
+
+      <section className="ed-section">
+        <h3><span>03</span> Photos &amp; videos <em>{media.length}</em></h3>
         <div
           className={`drop ${drag ? "drag" : ""}`}
           onClick={() => fileRef.current?.click()}
@@ -162,7 +168,7 @@ function AdminPanel() {
       </section>
 
       <section className="ed-section">
-        <h3><span>03</span> Messages <em>{wishes.length}</em></h3>
+        <h3><span>04</span> Messages <em>{wishes.length}</em></h3>
         <form
           className="msg-form"
           onSubmit={async (e) => {

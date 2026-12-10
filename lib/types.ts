@@ -8,6 +8,7 @@ export type Birthday = {
   lastName: string;
   birthDate: string; // yyyy-mm-dd
   tagline: string; // "{age}" is replaced with the age
+  theme: string; // see lib/themes.ts
 };
 
 export type Wish = {
@@ -32,7 +33,7 @@ export type MediaView = {
 export function birthdayFromRow(r: any): Birthday {
   return {
     id: r.id, slug: r.slug, firstName: r.first_name, lastName: r.last_name,
-    birthDate: r.birth_date, tagline: r.tagline,
+    birthDate: r.birth_date, tagline: r.tagline, theme: r.theme ?? "midnight",
   };
 }
 
