@@ -32,7 +32,7 @@ You still need to do this once in the Supabase dashboard:
    ```
 3. **Turn off public sign-ups.** Go to **Authentication → Sign In / Providers** and switch off *Allow new users to sign up*. Leave Email on and Google off.
 4. **Set the URLs.** Go to **Authentication → URL Configuration**:
-   - Site URL: `https://celestial-olive-fish-72.hostingersite.com` (change it when you connect your own domain)
+   - Site URL: `https://birthdaywishes.bonhanegroup.com`
    - Redirect URLs: add `http://localhost:3000` for local development
 
 The publishable key in `.env.production` is public by design, and Row Level Security protects the data.
@@ -40,26 +40,38 @@ The publishable key in `.env.production` is public by design, and Row Level Secu
 
 ## Hostinger (Node.js web app)
 
-The site deploys from `main` of this repo.
+Live at **https://birthdaywishes.bonhanegroup.com**, deployed from `main` of this repo.
 
 | Setting | Value |
 |---|---|
-| Framework | Next.js |
-| Node version | 22.x (20.9 or newer is required) |
-| Install | `npm install` |
-| Build | `npm run build` |
-| Start | `npm start` |
-| Env vars | Already in `.env.production`. Anything set in hPanel overrides it. |
+| Source | GitHub → `troinux-dev/birthdaywishes`, branch `main` (auto-deploys on every push) |
+| Framework / app type | Next.js (`next`) |
+| Node.js version | 22 (20.9 or newer is required) |
+| Root directory | `/` (package.json is at the top level) |
+| Package manager | npm |
+| Build script | `build` |
+| Output directory | `.next` |
+| Entry file | not used for Next.js |
+| Environment variables | none needed: the public Supabase URL and key are in `.env.production`. Set them in hPanel only to override. |
+
+How it runs: Hostinger turns on Next.js `output: "standalone"` itself by wrapping `next.config.ts`
+(keep that file a plain object export, not a function), builds, and starts the standalone server.
+The share-image fonts live in `assets/og-fonts/` and are traced into the standalone build.
+Tested locally with the same setup (production `npm ci`, standalone build, `node .next/standalone/server.js`).
+
+First-time setup in hPanel: **Websites → birthdaywishes.bonhanegroup.com → Manage → Advanced → Git →
+Connect GitHub** (install the Hostinger GitHub App on this repo). After the app is running, remove the
+placeholder `default.php` from the site's files if it's still there.
 
 ### Subdomains per birthday (optional, needs your own domain)
 
 1. Connect your own domain to the Hostinger app.
 2. Add a wildcard DNS record `*` that points to the same place as the main domain. If hPanel doesn't allow a wildcard for Node.js apps, add a subdomain per birthday instead.
-3. Set `NEXT_PUBLIC_ROOT_DOMAIN=yourdomain.com` (in `.env.production` or hPanel) and redeploy.
+3. Set `NEXT_PUBLIC_ROOT_DOMAIN=birthdaywishes.bonhanegroup.com` (in `.env.production` or hPanel) and redeploy.
    The dashboard then shows `19861210thandeka.yourdomain.com` links.
    `proxy.ts` routes `19861210thandeka.yourdomain.com/…` to `/b/19861210thandeka/…`.
 
-Until then, the `/b/<slug>` links work everywhere, including on the `hostingersite.com` address.
+Until then, links look like `https://birthdaywishes.bonhanegroup.com/b/19861210thandeka`.
 
 ## Using it
 
