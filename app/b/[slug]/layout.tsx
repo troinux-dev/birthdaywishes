@@ -1,41 +1,30 @@
-"use client";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import BirthdayShell from "@/components/BirthdayShell";
+import { fetchBirthday, shareDescription, shareTitle } from "@/lib/server";
 
-import { useParams } from "next/navigation";
-import { BirthdayProvider, useBirthday } from "@/components/BirthdayProvider";
-import Controls from "@/components/Controls";
-import Editor from "@/components/Editor";
-import { Backdrop } from "@/components/Decor";
+type Props = { params: Promise<{ slug: string }>; children: React.ReactNode };
 
-export default function BirthdayLayout({ children }: { children: React.ReactNode }) {
-  const { slug } = useParams<{ slug: string }>();
-  return (
-    <BirthdayProvider slug={decodeURIComponent(slug).toLowerCase()}>
-      <Gate>{children}</Gate>
-    </BirthdayProvider>
-  );
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { slug } = await params;
+  const b = await fetchBirthday(slug);
+  const title = shareTitle(b);
+  const description = shareDescription(b);
+  // Absolute base for the share image, from the host the visitor used (works for subdomains too).
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000").split(",")[0].trim();
+  const proto = (h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")).split(",")[0].trim();
+  return {
+    metadataBase: new URL(`${proto}://${host}`),
+    title,
+    description,
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+    robots: { index: false, follow: false }, // personal pages: keep out of search engines
+  };
 }
 
-function Gate({ children }: { children: React.ReactNode }) {
-  const { status, error } = useBirthday();
-
-  if (status === "not-found" || status === "error") {
-    return (
-      <main className="stage notice-page">
-        <Backdrop />
-        <div className="notice-card">
-          <p className="kicker">{status === "not-found" ? "Hmm" : "Something went wrong"}</p>
-          <h1>{status === "not-found" ? "We couldn’t find this birthday" : "Couldn’t load this page"}</h1>
-          <p>{status === "not-found" ? "Check the link you were sent. It looks like 19861210thandeka." : error}</p>
-        </div>
-      </main>
-    );
-  }
-
-  return (
-    <>
-      {children}
-      <Controls />
-      <Editor />
-    </>
-  );
+export default async function BirthdayLayout({ params, children }: Props) {
+  const { slug } = await params;
+  return <BirthdayShell slug={decodeURIComponent(slug).toLowerCase()}>{children}</BirthdayShell>;
 }

@@ -31,6 +31,15 @@ export default function SlideshowPage() {
   const next = () => setI((v) => (v + 1) % Math.max(count, 1));
   const prev = () => setI((v) => (v - 1 + count) % Math.max(count, 1));
 
+  // Load the next photo/video ahead of time so slides don't pop in on a slow connection.
+  const upcoming = count > 1 ? slides[(idx + 1) % count] : undefined;
+  useEffect(() => {
+    if (upcoming?.type === "media" && upcoming.m.kind === "image") {
+      const img = new Image();
+      img.src = upcoming.m.url;
+    }
+  }, [upcoming]);
+
   // Auto-advance. Videos advance when they finish (see onEnded below).
   useEffect(() => {
     if (paused || count < 2 || slide?.type === "media" && slide.m.kind === "video") return;
@@ -88,6 +97,10 @@ export default function SlideshowPage() {
             </div>
           )}
         </div>
+      )}
+
+      {upcoming?.type === "media" && upcoming.m.kind === "video" && (
+        <video key={upcoming.m.id} src={upcoming.m.url} preload="auto" muted playsInline className="preload" aria-hidden />
       )}
 
       <header className="show-title">

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
+import { prepareImage } from "@/lib/image";
 import { ageFor, birthdayFromRow, type Birthday, type MediaView, type Wish, type WishColor } from "@/lib/types";
 
 export type { MediaView } from "@/lib/types";
@@ -136,9 +137,15 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     if (!b) return ["Birthday not loaded"];
     const sb = supabase();
     const errors: string[] = [];
-    for (const f of files) {
-      const kind = f.type.startsWith("video/") ? "video" : f.type.startsWith("image/") ? "image" : null;
+    for (const original of files) {
+      let f = original;
+      const kind = f.type.startsWith("video/") ? "video"
+        : f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name) ? "image" : null;
       if (!kind) { errors.push(`${f.name}: not an image or video`); continue; }
+      if (kind === "image") {
+        try { f = await prepareImage(f); }
+        catch (e) { errors.push(`${f.name}: ${(e as Error).message}`); continue; }
+      }
       if (f.size > MAX_FILE_MB * 1024 * 1024) { errors.push(`${f.name}: files must be under ${MAX_FILE_MB} MB`); continue; }
       if (kind === "video") {
         const d = await videoDuration(f);
