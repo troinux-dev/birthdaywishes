@@ -23,7 +23,7 @@ export default function Editor() {
   return (
     <>
       <div className={`scrim ${editorOpen ? "show" : ""}`} onClick={() => setEditorOpen(false)} />
-      <aside className={`editor ${editorOpen ? "open" : ""}`} aria-hidden={!editorOpen} aria-label="Customize">
+      <aside className={`editor ${editorOpen ? "open" : ""}`} aria-hidden={!editorOpen} inert={!editorOpen} aria-label="Customize">
         <header className="editor-head">
           <div>
             <p className="kicker">{isAdmin ? "Customize" : "Admin"}</p>

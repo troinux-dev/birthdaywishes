@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBirthday } from "./BirthdayProvider";
 import { useAuth } from "./AuthProvider";
 import { ROOT_DOMAIN, useBasePath } from "@/lib/links";
@@ -19,7 +19,7 @@ export default function Controls() {
   const { editorOpen, setEditorOpen, slug } = useBirthday();
   const { isAdmin } = useAuth();
   const base = useBasePath(slug);
-  const PAGES = [base || "/", `${base}/wishes`];
+  const PAGES = useMemo(() => [base || "/", `${base}/wishes`], [base]);
   const [idle, setIdle] = useState(false);
   const [isFs, setIsFs] = useState(false);
   const idx = path.endsWith("/wishes") ? 1 : 0;
