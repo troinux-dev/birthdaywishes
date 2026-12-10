@@ -49,3 +49,12 @@ export function ageFor(birthDate: string, today = new Date()): number {
   const year = days < -182 ? thisYear - 1 : days > 182 ? thisYear + 1 : thisYear;
   return Math.max(0, year - y);
 }
+
+/** Whole days until the next birthday (0 = today). */
+export function daysUntil(birthDate: string, today = new Date()): number {
+  const [, m, d] = birthDate.split("-").map(Number);
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let next = new Date(t.getFullYear(), m - 1, d);
+  if (next < t) next = new Date(t.getFullYear() + 1, m - 1, d);
+  return Math.round((next.getTime() - t.getTime()) / 86400000);
+}

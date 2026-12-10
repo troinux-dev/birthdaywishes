@@ -6,7 +6,7 @@ import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider"
 import { Backdrop, Bunting } from "@/components/Decor";
 import { fireConfetti } from "@/components/Confetti";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
-import { ageFor, birthdayFromRow, type Birthday } from "@/lib/types";
+import { ageFor, birthdayFromRow, daysUntil, type Birthday } from "@/lib/types";
 import { shareUrl } from "@/lib/links";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -106,19 +106,21 @@ function Dashboard({ email }: { email: string }) {
       </form>
 
       <section className="panel">
-        <h2>Birthday pages <em>{list?.length ?? ""}</em></h2>
+        <h2>Birthday pages <em>{list?.length ?? ""}</em><small className="sort-note">Soonest first</small></h2>
         {list === null ? <p className="hint">Loading…</p> : list.length === 0 ? (
           <p className="hint">No birthdays yet. Create the first one above.</p>
         ) : (
           <ul className="bday-list">
-            {list.map((b) => {
+            {[...list].sort((a, b) => daysUntil(a.birthDate) - daysUntil(b.birthDate)).map((b) => {
+              const days = daysUntil(b.birthDate);
+              const badge = days === 0 ? "Today 🎉" : days === 1 ? "Tomorrow" : days <= 30 ? `In ${days} days` : null;
               const [y, m, d] = b.birthDate.split("-").map(Number);
               const url = shareUrl(b.slug);
               return (
                 <li key={b.id}>
                   <div className="bday-date"><b>{d}</b><span>{MONTHS[m - 1]}</span></div>
                   <div className="bday-main">
-                    <strong>{b.firstName} {b.lastName}</strong>
+                    <strong>{b.firstName} {b.lastName}{badge && <em className={`soon ${days === 0 ? "today" : ""}`}>{badge}</em>}</strong>
                     <span>Turning {ageFor(b.birthDate)} · born {y}</span>
                     <code>{url.replace(/^https?:\/\//, "")}</code>
                   </div>

@@ -799,6 +799,11 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 1px; 
   .bday-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }
 
+video.preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bday-main .soon { margin-left: 10px; padding: 2px 9px; border-radius: 99px; font-style: normal; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 2px; background: rgba(245, 207, 122, 0.16); color: var(--gold-1); }
+.bday-main .soon.today { background: var(--pink); color: #fff; }
+.panel h2 .sort-note { margin-left: auto; font-family: var(--sans); font-size: 0.75rem; font-weight: 500; color: rgba(255, 246, 228, 0.45); }
+
 /* ───────────── Confetti canvas ───────────── */
 .confetti-canvas { position: fixed; inset: 0; z-index: 45; pointer-events: none; width: 100vw; height: 100vh; }
 
