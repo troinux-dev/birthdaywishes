@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { MAX_FILE_MB, MAX_VIDEO_SECONDS, useBirthday } from "./BirthdayProvider";
+import { NewPasswordForm, SignInForm, useAuth } from "./AuthProvider";
+import { isConfigured as configured, supabase } from "@/lib/supabase";
+import { ageFor, WISH_COLORS, type WishColor } from "@/lib/types";
+import { shareUrl } from "@/lib/links";
+
+export default function Editor() {
+  const { editorOpen, setEditorOpen } = useBirthday();
+  const { session, isAdmin, recovery } = useAuth();
+
+  useEffect(() => { if (recovery) setEditorOpen(true); }, [recovery, setEditorOpen]);
+
+  useEffect(() => {
+    if (!editorOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setEditorOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editorOpen, setEditorOpen]);
+
+  return (
+    <>
+      <div className={`scrim ${editorOpen ? "show" : ""}`} onClick={() => setEditorOpen(false)} />
+      <aside className={`editor ${editorOpen ? "open" : ""}`} aria-hidden={!editorOpen} inert={!editorOpen} aria-label="Customize">
+        <header className="editor-head">
+          <div>
+            <p className="kicker">{isAdmin ? "Customize" : "Admin"}</p>
+            <h2>{isAdmin ? "Make it theirs" : "Sign in to edit"}</h2>
+          </div>
+          <button className="x" onClick={() => setEditorOpen(false)} aria-label="Close">×</button>
+        </header>
+
+        {!configured ? (
+          <section className="ed-section">
+            <p className="hint">Supabase isn’t configured. Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> to the environment and rebuild.</p>
+          </section>
+        ) : recovery && session ? (
+          <section className="ed-section"><NewPasswordForm /></section>
+        ) : !session ? (
+          <section className="ed-section"><SignInForm /></section>
+        ) : !isAdmin ? (
+          <section className="ed-section">
+            <p className="hint">You’re signed in as <strong>{session.user.email}</strong>, but this email isn’t on the admin list yet. Add it to the <code>admins</code> table in Supabase.</p>
+            <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
+          </section>
+        ) : (
+          <AdminPanel />
+        )}
+      </aside>
+    </>
+  );
+}
+
+function AdminPanel() {
+  const {
+    birthday, updateBirthday, media, wishes, addMedia, updateMedia, removeMedia, addWish, removeWish, slug,
+  } = useBirthday();
+  const { session } = useAuth();
+  const [copied, setCopied] = useState(false);
+
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [drag, setDrag] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState("");
+  const [from, setFrom] = useState("");
+  const [color, setColor] = useState<WishColor>("pink");
+
+  if (!birthday) return null;
+  const link = shareUrl(slug);
+
+  const upload = async (files: FileList | File[] | null) => {
+    if (!files || !files.length) return;
+    setBusy(true);
+    setErrors(await addMedia(Array.from(files)));
+    setBusy(false);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  return (
+    <>
+      <section className="ed-section">
+        <h3><span>01</span> The birthday star</h3>
+        <div className="row2">
+          <label>First name
+            <input value={birthday.firstName} maxLength={60} onChange={(e) => updateBirthday({ firstName: e.target.value })} />
+          </label>
+          <label>Surname
+            <input value={birthday.lastName} maxLength={60} onChange={(e) => updateBirthday({ lastName: e.target.value })} />
+          </label>
+        </div>
+        <label>Date of birth
+          <input type="date" value={birthday.birthDate} max={new Date().toISOString().slice(0, 10)}
+            onChange={(e) => e.target.value && updateBirthday({ birthDate: e.target.value })} />
+          <small>Turning <strong>{ageFor(birthday.birthDate)}</strong>. The age is worked out from the date.</small>
+        </label>
+        <label>Tagline
+          <input value={birthday.tagline} maxLength={160} onChange={(e) => updateBirthday({ tagline: e.target.value })} />
+          <small>Write <code>{"{age}"}</code> where the age should appear. Changes save automatically.</small>
+        </label>
+        <div className="share-box">
+          <small>Share link</small>
+          <div>
+            <code>{link.replace(/^https?:\/\//, "")}</code>
+            <button type="button" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="ed-section">
+        <h3><span>02</span> Photos &amp; videos <em>{media.length}</em></h3>
+        <div
+          className={`drop ${drag ? "drag" : ""}`}
+          onClick={() => fileRef.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
+        >
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+          <strong>{busy ? "Uploading…" : "Drop photos & short videos"}</strong>
+          <small>or click to browse · up to {MAX_FILE_MB} MB · videos up to {MAX_VIDEO_SECONDS}s</small>
+          <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => upload(e.target.files)} />
+        </div>
+        {errors.length > 0 && <ul className="errors">{errors.map((er) => <li key={er}>{er}</li>)}</ul>}
+
+        {media.length > 0 && (
+          <ul className="media-list">
+            {media.map((m) => (
+              <li key={m.id}>
+                <div className="thumb">
+                  {m.kind === "image"
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={m.url} alt="" />
+                    : <video src={m.url} muted playsInline preload="metadata" />}
+                  {m.kind === "video" && <span className="badge">▶</span>}
+                </div>
+                <div className="media-meta">
+                  <input
+                    key={m.id + m.caption}
+                    defaultValue={m.caption}
+                    maxLength={120}
+                    placeholder="Add a caption…"
+                    onBlur={(e) => e.target.value !== m.caption && updateMedia(m.id, { caption: e.target.value })}
+                    onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+                  />
+                  {m.kind === "image" && (
+                    <label className="check">
+                      <input type="checkbox" checked={m.inBalloons} onChange={(e) => updateMedia(m.id, { inBalloons: e.target.checked })} />
+                      Float in a balloon
+                    </label>
+                  )}
+                </div>
+                <button className="del" onClick={() => confirm("Delete this file?") && removeMedia(m)} aria-label="Remove">×</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="ed-section">
+        <h3><span>03</span> Messages <em>{wishes.length}</em></h3>
+        <form
+          className="msg-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!msg.trim()) return;
+            const err = await addWish({ text: msg.trim(), from: from.trim(), color });
+            if (err) alert(err);
+            else { setMsg(""); setFrom(""); }
+          }}
+        >
+          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Write a birthday message…" maxLength={400} rows={3} />
+          <div className="msg-row">
+            <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="From (optional)" maxLength={60} />
+            <div className="swatches">
+              {WISH_COLORS.map((c) => (
+                <button key={c} type="button" aria-label={c} className={`swatch s-${c} ${c === color ? "on" : ""}`} onClick={() => setColor(c)} />
+              ))}
+            </div>
+          </div>
+          <button type="submit" className="add-btn" disabled={!msg.trim()}>Add message</button>
+        </form>
+        <ul className="wish-list">
+          {wishes.map((w) => (
+            <li key={w.id} className={`w-${w.color}`}>
+              <div><strong>{w.from || "Anonymous"}</strong><span>{w.text}</span></div>
+              <button className="del" onClick={() => confirm("Delete this message?") && removeWish(w.id)} aria-label="Delete message">×</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="ed-section quiet">
+        <p className="hint">Shortcuts: <kbd>F</kbd> fullscreen · <kbd>E</kbd> customize · <kbd>←</kbd><kbd>→</kbd> previous / next · <kbd>Space</kbd> pause slideshow</p>
+        <p className="hint">Signed in as {session?.user.email} · <a href="/">All birthdays</a></p>
+        <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
+      </section>
+    </>
+  );
+}

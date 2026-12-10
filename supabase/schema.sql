@@ -1,0 +1,159 @@
+-- ════════════════════════════════════════════════════════════════
+-- Birthday Wishes: Supabase schema (one page per birthday person)
+-- Paste into Supabase → SQL Editor → Run. Safe to run again.
+-- ════════════════════════════════════════════════════════════════
+
+create extension if not exists unaccent with schema extensions;
+
+-- ── Admins ───────────────────────────────────────────────────────
+-- Only emails in this table can create or edit birthdays. Visitors don't log in.
+create table if not exists public.admins (email text primary key);
+alter table public.admins enable row level security;  -- no policies: hidden from the API
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.admins
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- ── Birthdays (one row per person / page) ────────────────────────
+-- slug = yyyyMMdd + first name, e.g. 19861210thandeka → 19861210thandeka.yourdomain.com
+create table if not exists public.birthdays (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique
+    check (slug ~ '^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 63),
+  first_name text not null check (char_length(first_name) between 1 and 60),
+  last_name text not null default '' check (char_length(last_name) <= 60),
+  birth_date date not null,
+  tagline text not null default 'Here''s to {age} years of being amazing!' check (char_length(tagline) <= 160),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function public.slug_part(t text)
+returns text language sql immutable set search_path = public, extensions as $$
+  select regexp_replace(lower(extensions.unaccent(coalesce(t, ''))), '[^a-z0-9]', '', 'g');
+$$;
+
+-- Builds the slug on insert (yyyyMMdd + first name). If it's taken, adds the
+-- surname, then -2, -3… The slug never changes afterwards, so shared links keep working.
+create or replace function public.birthdays_set_slug()
+returns trigger language plpgsql set search_path = public as $$
+declare base text; candidate text; n int := 1;
+begin
+  if tg_op = 'UPDATE' then
+    new.slug := old.slug;
+    new.updated_at := now();
+    return new;
+  end if;
+  base := to_char(new.birth_date, 'YYYYMMDD') || left(public.slug_part(new.first_name), 40);
+  if base = to_char(new.birth_date, 'YYYYMMDD') then base := base || 'birthday'; end if;
+  candidate := base;
+  if exists (select 1 from public.birthdays where slug = candidate) and public.slug_part(new.last_name) <> '' then
+    candidate := left(base || public.slug_part(new.last_name), 60);
+  end if;
+  while exists (select 1 from public.birthdays where slug = candidate) loop
+    n := n + 1;
+    candidate := left(base, 58) || '-' || n;
+  end loop;
+  new.slug := candidate;
+  return new;
+end $$;
+
+drop trigger if exists birthdays_set_slug on public.birthdays;
+create trigger birthdays_set_slug before insert or update on public.birthdays
+  for each row execute function public.birthdays_set_slug();
+
+-- Visitors can open a birthday by its slug, but can't list everyone's birthdays.
+create or replace function public.get_birthday(p_slug text)
+returns setof public.birthdays language sql stable security definer set search_path = public as $$
+  select * from public.birthdays where slug = lower(p_slug);
+$$;
+grant execute on function public.get_birthday(text) to anon, authenticated;
+
+-- ── Wishes + media belong to a birthday ──────────────────────────
+create table if not exists public.wishes (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  from_name text not null default '' check (char_length(from_name) <= 60),
+  body text not null check (char_length(body) between 1 and 400),
+  color text not null default 'pink' check (color in ('pink','sun','mint','sky','lilac')),
+  created_at timestamptz not null default now()
+);
+create index if not exists wishes_birthday_idx on public.wishes (birthday_id, created_at);
+
+create table if not exists public.media (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  kind text not null check (kind in ('image','video')),
+  path text not null unique,
+  caption text not null default '' check (char_length(caption) <= 120),
+  in_balloons boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists media_birthday_idx on public.media (birthday_id, created_at);
+
+-- ── Row Level Security ───────────────────────────────────────────
+alter table public.birthdays enable row level security;
+alter table public.wishes    enable row level security;
+alter table public.media     enable row level security;
+
+drop policy if exists "birthdays admin all" on public.birthdays;
+create policy "birthdays admin all" on public.birthdays for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+
+do $$
+declare t text;
+begin
+  foreach t in array array['wishes','media'] loop
+    execute format('drop policy if exists "%1$s public read" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s admin insert" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s admin update" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s admin delete" on public.%1$I', t);
+    execute format('create policy "%1$s public read" on public.%1$I for select to anon, authenticated using (true)', t);
+    execute format('create policy "%1$s admin insert" on public.%1$I for insert to authenticated with check ((select public.is_admin()))', t);
+    execute format('create policy "%1$s admin update" on public.%1$I for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))', t);
+    execute format('create policy "%1$s admin delete" on public.%1$I for delete to authenticated using ((select public.is_admin()))', t);
+  end loop;
+end $$;
+
+-- ── Storage: files live under <birthday_id>/… in one public bucket ─
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('birthday-media', 'birthday-media', true, 52428800, array['image/*','video/*'])
+on conflict (id) do update
+  set public = excluded.public, file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "birthday media admin insert" on storage.objects;
+drop policy if exists "birthday media admin update" on storage.objects;
+drop policy if exists "birthday media admin delete" on storage.objects;
+drop policy if exists "birthday media admin list" on storage.objects;
+create policy "birthday media admin insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'birthday-media' and (select public.is_admin()));
+create policy "birthday media admin update" on storage.objects for update to authenticated
+  using (bucket_id = 'birthday-media' and (select public.is_admin()));
+create policy "birthday media admin delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'birthday-media' and (select public.is_admin()));
+create policy "birthday media admin list" on storage.objects for select to authenticated
+  using (bucket_id = 'birthday-media' and (select public.is_admin()));
+
+-- ── Realtime: screens update by themselves when wishes/media change
+do $$
+declare t text;
+begin
+  foreach t in array array['wishes','media'] loop
+    if not exists (select 1 from pg_publication_tables
+                   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- ════════════════════════════════════════════════════════════════
+-- LAST STEP: make yourself an admin (change the email), then run:
+--   insert into public.admins (email) values ('you@example.com');
+-- and create the same user under Authentication → Users → Add user.
+-- ════════════════════════════════════════════════════════════════

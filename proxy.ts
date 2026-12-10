@@ -1,0 +1,26 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+// 19861210thandeka.yourdomain.com/        → /b/19861210thandeka
+// 19861210thandeka.yourdomain.com/wishes  → /b/19861210thandeka/wishes
+// (also works locally: 19861210thandeka.localhost:3000)
+const SLUG = /^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export function proxy(request: NextRequest) {
+  const raw = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = raw.split(",")[0].trim().split(":")[0].toLowerCase();
+  const sub = host.split(".")[0];
+  const isSubdomain = host.split(".").length >= (host.endsWith("localhost") ? 2 : 3);
+
+  if (!isSubdomain || !SLUG.test(sub)) return NextResponse.next();
+
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/b/")) return NextResponse.next();
+
+  const url = request.nextUrl.clone();
+  url.pathname = `/b/${sub}${pathname === "/" ? "" : pathname}`;
+  return NextResponse.rewrite(url);
+}
+
+export const config = {
+  matcher: ["/((?!_next/|api/|icon.svg|favicon.ico).*)"],
+};
