@@ -1,5 +1,6 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
+import type { ImageResponse } from "next/og";
 import { join } from "node:path";
 import { ageFor, birthdayFromRow, type Birthday } from "./types";
 
@@ -40,19 +41,29 @@ export function shareDescription(b: Birthday | null) {
   return `Celebrating ${[b.firstName, b.lastName].filter(Boolean).join(" ")}${age ? ` turning ${age}` : ""}. Open for balloons, messages, photos and videos.`;
 }
 
-const fontDir = (pkg: string) => join(process.cwd(), "node_modules", "@fontsource", pkg, "files");
+// Fonts live in /assets/og-fonts (traced into standalone builds via next.config.ts).
+const FONT_DIR = join(process.cwd(), "assets", "og-fonts");
 
-export async function ogFonts() {
-  const [serifItalic, serif, sans, cartoon] = await Promise.all([
-    readFile(join(fontDir("fraunces"), "fraunces-latin-800-italic.woff")),
-    readFile(join(fontDir("fraunces"), "fraunces-latin-600-normal.woff")),
-    readFile(join(fontDir("dm-sans"), "dm-sans-latin-700-normal.woff")),
-    readFile(join(fontDir("luckiest-guy"), "luckiest-guy-latin-400-normal.woff")),
-  ]);
-  return [
-    { name: "Fraunces", data: serifItalic, weight: 800 as const, style: "italic" as const },
-    { name: "Fraunces", data: serif, weight: 600 as const, style: "normal" as const },
-    { name: "DM Sans", data: sans, weight: 700 as const, style: "normal" as const },
-    { name: "Luckiest Guy", data: cartoon, weight: 400 as const, style: "normal" as const },
-  ];
+type OgFont = NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"] extends (infer F)[] | undefined ? F : never;
+
+/** Fonts for the share image. If they can't be read, the image still renders with the default font. */
+export async function ogFonts(): Promise<OgFont[]> {
+  const files = [
+    ["Fraunces", "fraunces-latin-800-italic.woff", 800, "italic"],
+    ["Fraunces", "fraunces-latin-600-normal.woff", 600, "normal"],
+    ["DM Sans", "dm-sans-latin-700-normal.woff", 700, "normal"],
+    ["Luckiest Guy", "luckiest-guy-latin-400-normal.woff", 400, "normal"],
+  ] as const;
+  const loaded = await Promise.all(
+    files.map(async ([name, file, weight, style]): Promise<OgFont | null> => {
+      try {
+        const buf = await readFile(join(FONT_DIR, file));
+        const data = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+        return { name, data, weight, style };
+      } catch {
+        return null;
+      }
+    })
+  );
+  return loaded.filter((f): f is OgFont => f !== null);
 }
