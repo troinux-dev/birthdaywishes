@@ -1,0 +1,51 @@
+export const WISH_COLORS = ["pink", "sun", "mint", "sky", "lilac"] as const;
+export type WishColor = (typeof WISH_COLORS)[number];
+
+export type Birthday = {
+  id: string;
+  slug: string;
+  firstName: string;
+  lastName: string;
+  birthDate: string; // yyyy-mm-dd
+  tagline: string; // "{age}" is replaced with the age
+};
+
+export type Wish = {
+  id: string;
+  from: string;
+  text: string;
+  color: WishColor;
+  createdAt: string;
+};
+
+export type MediaView = {
+  id: string;
+  kind: "image" | "video";
+  path: string;
+  url: string;
+  caption: string;
+  inBalloons: boolean;
+  createdAt: string;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function birthdayFromRow(r: any): Birthday {
+  return {
+    id: r.id, slug: r.slug, firstName: r.first_name, lastName: r.last_name,
+    birthDate: r.birth_date, tagline: r.tagline,
+  };
+}
+
+/**
+ * The age they're celebrating: the birthday closest to today (within ~6 months either side),
+ * so a page opened a few days after the birthday still says the right number.
+ */
+export function ageFor(birthDate: string, today = new Date()): number {
+  const [y, m, d] = birthDate.split("-").map(Number);
+  if (!y || !m || !d) return 0;
+  const thisYear = today.getFullYear();
+  const bday = new Date(thisYear, m - 1, d);
+  const days = (today.getTime() - bday.getTime()) / 86400000;
+  const year = days < -182 ? thisYear - 1 : days > 182 ? thisYear + 1 : thisYear;
+  return Math.max(0, year - y);
+}
