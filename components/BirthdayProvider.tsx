@@ -11,7 +11,7 @@ export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
 type Status = "loading" | "ready" | "not-found" | "error";
-type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline">;
+type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "theme">;
 
 type Ctx = {
   status: Status;
@@ -125,7 +125,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     saveTimer.current = setTimeout(async () => {
       const b = bdayRef.current!;
       const { error } = await supabase().from("birthdays").update({
-        first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline,
+        first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline, theme: b.theme,
       }).eq("id", b.id);
       saveTimer.current = null;
       if (error) alert(`Couldn't save: ${error.message}`);

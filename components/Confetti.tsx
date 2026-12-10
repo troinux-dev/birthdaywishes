@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { themeById } from "@/lib/themes";
 
-const COLORS = ["#ff5d8f", "#ffc94a", "#4fd1b0", "#5aa7ff", "#a77bff", "#ff8a5b", "#fff3d6"];
 
 type Detail = { x?: number; y?: number; amount?: number; cannons?: boolean };
 
@@ -38,6 +38,7 @@ export default function Confetti() {
     window.addEventListener("resize", resize);
 
     const spawn = (x: number, y: number, n: number, angle: number, spread: number, speed: [number, number]) => {
+      const COLORS = themeById(document.documentElement.dataset.theme).confetti;
       for (let i = 0; i < n; i++) {
         const a = angle + (Math.random() - 0.5) * spread;
         const s = speed[0] + Math.random() * (speed[1] - speed[0]);

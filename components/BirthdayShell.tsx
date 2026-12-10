@@ -4,6 +4,7 @@ import { BirthdayProvider, useBirthday } from "./BirthdayProvider";
 import Controls from "./Controls";
 import Editor from "./Editor";
 import { Backdrop } from "./Decor";
+import { ThemeProvider } from "./ThemeContext";
 
 export default function BirthdayShell({ slug, children }: { slug: string; children: React.ReactNode }) {
   return (
@@ -14,8 +15,15 @@ export default function BirthdayShell({ slug, children }: { slug: string; childr
 }
 
 function Gate({ children }: { children: React.ReactNode }) {
-  const { status, error } = useBirthday();
+  const { status, error, birthday } = useBirthday();
+  return (
+    <ThemeProvider id={birthday?.theme}>
+      <Inner status={status} error={error}>{children}</Inner>
+    </ThemeProvider>
+  );
+}
 
+function Inner({ status, error, children }: { status: string; error: string | null; children: React.ReactNode }) {
   if (status === "not-found" || status === "error") {
     return (
       <main className="stage notice-page">

@@ -2,21 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { fireConfetti } from "./Confetti";
-
-export const BALLOON_COLORS = [
-  { c: "#ff5d8f", l: "#ffc1d4", d: "#b8264f" },
-  { c: "#ffc94a", l: "#fff1bf", d: "#c2840a" },
-  { c: "#4fd1b0", l: "#c2f6e7", d: "#178a6e" },
-  { c: "#5aa7ff", l: "#cfe5ff", d: "#215fbf" },
-  { c: "#a77bff", l: "#e1d1ff", d: "#6236c9" },
-  { c: "#ff8a5b", l: "#ffd6c2", d: "#bf4a22" },
-];
+import { useTheme } from "./ThemeContext";
+import type { BalloonColor } from "@/lib/themes";
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /* ───────────── Twinkling stars + glow backdrop ───────────── */
 
 export function Backdrop() {
+  const theme = useTheme();
   const [stars, setStars] = useState<{ x: number; y: number; s: number; d: number }[]>([]);
   useEffect(() => {
     setStars(Array.from({ length: 70 }, () => ({ x: rand(0, 100), y: rand(0, 100), s: rand(1, 3), d: rand(0, 4) })));
@@ -26,7 +20,8 @@ export function Backdrop() {
       <div className="glow glow-a" />
       <div className="glow glow-b" />
       <div className="glow glow-c" />
-      {stars.map((s, i) => (
+      {theme.id === "sky" && <SkyLayer />}
+      {theme.id !== "sky" && stars.map((s, i) => (
         <span key={i} className="star" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animationDelay: `${s.d}s` }} />
       ))}
     </div>
@@ -41,6 +36,7 @@ function quad(t: number, p0: number[], p1: number[], p2: number[]) {
 }
 
 export function Bunting({ compact = false }: { compact?: boolean }) {
+  const theme = useTheme();
   const strands = [
     { p0: [-20, 4], p1: [260, 120], p2: [520, 8], n: 11, flag: 34, opacity: 1 },
     { p0: [480, 8], p1: [760, 120], p2: [1020, 4], n: 11, flag: 34, opacity: 1 },
@@ -59,11 +55,11 @@ export function Bunting({ compact = false }: { compact?: boolean }) {
               const a = quad(t - dt, st.p0, st.p1, st.p2);
               const b = quad(t + dt, st.p0, st.p1, st.p2);
               const m = quad(t, st.p0, st.p1, st.p2);
-              const col = BALLOON_COLORS[(i + si * 2) % BALLOON_COLORS.length];
+              const fill = theme.flags[(i + si * 2) % theme.flags.length];
               return (
                 <g key={i} className="flag" style={{ animationDelay: `${(i % 5) * -0.6}s` }}>
-                  <polygon points={`${a[0]},${a[1]} ${b[0]},${b[1]} ${m[0]},${m[1] + st.flag * 1.35}`} fill={col.c} />
-                  <polygon points={`${a[0]},${a[1]} ${b[0]},${b[1]} ${m[0]},${m[1] + st.flag * 0.45}`} fill={col.l} opacity=".35" />
+                  <polygon points={`${a[0]},${a[1]} ${b[0]},${b[1]} ${m[0]},${m[1] + st.flag * 1.35}`} fill={fill} />
+                  <polygon points={`${a[0]},${a[1]} ${b[0]},${b[1]} ${m[0]},${m[1] + st.flag * 0.45}`} fill="#fff" opacity=".18" />
                 </g>
               );
             })}
@@ -78,8 +74,7 @@ export function Bunting({ compact = false }: { compact?: boolean }) {
 
 type B = { id: number; x: number; size: number; dur: number; delay: number; sway: number; color: number; front: boolean };
 
-function BalloonShape({ color, id }: { color: number; id: number }) {
-  const c = BALLOON_COLORS[color];
+function BalloonShape({ c, id }: { c: BalloonColor; id: number }) {
   return (
     <svg viewBox="0 0 100 124" className="balloon-svg">
       <defs>
@@ -96,8 +91,7 @@ function BalloonShape({ color, id }: { color: number; id: number }) {
   );
 }
 
-function PhotoBalloon({ src, color }: { src: string; color: number }) {
-  const c = BALLOON_COLORS[color];
+function PhotoBalloon({ src, c }: { src: string; c: BalloonColor }) {
   return (
     <div className="photo-balloon">
       <div className="photo-balloon-body" style={{ borderColor: c.c, boxShadow: `0 0 0 3px ${c.l}55 inset, 0 18px 40px -12px ${c.d}` }}>
@@ -111,6 +105,7 @@ function PhotoBalloon({ src, color }: { src: string; color: number }) {
 }
 
 export function Balloons({ images, count = 16 }: { images: string[]; count?: number }) {
+  const theme = useTheme();
   const [balloons, setBalloons] = useState<B[]>([]);
   const [gen, setGen] = useState<Record<number, number>>({});
 
@@ -129,7 +124,7 @@ export function Balloons({ images, count = 16 }: { images: string[]; count?: num
         dur: front ? rand(16, 24) : rand(24, 34),
         delay: rand(0, 30),
         sway: rand(3, 5.5),
-        color: i % BALLOON_COLORS.length,
+        color: i,
         front,
       });
     }
@@ -162,7 +157,9 @@ export function Balloons({ images, count = 16 }: { images: string[]; count?: num
             }}
           >
             <div className="balloon-sway">
-              {img ? <PhotoBalloon src={img} color={b.color} /> : <BalloonShape color={b.color} id={b.id * 100 + g} />}
+              {img
+                ? <PhotoBalloon src={img} c={theme.balloons[b.color % theme.balloons.length]} />
+                : <BalloonShape c={theme.balloons[b.color % theme.balloons.length]} id={b.id * 100 + g} />}
               <svg className="balloon-string" viewBox="0 0 20 140" preserveAspectRatio="none">
                 <path d="M10 0 C3 22 17 44 10 70 S3 116 10 140" />
               </svg>
@@ -170,6 +167,44 @@ export function Balloons({ images, count = 16 }: { images: string[]; count?: num
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/* ───────────── Sky Sprint: clouds + speed lines ───────────── */
+
+function Cloud({ w }: { w: number }) {
+  return (
+    <svg viewBox="0 0 200 90" width={w} className="cloud-svg">
+      <path d="M30 80 C8 80 4 56 24 50 C20 30 44 20 58 32 C66 10 104 6 114 30 C128 16 158 22 158 46 C182 44 194 64 180 78 C176 80 170 80 166 80 Z" />
+    </svg>
+  );
+}
+
+function SkyLayer() {
+  const [items, setItems] = useState<{ clouds: { y: number; w: number; d: number; delay: number }[]; lines: { y: number; w: number; d: number; delay: number }[] }>({ clouds: [], lines: [] });
+  useEffect(() => {
+    setItems({
+      // Clouds stay in the top and bottom bands so they never sit behind the text.
+      clouds: Array.from({ length: 7 }, (_, i) => ({
+        y: i % 2 ? rand(3, 16) : rand(76, 90),
+        w: rand(140, 300) * Math.min(1, Math.max(0.45, window.innerWidth / 1400)),
+        d: rand(40, 80), delay: -rand(0, 80) - i,
+      })),
+      lines: Array.from({ length: 14 }, () => ({ y: rand(5, 95), w: rand(80, 260), d: rand(1.4, 3.2), delay: -rand(0, 3) })),
+    });
+  }, []);
+  return (
+    <div className="sky-layer">
+      <div className="sky-burst" />
+      {items.clouds.map((c, i) => (
+        <div key={i} className="cloud" style={{ top: `${c.y}%`, animationDuration: `${c.d}s`, animationDelay: `${c.delay}s` }}>
+          <Cloud w={c.w} />
+        </div>
+      ))}
+      {items.lines.map((l, i) => (
+        <span key={i} className="speed-line" style={{ top: `${l.y}%`, width: l.w, animationDuration: `${l.d}s`, animationDelay: `${l.delay}s` }} />
+      ))}
     </div>
   );
 }

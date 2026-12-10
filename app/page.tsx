@@ -8,6 +8,7 @@ import { fireConfetti } from "@/components/Confetti";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { ageFor, birthdayFromRow, daysUntil, type Birthday } from "@/lib/types";
 import { shareUrl } from "@/lib/links";
+import ThemePicker from "@/components/ThemePicker";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -56,6 +57,7 @@ function Dashboard({ email }: { email: string }) {
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [date, setDate] = useState("");
+  const [theme, setTheme] = useState("midnight");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -79,14 +81,14 @@ function Dashboard({ email }: { email: string }) {
           setBusy(true); setErr(null);
           const { data, error } = await supabase()
             .from("birthdays")
-            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date })
+            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme })
             .select()
             .single();
           setBusy(false);
           if (error) { setErr(error.message); return; }
           const r = (e.target as HTMLElement).getBoundingClientRect();
           fireConfetti(r.left + r.width / 2, r.top + 40, 80);
-          setFirst(""); setLast(""); setDate("");
+          setFirst(""); setLast(""); setDate(""); setTheme("midnight");
           setList((l) => [birthdayFromRow(data), ...(l ?? [])]);
         }}
       >
@@ -96,6 +98,8 @@ function Dashboard({ email }: { email: string }) {
           <label>Surname<input maxLength={60} value={last} onChange={(e) => setLast(e.target.value)} /></label>
           <label>Date of birth<input required type="date" max={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
+        <span className="field-label">Theme</span>
+        <ThemePicker value={theme} onChange={setTheme} />
         <div className="create-foot">
           <span className="slug-preview">
             {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}</code></> : "The link is made from the date of birth + first name."}
