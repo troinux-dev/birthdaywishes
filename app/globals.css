@@ -1976,3 +1976,5 @@ body.is-idle .start-own { opacity: 0; pointer-events: none; }
 }
 .adm-tiles.pinned .adm-tile-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .adm-tiles.pinned .adm-tile-label i { display: inline-block; margin-right: 8px; vertical-align: 1px; }
+/* v0.16.3 · Hide "Start your own Wish Well" while any pop-up is open (wish form, wish sealed, share, report, editor). */
+body:has(.modal-scrim, .sheet-wrap, .scrim.show, .dock-menu) .start-own { opacity: 0; visibility: hidden; pointer-events: none; }

@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.3) | [#39](https://github.com/troinux-dev/birthdaywishes/pull/39) | Start your own Wish Well hidden while any pop-up is open (phones) |
 | [v0.16.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.2) | [#38](https://github.com/troinux-dev/birthdaywishes/pull/38) | **Story QR fix**: QR built to spec (quiet zone, whole-pixel modules, black, 640 px) so phone cameras read it |
 | [v0.16.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.1) | [#37](https://github.com/troinux-dev/birthdaywishes/pull/37) | **Admin scroll fix**: lists no longer cut off; metric cards pinned at the top while tables scroll |
 | [v0.16.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.0) | [#36](https://github.com/troinux-dev/birthdaywishes/pull/36) | **Admin Accounts tab**: every account with all its pages; Overview lists every page (codes only) |
@@ -54,6 +55,16 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.3] - 2026-12-12 · "Start your own Wish Well" hides behind pop-ups · [PR #39](https://github.com/troinux-dev/birthdaywishes/pull/39)
+
+### Fixed
+- On phones, the **Start your own Wish Well** link showed on top of the "Wish sealed!" card and the share sheet. It's now hidden while any pop-up is open (leaving a wish, Wish sealed, Invite/share, More menu, Report, Customize) and comes back when it closes.
+
+### Database
+- None.
+
+![Pop-ups on a phone](docs/images/v0.16.3/popups-phone.jpg)
 
 ## [0.16.2] - 2026-12-11 · Story QR code scans reliably · [PR #38](https://github.com/troinux-dev/birthdaywishes/pull/38)
 
@@ -821,6 +832,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.3...v0.16.0
