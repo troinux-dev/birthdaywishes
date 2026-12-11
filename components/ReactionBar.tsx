@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useBirthday } from "./BirthdayProvider";
-import { REACTIONS, type ReactionKind, type Wish } from "@/lib/types";
+import { useBirthday, type ReactTarget } from "./BirthdayProvider";
+import { REACTIONS, type ReactionKind } from "@/lib/types";
 
-// The one reaction this browser gave each wish, so it can be moved or taken back.
+// The one reaction this browser gave each wish/photo/video, so it can be moved or taken back.
+// Keys are the item ids (unique across wishes and media).
 const KEY = "bw:reaction";
 type Mine = Record<string, ReactionKind>;
 const load = (): Mine => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
@@ -13,16 +14,18 @@ const save = (m: Mine) => { try { localStorage.setItem(KEY, JSON.stringify(m)); 
 type Burst = { id: number; emoji: string; x: number };
 
 /**
- * ❤️ 🥂 🥳 👏 under a wish. Each visitor picks at most one: tapping another emoji
+ * ❤️ 🥂 🥳 👏 under a wish, photo or video. Each visitor picks at most one: tapping another emoji
  * moves their reaction, tapping the same one removes it. Counts update live on every screen.
  */
-export default function ReactionBar({ wish, onReact }: { wish: Wish; onReact?: () => void }) {
-  const { reactToWish } = useBirthday();
+type Item = { id: string; reactions: Partial<Record<ReactionKind, number>> };
+
+export default function ReactionBar({ target, item, onReact }: { target: ReactTarget; item: Item; onReact?: () => void }) {
+  const { react } = useBirthday();
   const [mine, setMine] = useState<ReactionKind | null>(null);
   const [busy, setBusy] = useState(false);
   const [bursts, setBursts] = useState<Burst[]>([]);
 
-  useEffect(() => { setMine(load()[wish.id] ?? null); }, [wish.id]);
+  useEffect(() => { setMine(load()[item.id] ?? null); }, [item.id]);
 
   const tap = async (kind: ReactionKind, emoji: string, el: HTMLElement) => {
     if (busy) return;
@@ -37,18 +40,18 @@ export default function ReactionBar({ wish, onReact }: { wish: Wish; onReact?: (
     }
     onReact?.();
     setBusy(true);
-    const ok = await reactToWish(wish.id, next, previous);
+    const ok = await react(target, item.id, next, previous);
     setBusy(false);
     if (!ok) { setMine(previous); return; }
     const all = load();
-    if (next) all[wish.id] = next; else delete all[wish.id];
+    if (next) all[item.id] = next; else delete all[item.id];
     save(all);
   };
 
   return (
-    <div className="reactions" role="radiogroup" aria-label="React to this wish (pick one)">
+    <div className="reactions" role="radiogroup" aria-label={`React to this ${target === "wish" ? "wish" : "photo or video"} (pick one)`}>
       {REACTIONS.map((r) => {
-        const count = wish.reactions[r.kind] ?? 0;
+        const count = item.reactions[r.kind] ?? 0;
         const on = mine === r.kind;
         return (
           <button

@@ -22,7 +22,8 @@ export type Wish = {
   reactions: Partial<Record<ReactionKind, number>>;
 };
 
-// The four reactions visitors can pick from (one each). Keys must be allowed by react_to_wish().
+// The four reactions visitors can pick from (one each per wish/photo/video).
+// Keys must be allowed by react_to_wish() and react_to_media() in supabase/schema.sql.
 export const REACTIONS = [
   { kind: "heart", emoji: "❤️", label: "Love" },
   { kind: "cheers", emoji: "🥂", label: "Cheers" },
@@ -39,6 +40,7 @@ export type MediaView = {
   caption: string;
   inBalloons: boolean;
   createdAt: string;
+  reactions: Partial<Record<ReactionKind, number>>;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
