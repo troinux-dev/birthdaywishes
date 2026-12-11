@@ -118,14 +118,16 @@ and a fix or housekeeping change bumps the patch version. The version in `packag
 
 ### How a change reaches production
 
-Every pull request description needs **visuals**: the design artboards for UI work (exported to `docs/design/vX.Y.Z/`), or an end-to-end diagram when there's no UI. The **PR visuals** check fails without them. Tags and releases are created by the **Release** GitHub Action; nobody makes them by hand.
+Every pull request description needs **visuals**: the design artboards for UI work (exported to `docs/design/vX.Y.Z/`), or an end-to-end diagram when there's no UI. The **PR visuals** check fails without them, and the **Changelog** check fails unless the version is bumped and `CHANGELOG.md` has both an entry and a Summary-table row linking the PR. Tags and releases are created by the **Release** GitHub Action; nobody makes them by hand.
 
 ```mermaid
 flowchart LR
-    A["Branch<br/>(feature or devops)"] --> B["Pull request<br/>version bump · CHANGELOG entry · visuals"]
-    B --> C1["Check: PR visuals"]
+    A["Branch<br/>(feature or devops)"] --> B["Pull request<br/>version bump · CHANGELOG entry + Summary row · visuals"]
+    B --> C1["Check: PR visuals<br/>design images or diagram"]
+    B --> C3["Check: Changelog<br/>version bump · entry · Summary row"]
     B --> C2["Check: Vercel preview build"]
     C1 --> D["Self-review comment"]
+    C3 --> D
     C2 --> D
     D --> E["Squash-merge to main"]
     E --> F["Vercel deploys production"]
