@@ -1917,3 +1917,26 @@ body.is-idle .start-own { opacity: 0; pointer-events: none; }
 .share-fit { margin: -6px 0 14px; font-size: 0.74rem; color: rgba(185, 242, 227, 0.85); }
 .share-fit.over { color: #ffb3c9; font-weight: 600; }
 .share-text { min-height: 150px; }
+/* v0.16.0 · Accounts tab */
+.adm-total { padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font: 700 0.72rem var(--sans); font-style: normal; }
+.adm-acc-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adm-search { min-height: 38px; width: 200px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background: #141319; color: #fff; font: 400 16px var(--sans); }
+.adm-toggle { color: #fff; min-height: 38px; }
+.adm-accounts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.adm-account { border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.02); padding: 4px 12px 8px; }
+.adm-acc-head { width: 100%; display: grid; grid-template-columns: 1fr auto 20px; align-items: center; gap: 6px 14px; min-height: 48px; padding: 6px 0; border: 0; background: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.adm-acc-id { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adm-acc-id code { font: 600 0.86rem ui-monospace, monospace; color: #f5cf7a; }
+.adm-acc-meta { font-size: 0.78rem; color: rgba(255, 255, 255, 0.62); text-align: right; }
+.adm-acc-meta b { color: #fff; }
+.adm-acc-head i { font-style: normal; color: rgba(255, 255, 255, 0.6); }
+.adm-nopages { margin: 0 0 6px; }
+@media (max-width: 600px) {
+  .adm-acc-head { grid-template-columns: 1fr 20px; }
+  .adm-acc-meta { grid-column: 1; grid-row: 2; text-align: left; }
+  .adm-acc-head i { grid-row: 1; grid-column: 2; }
+  .adm-search { width: 100%; }
+  .adm-acc-tools { width: 100%; }
+}
+.adm-accounts { grid-template-columns: minmax(0, 1fr); }
+.adm-account, .adm-card, .adm-report-main { min-width: 0; }

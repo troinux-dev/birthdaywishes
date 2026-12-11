@@ -979,9 +979,9 @@ begin
         'free', (select count(*) from acc where acc.created_at < bk.bucket + ('1 ' || bk.unit)::interval)
               - (select count(*) from acc where plan = 'paid' and paid_at < bk.bucket + ('1 ' || bk.unit)::interval),
         'paid', (select count(*) from acc where plan = 'paid' and paid_at < bk.bucket + ('1 ' || bk.unit)::interval)) order by bucket) from bk),
-    'rows', coalesce((select jsonb_agg(jsonb_build_object('code', code, 'created', created_at, 'phase', phase, 'theme', theme,
+    'rows', coalesce((select jsonb_agg(jsonb_build_object('code', code, 'account', account, 'created', created_at, 'phase', phase, 'theme', theme,
         'plan', plan, 'wishes', wishes, 'images', images, 'videos', videos, 'reports', open_reports, 'hidden', hidden) order by created_at desc)
-        from (select * from f where created_at >= since order by created_at desc limit 200) r), '[]'::jsonb)
+        from (select * from f order by created_at desc limit 2000) r), '[]'::jsonb)
   ) into res;
   return res;
 end $$;
@@ -1027,3 +1027,42 @@ begin
 end $$;
 revoke execute on function public.admin_finance(int) from public, anon;
 grant execute on function public.admin_finance(int) to authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.16.0 · Admin: every account and every page.
+-- • admin_accounts(): all accounts (one-way codes, no emails or names) with all their pages.
+-- • admin_analytics(): the pages table lists every page (not only the time range) with its account code.
+-- ─────────────────────────────────────────────────────────────
+create or replace function public.admin_accounts()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare res jsonb;
+begin
+  if not public.is_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
+  with f as (select * from public.admin_page_facts()),
+  pg as (select b.owner_id, f.* from f join public.birthdays b on b.id = f.id)
+  select coalesce(jsonb_agg(a order by (a->>'joined') desc), '[]'::jsonb) into res from (
+    select jsonb_build_object(
+      'code', public.anon_code('ac', u.id),
+      'joined', u.created_at,
+      'last_seen', u.last_sign_in_at,
+      'verified', u.email_confirmed_at is not null,
+      'via', coalesce(u.raw_app_meta_data->>'provider', 'email'),
+      'plan', coalesce(p.plan, 'free'),
+      'admin', exists (select 1 from public.admins ad where lower(ad.email) = lower(u.email)),
+      'pages', coalesce((select jsonb_agg(jsonb_build_object('code', x.code, 'created', x.created_at, 'phase', x.phase, 'theme', x.theme,
+                 'wishes', x.wishes, 'images', x.images, 'videos', x.videos, 'reports', x.open_reports, 'hidden', x.hidden) order by x.created_at desc)
+               from pg x where x.owner_id = u.id), '[]'::jsonb)
+    ) as a
+    from auth.users u left join public.account_plans p on p.user_id = u.id
+  ) q;
+  -- Pages whose owner was deleted.
+  res := res || coalesce((select jsonb_build_array(jsonb_build_object('code', 'no_account', 'joined', null, 'last_seen', null, 'verified', false,
+      'via', '', 'plan', 'free', 'admin', false,
+      'pages', jsonb_agg(jsonb_build_object('code', x.code, 'created', x.created_at, 'phase', x.phase, 'theme', x.theme,
+          'wishes', x.wishes, 'images', x.images, 'videos', x.videos, 'reports', x.open_reports, 'hidden', x.hidden) order by x.created_at desc)))
+    from (select f.* from public.admin_page_facts() f join public.birthdays b on b.id = f.id where b.owner_id is null) x
+    having count(*) > 0), '[]'::jsonb);
+  return res;
+end $$;
+revoke execute on function public.admin_accounts() from public, anon;
+grant execute on function public.admin_accounts() to authenticated;

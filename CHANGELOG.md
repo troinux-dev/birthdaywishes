@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.0) | [#36](https://github.com/troinux-dev/birthdaywishes/pull/36) | **Admin Accounts tab**: every account with all its pages; Overview lists every page (codes only) |
 | [v0.15.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.3) | [#35](https://github.com/troinux-dev/birthdaywishes/pull/35) | **Shorter invite**: fits a WhatsApp status (6 lines, under 700 characters) with a fit counter |
 | [v0.15.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.2) | [#34](https://github.com/troinux-dev/birthdaywishes/pull/34) | **Instagram story QR code**: story picture carries a QR code of the page link instead of a link sticker |
 | [v0.15.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.1) | [#33](https://github.com/troinux-dev/birthdaywishes/pull/33) | Start your own Wish Well: app logo on desktop, small text link on phones |
@@ -51,6 +52,27 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.0] - 2026-12-11 · Admin: every account and every page · [PR #36](https://github.com/troinux-dev/birthdaywishes/pull/36)
+
+### Added
+- **Accounts tab** in the admin dashboard: every account, newest first, each showing all of its pages (phase, theme, wishes, images, videos, open reports).
+  - Each account shows its plan (Free or Paid), Admin, Not verified, Google or Email sign-in, joined date, last seen, and number of pages.
+  - Find an account by its `ac_…` code or one of its `pg_…` page codes; filter All, Free or Paid; collapse or expand all.
+  - Totals: accounts (free and paid), pages and live pages, accounts with pages, verified accounts.
+  - Pages whose owner was deleted are grouped under "Pages without an account".
+
+### Changed
+- **Overview → All pages** now lists every page, whatever the time range, with its account code. The time range still drives the totals and charts.
+
+### Privacy
+- Unchanged: accounts and pages are one-way codes. No emails, names, links or photos.
+
+### Database
+- New `admin_accounts()` (admin only); `admin_analytics()` returns every page with its account code. Applied live as `v0160_admin_accounts`.
+
+![Accounts tab](docs/images/v0.16.0/accounts.jpg)
+![Accounts on a phone](docs/images/v0.16.0/accounts-phone.jpg)
 
 ## [0.15.3] - 2026-12-11 · Shorter invite message that fits a WhatsApp status · [PR #35](https://github.com/troinux-dev/birthdaywishes/pull/35)
 
@@ -767,6 +789,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.3...v0.16.0
 [0.15.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.2...v0.15.3
 [0.15.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.0...v0.15.1

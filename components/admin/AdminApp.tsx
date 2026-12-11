@@ -21,7 +21,7 @@ const REASON: Record<string, string> = {
 };
 const RANGES = [{ id: "30", days: 30, label: "30 days" }, { id: "90", days: 90, label: "90 days" },
   { id: "365", days: 365, label: "12 months" }, { id: "all", days: null, label: "All time" }] as const;
-type Tab = "overview" | "finance" | "reports";
+type Tab = "overview" | "accounts" | "finance" | "reports";
 
 type Row = { code: string; account?: string; created: string; phase: string; theme?: string; plan: string;
   wishes: number; images: number; videos: number; reports?: number; hidden: boolean };
@@ -40,6 +40,7 @@ type Finance = {
   paying: { code: string; since: string | null; pages: number; live: number }[];
   rows: Row[];
 };
+type Account = { code: string; joined: string | null; last_seen: string | null; verified: boolean; via: string; plan: string; admin: boolean; pages: Row[] };
 type Report = { reason: string; note: string; email: string; at: string };
 type Item = { id: string; slug: string; name: string; owner: string; moderation: "ok" | "hidden"; moderation_note: string | null;
   review_requested_at: string | null; first_at: string; reports: Report[] };
@@ -84,7 +85,7 @@ export default function AdminApp() {
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "finance" || t === "reports" || t === "overview") setTab(t);
+    if (t === "finance" || t === "reports" || t === "overview" || t === "accounts") setTab(t);
   }, []);
   const go = (t: Tab) => { setTab(t); window.history.replaceState(null, "", t === "overview" ? "/admin" : `/admin?tab=${t}`); };
 
@@ -94,7 +95,7 @@ export default function AdminApp() {
     if (error) setErr(error.message); else setItems(data ?? []);
   }, []);
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || tab === "accounts" || tab === "reports") return;
     let live = true;
     setErr(null);
     const sb = supabase();
@@ -129,12 +130,12 @@ export default function AdminApp() {
       </header>
       <div className="adm-bar">
         <nav className="adm-tabs" aria-label="Admin sections">
-          {([["overview", "Overview"], ["finance", "Finance"], ["reports", `Reported pages${open ? ` · ${open}` : ""}`]] as const).map(([id, label]) => (
+          {([["overview", "Overview"], ["accounts", "Accounts"], ["finance", "Finance"], ["reports", `Reported pages${open ? ` · ${open}` : ""}`]] as const).map(([id, label]) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => go(id)}>{label}</button>
           ))}
           <Link href="/">My pages</Link>
         </nav>
-        {tab !== "reports" && (
+        {(tab === "overview" || tab === "finance") && (
           <div className="adm-range" role="group" aria-label="Time range">
             {RANGES.map((r) => <button key={r.id} type="button" aria-pressed={range === r.id} onClick={() => setRange(r.id)}>{r.label}</button>)}
           </div>
@@ -142,6 +143,7 @@ export default function AdminApp() {
       </div>
       {err && <p className="errors" role="alert">{err}</p>}
       {tab === "overview" && <Overview a={an} rangeLabel={RANGES.find((r) => r.id === range)!.label} openReports={open} />}
+      {tab === "accounts" && <Accounts />}
       {tab === "finance" && <FinanceTab f={fin} />}
       {tab === "reports" && <Reports items={items} reload={loadReports} />}
     </main>
@@ -214,8 +216,8 @@ function Overview({ a, rangeLabel, openReports }: { a: Analytics | null; rangeLa
         </Card>
       </div>
       <section className="adm-card">
-        <header className="adm-row-head"><h3>Pages (privacy view)</h3><p>IDs are one-way codes. No names, links or photos are shown, and these rows can’t be opened.</p></header>
-        <RowsTable rows={a.rows} cols={["created", "phase", "theme", "plan", "reports"]} empty="No pages in this range." />
+        <header className="adm-row-head"><h3>All pages <em className="adm-total">{fmt(a.rows.length)}</em></h3><p>Every page, whatever the time range. IDs are one-way codes: no names, links or photos, and rows can’t be opened.</p></header>
+        <RowsTable rows={a.rows} cols={["account", "created", "phase", "theme", "plan", "reports"]} empty="No pages yet." />
       </section>
     </>
   );
@@ -341,5 +343,75 @@ function ReportItem({ it, reload }: { it: Item; reload: () => Promise<void> }) {
         <button type="button" className="link-del" disabled={!!busy} onClick={() => act("delete")}>{busy === "delete" ? "Deleting…" : "Delete page"}</button>
       </div>
     </li>
+  );
+}
+
+const VIA: Record<string, string> = { google: "Google sign-in", email: "Email sign-in" };
+
+/** Every account with every one of its pages, as one-way codes. */
+function Accounts() {
+  const [list, setList] = useState<Account[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [plan, setPlan] = useState<"all" | "free" | "paid">("all");
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [allOpen, setAllOpen] = useState(true);
+  useEffect(() => {
+    supabase().rpc("admin_accounts").then(({ data, error }) => { if (error) setErr(error.message); else setList(data ?? []); });
+  }, []);
+  if (err) return <p className="errors" role="alert">{err}</p>;
+  if (!list) return <p className="adm-hint">Loading…</p>;
+  const term = q.trim().toLowerCase();
+  const shown = list.filter((a) => (plan === "all" || a.plan === plan)
+    && (!term || a.code.includes(term) || a.pages.some((p) => p.code.includes(term))));
+  const pages = list.reduce((n, a) => n + a.pages.length, 0);
+  const live = list.reduce((n, a) => n + a.pages.filter((p) => p.phase !== "memories" && !p.hidden).length, 0);
+  const isOpen = (c: string) => open[c] ?? allOpen;
+  return (
+    <>
+      <div className="adm-tiles">
+        <Tile label="Accounts" value={fmt(list.filter((a) => a.code !== "no_account").length)} sub={<><b>{fmt(list.filter((a) => a.plan === "free" && a.code !== "no_account").length)}</b> free · <b>{fmt(list.filter((a) => a.plan === "paid").length)}</b> paid</>} color={C.free} />
+        <Tile label="Pages" value={fmt(pages)} sub={`${fmt(live)} live now`} color={C.pages} />
+        <Tile label="Accounts with pages" value={fmt(list.filter((a) => a.pages.length && a.code !== "no_account").length)} sub={`${fmt(list.filter((a) => !a.pages.length).length)} haven’t made a page yet`} />
+        <Tile label="Verified" value={fmt(list.filter((a) => a.verified).length)} sub={`${fmt(list.filter((a) => a.via === "google").length)} with Google`} />
+      </div>
+      <section className="adm-card">
+        <header className="adm-row-head">
+          <h3>All accounts <em className="adm-total">{fmt(shown.length)}</em></h3>
+          <div className="adm-acc-tools">
+            <input type="search" className="adm-search" placeholder="Find ac_… or pg_…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find an account or page code" />
+            <div className="adm-range sm" role="group" aria-label="Plan">
+              {(["all", "free", "paid"] as const).map((p) => <button key={p} type="button" aria-pressed={plan === p} onClick={() => setPlan(p)}>{p === "all" ? "All" : p === "free" ? "Free" : "Paid"}</button>)}
+            </div>
+            <button type="button" className="ghost-sm adm-toggle" onClick={() => { setAllOpen(!allOpen); setOpen({}); }}>{allOpen ? "Collapse all" : "Expand all"}</button>
+          </div>
+        </header>
+        <p className="adm-hint">Accounts and pages are one-way codes: no emails, names or links. Newest accounts first.</p>
+        {shown.length === 0 ? <p className="adm-hint">No accounts match.</p> : (
+          <ul className="adm-accounts">
+            {shown.map((a) => (
+              <li key={a.code} className="adm-account">
+                <button type="button" className="adm-acc-head" aria-expanded={isOpen(a.code)} onClick={() => setOpen({ ...open, [a.code]: !isOpen(a.code) })}>
+                  <span className="adm-acc-id">
+                    <code>{a.code === "no_account" ? "Pages without an account" : a.code}</code>
+                    {a.code !== "no_account" && <Plan p={a.plan} />}
+                    {a.admin && <span className="adm-pill n">Admin</span>}
+                    {a.code !== "no_account" && !a.verified && <span className="adm-pill hid">Not verified</span>}
+                  </span>
+                  <span className="adm-acc-meta">
+                    {a.code !== "no_account" && <>{VIA[a.via] ?? a.via} · joined {a.joined ? day(a.joined) : "–"}{a.last_seen ? ` · last seen ${ago(a.last_seen)}` : ""} · </>}
+                    <b>{a.pages.length}</b> page{a.pages.length === 1 ? "" : "s"}
+                  </span>
+                  <i aria-hidden>{isOpen(a.code) ? "▾" : "▸"}</i>
+                </button>
+                {isOpen(a.code) && (a.pages.length
+                  ? <RowsTable rows={a.pages.map((p) => ({ ...p, plan: a.plan }))} cols={["created", "phase", "theme", "reports"]} empty="" />
+                  : <p className="adm-hint adm-nopages">No pages yet.</p>)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
