@@ -9,7 +9,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
-## [0.9.2] - 2026-12-11 · Screenshots in the changelog & synced release notes
+## [0.9.2] - 2026-12-11 · Screenshots in the changelog & synced release notes · [PR #12](https://github.com/troinux-dev/birthdaywishes/pull/12)
 
 **Changed**
 - The v0.9.0 entry now includes phone screenshots of the countdown, the sealed wish, the last-day clock and Memories (`docs/images/v0.9.0-countdown-phones.jpg`). PR #10 shows them too.
