@@ -197,6 +197,7 @@ function AdminPanel() {
               <div>
                 <strong>{w.from || "Anonymous"}{w.hidden && <em className="hidden-badge">Hidden</em>}</strong>
                 <span>{w.text}</span>
+                <small className="wish-counts">❤️ {w.hearts} · 👏 {w.claps} · 🎂 {w.cakes}</small>
               </div>
               <div className="wish-actions">
                 <button

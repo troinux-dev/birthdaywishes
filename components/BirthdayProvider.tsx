@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { prepareImage } from "@/lib/image";
-import { ageFor, birthdayFromRow, type Birthday, type MediaView, type Wish, type WishColor } from "@/lib/types";
+import { ageFor, birthdayFromRow, type Birthday, type MediaView, type ReactionKind, type Wish, type WishColor } from "@/lib/types";
 
 export type { MediaView } from "@/lib/types";
 
@@ -30,6 +30,7 @@ type Ctx = {
   addWish: (w: { from: string; text: string; color: WishColor }) => Promise<string | null>;
   removeWish: (id: string) => Promise<void>;
   setWishHidden: (id: string, hidden: boolean) => Promise<void>;
+  reactToWish: (id: string, kind: ReactionKind, delta: 1 | -1) => Promise<boolean>;
   editorOpen: boolean;
   setEditorOpen: (open: boolean) => void;
 };
@@ -80,7 +81,9 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       sb.from("media").select("*").eq("birthday_id", id).order("created_at"),
     ]);
     if (w.error || m.error) { setError((w.error || m.error)!.message); setStatus("error"); return; }
-    setWishes((w.data ?? []).map((r) => ({ id: r.id, from: r.from_name, text: r.body, color: r.color, createdAt: r.created_at, hidden: !!r.hidden })));
+    setWishes((w.data ?? []).map((r) => ({ id: r.id, from: r.from_name, text: r.body, color: r.color, createdAt: r.created_at, hidden: !!r.hidden,
+      hearts: r.hearts ?? 0, claps: r.claps ?? 0, cakes: r.cakes ?? 0,
+    })));
     setMedia((m.data ?? []).map((r) => ({
       id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, createdAt: r.created_at,
       url: sb.storage.from(MEDIA_BUCKET).getPublicUrl(r.path).data.publicUrl,
@@ -193,6 +196,20 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     return error ? error.message : null;
   }, [refresh]);
 
+  /** Optimistic: counts change on screen immediately, then take the server's numbers. */
+  const reactToWish = useCallback(async (id: string, kind: ReactionKind, delta: 1 | -1) => {
+    const field = kind === "heart" ? "hearts" : kind === "clap" ? "claps" : "cakes";
+    setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, [field]: Math.max(0, w[field] + delta) } : w)));
+    const { data, error } = await supabase().rpc("react_to_wish", { p_wish_id: id, p_reaction: kind, p_delta: delta });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (error || !row) {
+      setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, [field]: Math.max(0, w[field] - delta) } : w)));
+      return false;
+    }
+    setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, hearts: row.hearts, claps: row.claps, cakes: row.cakes } : w)));
+    return true;
+  }, []);
+
   const setWishHidden = useCallback(async (id: string, hidden: boolean) => {
     const { error } = await supabase().from("wishes").update({ hidden }).eq("id", id);
     if (error) alert(error.message);
@@ -216,7 +233,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     <BirthdayCtx.Provider
       value={{
         status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
-        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, editorOpen, setEditorOpen,
+        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, reactToWish, editorOpen, setEditorOpen,
       }}
     >
       {children}

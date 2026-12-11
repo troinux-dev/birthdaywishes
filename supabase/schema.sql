@@ -191,3 +191,25 @@ end $$;
 drop trigger if exists wishes_guest_guard on public.wishes;
 create trigger wishes_guest_guard before insert on public.wishes
   for each row execute function public.wishes_guest_guard();
+-- Emoji reactions on wishes (❤️ heart, 👏 clap, 🎂 cake). Anyone with the link can react; no login.
+alter table public.wishes add column if not exists hearts int not null default 0 check (hearts >= 0);
+alter table public.wishes add column if not exists claps  int not null default 0 check (claps  >= 0);
+alter table public.wishes add column if not exists cakes  int not null default 0 check (cakes  >= 0);
+
+-- Visitors can't update wishes directly; this function changes one counter by +1 or -1 and nothing else.
+create or replace function public.react_to_wish(p_wish_id uuid, p_reaction text, p_delta int default 1)
+returns table (hearts int, claps int, cakes int)
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_reaction not in ('heart', 'clap', 'cake') then raise exception 'Unknown reaction'; end if;
+  if p_delta not in (1, -1) then raise exception 'Reactions change by one at a time'; end if;
+  return query
+    update public.wishes w set
+      hearts = greatest(0, w.hearts + case when p_reaction = 'heart' then p_delta else 0 end),
+      claps  = greatest(0, w.claps  + case when p_reaction = 'clap'  then p_delta else 0 end),
+      cakes  = greatest(0, w.cakes  + case when p_reaction = 'cake'  then p_delta else 0 end)
+    where w.id = p_wish_id and not w.hidden
+    returning w.hearts, w.claps, w.cakes;
+end $$;
+revoke all on function public.react_to_wish(uuid, text, int) from public;
+grant execute on function public.react_to_wish(uuid, text, int) to anon, authenticated;
