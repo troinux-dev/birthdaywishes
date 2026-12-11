@@ -27,6 +27,8 @@ Every birthday site has two pages:
 
 The celebration day defaults to the next birthday. Admins can change it, and can preview the reveal, under **Customize → Countdown & reveal**.
 
+**Themes.** Pick one of 44 party themes from a dropdown, with a live preview on TV and phone. A theme changes only the look; the page's details never change. You can switch at any time until the page reaches Memories, and open screens update straight away. To add or edit a theme, change `scripts/themes/data.py` (and its drawings in `themes.py`), run `npm run themes`, and add the new id to `birthdays_theme_check` in `supabase/schema.sql`.
+
 The age is worked out from the date of birth. **Visitors don't log in.** Only admins (email + password) can create, edit or delete birthdays.
 Google login is built in but switched off.
 

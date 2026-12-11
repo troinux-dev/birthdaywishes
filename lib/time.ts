@@ -60,3 +60,12 @@ export function splitDuration(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60 };
 }
+
+/** The next birthday (today counts) as yyyy-mm-dd, in the browser's calendar. Matches the database default for celebrate_on. */
+export function nextBirthdayIso(birthDate: string): string {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const md = birthDate.slice(4);
+  const thisYear = `${now.getFullYear()}${md}`;
+  return thisYear >= today ? thisYear : `${now.getFullYear() + 1}${md}`;
+}

@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.10.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.0) | [#16](https://github.com/troinux-dev/birthdaywishes/pull/16) | **Theme library live**: 44 themes in a dropdown with live preview, theme-matched balloons, details never change, live switching, locked in Memories |
 | [v0.9.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.5) | [#15](https://github.com/troinux-dev/birthdaywishes/pull/15) | **Theme library design**: 44 themes in 9 groups, theme-matched balloons, picker with live preview (images of every theme) |
 | [v0.9.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.4) | [#14](https://github.com/troinux-dev/birthdaywishes/pull/14) | Summary table at the top of this changelog; a **Changelog** check on every PR (version bump, entry and summary row) |
 | [v0.9.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.3) | [#13](https://github.com/troinux-dev/birthdaywishes/pull/13) | Visuals required on every PR (template + **PR visuals** check); v0.9.0 design exports |
@@ -29,6 +30,44 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.10.0] - 2026-12-11 · Theme library: 44 party themes · [PR #16](https://github.com/troinux-dev/birthdaywishes/pull/16)
+
+![All 44 themes, as built, on the celebration page](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.0/1-all-themes-tv-part1.jpg)
+![All 44 themes, as built (continued)](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.0/2-all-themes-tv-part2.jpg)
+
+<sub>The built app: every theme on the same celebration page (TV / desktop). Phone views: [part 1](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.0/3-all-themes-phone-part1.jpg) · [part 2](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.0/4-all-themes-phone-part2.jpg). Designs: v0.9.5.</sub>
+
+**Added**
+- **44 party themes in 9 groups**, matching the v0.9.5 designs:
+  - Classic, Ladies, Gentlemen, Milestones & elders, Teens, Boys, Girls, Kids (mixed groups) and Little ones;
+  - each theme has its own colours, lettering, top decoration, illustrations, countdown tiles, confetti, slideshow and share image.
+- **Theme dropdown with a live preview** on Create birthday and in Customize → 03 Theme:
+  - search, groups, and a Live badge on the current theme;
+  - hovering or using the arrow keys previews a theme on a TV or a phone, with a Countdown / Celebration toggle;
+  - **Use this theme** makes it live, and **Keep …** cancels;
+  - on a phone, the list opens as a bottom sheet.
+- **A theme changes only the look.** Switching writes only the theme: the name, dates, countdown, tagline, photos, wishes and link are never touched. The preview always shows the page's own details.
+- **Live switching.** Screens that already have the page open change theme straight away, with no reload.
+- **Balloons match the theme**, in colour and finish (metallic, pastel, neon, comic outline or matte), photo balloons included.
+- **Suggested taglines.** Each theme offers one, applied only if the admin taps **Use this tagline** (with Undo).
+- **Sports Bar team colours.** One default set per category (Boys, Girls, Ladies, Gentlemen) or any two custom colours. No club logos.
+- **New pages open the theme picker straight away.** There is no default theme; Create page waits for a choice.
+- **Themes lock in Memories.** The picker shows "Themes are locked in Memories"; photos and wishes can still be edited.
+
+**Changed**
+- Theme fonts are self-hosted, and a page loads only its own theme's fonts.
+- Theme data, decorations and fonts are generated from one source, `scripts/themes/` (`npm run themes`).
+- The admin panel and dock keep the app's own look on every theme.
+
+**Database:** migration `v0100_theme_library` (applied live, also in `supabase/schema.sql`):
+- `birthdays_theme_check` now allows the 44 theme ids;
+- new `birthdays.theme_options jsonb` column for the team colours, validated as two hex colours;
+- trigger `birthdays_theme_lock` rejects any theme change once a page reaches Memories, even outside the app.
+
+**Why it matters:** every party gets a page that looks like that party, from a whisky lounge for a 40th to a dinosaur dig for a 7-year-old or a golden jubilee for a 70th. Admins can change their mind right up to the day, with no risk to anything guests have written or uploaded.
 
 ---
 
@@ -329,6 +368,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.10.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.5...v0.10.0
 [0.9.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.2...v0.9.3

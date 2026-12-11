@@ -33,7 +33,7 @@ create table if not exists public.birthdays (
   updated_at timestamptz not null default now()
 );
 
--- Visual theme of the birthday site (see lib/themes.ts).
+-- Visual theme of the birthday site (see lib/themes.ts). The full list of 44 ids is set by the v0.10.0 section below.
 alter table public.birthdays add column if not exists theme text not null default 'midnight';
 alter table public.birthdays drop constraint if exists birthdays_theme_check;
 alter table public.birthdays add constraint birthdays_theme_check check (theme in ('midnight', 'sky', 'sunset'));
@@ -366,3 +366,34 @@ returns jsonb language sql stable security definer set search_path = public as $
   ) from b;
 $$;
 grant execute on function public.get_birthday_page(text) to anon, authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.10.0 · Theme library: 44 themes, per-page theme options, locked in Memories
+-- A theme switch writes only theme + theme_options; nothing else about the page changes.
+-- ─────────────────────────────────────────────────────────────
+alter table public.birthdays drop constraint if exists birthdays_theme_check;
+alter table public.birthdays add constraint birthdays_theme_check check (theme in (
+  'midnight', 'sky', 'sunset', 'garden-tea', 'boho-picnic', 'rose-gold', 'spa-retreat', 'disco', 'roaring-twenties', 'luau', 'whiskey-lounge', 'black-tie-casino', 'braai', 'sports-bar', 'havana', 'winelands', 'golf', 'golden-jubilee', 'generations', 'shweshwe', 'neon-glow', 'street-skate', 'superheroes', 'dinosaurs', 'space', 'gaming', 'construction', 'pirates', 'race-cars', 'fairy-garden', 'mermaid', 'paris', 'pop-star', 'unicorn', 'ballet', 'winter', 'safari', 'carnival', 'movie-night', 'art-slime', 'farm', 'camping', 'babys-first', 'teddy-picnic'
+));
+-- Per-page theme options. Today: Sports Bar team colours, {"teamA": "#rrggbb", "teamB": "#rrggbb"}.
+alter table public.birthdays add column if not exists theme_options jsonb not null default '{}'::jsonb;
+alter table public.birthdays drop constraint if exists birthdays_theme_options_check;
+alter table public.birthdays add constraint birthdays_theme_options_check check (
+  jsonb_typeof(theme_options) = 'object'
+  and (not theme_options ? 'teamA' or theme_options->>'teamA' ~ '^#[0-9A-Fa-f]{6}$')
+  and (not theme_options ? 'teamB' or theme_options->>'teamB' ~ '^#[0-9A-Fa-f]{6}$')
+);
+
+-- Themes are locked once a page reaches Memories (48 hours after the reveal), for everyone.
+create or replace function public.birthdays_theme_lock()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if (new.theme is distinct from old.theme or new.theme_options is distinct from old.theme_options)
+     and not public.birthday_open_for_wishes(old.id) then
+    raise exception 'Themes are locked in Memories' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists birthdays_theme_lock on public.birthdays;
+create trigger birthdays_theme_lock before update on public.birthdays
+  for each row execute function public.birthdays_theme_lock();

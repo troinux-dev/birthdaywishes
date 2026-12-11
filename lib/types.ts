@@ -9,6 +9,7 @@ export type Birthday = {
   birthDate: string; // yyyy-mm-dd
   tagline: string; // "{age}" is replaced with the age
   theme: string; // see lib/themes.ts
+  themeOptions: { teamA?: string; teamB?: string }; // per-page theme options (Sports Bar team colours)
   celebrateOn: string; // yyyy-mm-dd: the day the page is revealed (defaults to the next birthday)
   timezone: string; // IANA zone of the admin who created the page; phases change at its midnight
 };
@@ -49,7 +50,7 @@ export type MediaView = {
 export function birthdayFromRow(r: any): Birthday {
   return {
     id: r.id, slug: r.slug, firstName: r.first_name, lastName: r.last_name,
-    birthDate: r.birth_date, tagline: r.tagline, theme: r.theme ?? "midnight",
+    birthDate: r.birth_date, tagline: r.tagline, theme: r.theme ?? "midnight", themeOptions: r.theme_options ?? {},
     celebrateOn: r.celebrate_on ?? r.birth_date, timezone: r.timezone ?? "Africa/Johannesburg",
   };
 }

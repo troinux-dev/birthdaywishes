@@ -57,7 +57,7 @@ export default function Editor() {
 
 function AdminPanel() {
   const {
-    birthday, updateBirthday, media, wishes, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, slug,
+    birthday, updateBirthday, updateTheme, truePhase, media, wishes, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, slug,
   } = useBirthday();
   const { session } = useAuth();
   const [copied, setCopied] = useState(false);
@@ -117,7 +117,18 @@ function AdminPanel() {
 
       <section className="ed-section">
         <h3><span>03</span> Theme</h3>
-        <ThemePicker value={birthday.theme} onChange={(theme) => updateBirthday({ theme })} />
+        <ThemePicker
+          mode="customize"
+          value={birthday.theme}
+          options={birthday.themeOptions}
+          locked={truePhase === "memories"}
+          details={{
+            firstName: birthday.firstName, lastName: birthday.lastName, tagline: birthday.tagline,
+            age: ageOn(birthday.birthDate, birthday.celebrateOn), dateLabel: longDate(birthday.celebrateOn),
+          }}
+          onApply={(id, opts) => updateTheme(id, opts)}
+          onUseTagline={(tagline) => updateBirthday({ tagline })}
+        />
       </section>
 
       <section className="ed-section">
