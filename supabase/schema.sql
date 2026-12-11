@@ -577,8 +577,12 @@ returns text language sql volatile set search_path = public as $$
 $$;
 revoke execute on function public.slug_code(int) from public, anon, authenticated;
 
+-- v0.13.1: security definer, so the trigger can call slug_code (which signed-in users
+-- may not call directly) and its uniqueness check sees every page, not only the
+-- user's own (row-level security hid other people's pages from the check).
+-- Only the trigger can run it: execute is revoked from every API role below.
 create or replace function public.birthdays_set_slug()
-returns trigger language plpgsql set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public as $$
 declare name_part text; candidate text;
 begin
   if tg_op = 'UPDATE' then
