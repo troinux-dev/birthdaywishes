@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.14.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.14.0) | [#31](https://github.com/troinux-dev/birthdaywishes/pull/31) | **Admin dashboard**: report a page, moderation queue, privacy-safe analytics and a Finance tab (paid vs free); admins only see reported pages |
 | [v0.13.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.1) | [#30](https://github.com/troinux-dev/birthdaywishes/pull/30) | **Fix**: new users could not create pages (slug permission error); link clash check now covers all pages |
 | [v0.13.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.0) | [#29](https://github.com/troinux-dev/birthdaywishes/pull/29) | **New page links** 20261225-amara-k7q2z9: celebration date + name + unique code; old links still work |
 | [v0.12.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.6) | [#28](https://github.com/troinux-dev/birthdaywishes/pull/28) | **Main address wishwellhq.vercel.app**: old address forwards; main address separate from birthday subdomains |
@@ -46,6 +47,43 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.14.0] - 2026-12-11 · Admin dashboard: reports, analytics and finance · [PR #31](https://github.com/troinux-dev/birthdaywishes/pull/31)
+
+### Added
+- **Report this page.** Anyone with a page link can report it from the page's **More** menu (···): wrong details, inappropriate content, privacy, or something else, with an optional note and email. Spam brake: one report per browser per page per day, at most 20 open reports per page.
+- **Admin dashboard** at `/admin` with three tabs:
+  - **Overview:** pages created, accounts (free and paid), wishes, open reports; live countdowns, live celebrations and memories; pages per day, week or month; accounts over time; a privacy table of pages with images and videos counted separately.
+  - **Finance:** pages and accounts by plan (paid vs free), paying accounts (most pages first), pages by plan with a filter. Revenue shows "Subscriptions coming later" until subscriptions launch.
+  - **Reported pages:** the queue. Open & edit, Hide page (with a note to the owner), Dismiss, Delete, and for review requests Make visible again or Keep hidden.
+  - Time range: 30 days, 90 days, 12 months, all time. Charts have hover/tap tooltips.
+- **Owners stay in charge.** Hidden pages show on the owner's dashboard with the reason and admin note, plus **I've fixed it: ask for review**. Owners get a message when a page is hidden, made visible again, kept hidden or removed.
+- **Plans.** Every account is Free until its owner switches to Paid (subscriptions to be designed later).
+
+### Changed
+- **Admins no longer see everyone's pages.** Their dashboard shows only their own pages, like everyone else, plus a link to Admin with the number of pages to review. Admins can open and change a page only while it has an open report or a review request. This is enforced by the database.
+- Privacy Policy: explains what a report stores.
+
+### Privacy
+- Analytics and Finance show one-way codes (`pg_…`, `ac_…`) only. No names, links, emails or photos, and the rows can't be opened.
+- Visitors of a hidden page see "This page isn't available right now"; its wishes and media can't be read and no new wishes can be added.
+
+### Database
+- New: `page_reports` (no API access; only through functions), `account_plans` (owners can read their own; only the database sets Paid), `owner_notices`; `birthdays.moderation`, `moderation_reason`, `moderation_note`, `review_requested_at`.
+- New functions: `report_page`, `admin_reports`, `moderate_page`, `request_review`, `dismiss_notice`, `admin_analytics`, `admin_finance`, `admin_on`, `birthday_public`.
+- Changed: `can_manage_birthday`, birthday policies, `birthdays_owner_guard` (owner and moderation fields can't be changed from the app), `get_birthday_page` (hidden pages), wishes and media read policies.
+- Applied live as `v0140_moderation_analytics_finance`.
+
+### Why it matters
+- Page owners' content stays private to them; admins only step in when someone asks.
+- The admin gets real usage numbers without seeing anyone's personal details, and a Finance view ready for subscriptions.
+
+![Admin overview](docs/images/v0.14.0/admin-overview.jpg)
+![Finance](docs/images/v0.14.0/admin-finance.jpg)
+![Reported pages](docs/images/v0.14.0/admin-reports.jpg)
+![Report this page](docs/images/v0.14.0/report-sheet.jpg)
+![Owner notice](docs/images/v0.14.0/owner-notice.jpg)
+![On a phone](docs/images/v0.14.0/phone.jpg)
 
 ## [0.13.1] - 2026-12-11 · New users can create pages again · [PR #30](https://github.com/troinux-dev/birthdaywishes/pull/30)
 
@@ -657,6 +695,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.14.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.6...v0.13.0
 [0.12.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.5...v0.12.6

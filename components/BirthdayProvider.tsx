@@ -14,7 +14,7 @@ export type ReactTarget = "wish" | "media";
 export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
-type Status = "loading" | "ready" | "not-found" | "error";
+type Status = "loading" | "ready" | "not-found" | "hidden" | "error";
 type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "celebrateOn">;
 
 type Ctx = {
@@ -97,6 +97,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     const t0 = Date.now();
     const { data, error } = await supabase().rpc("get_birthday_page", { p_slug: slug });
     if (error) { setError(error.message); setStatus("error"); return null; }
+    if (data?.hidden) { setStatus("hidden"); return null; }
     if (!data?.birthday) { setStatus("not-found"); return null; }
     const b = birthdayFromRow(data.birthday);
     offsetRef.current = Date.parse(data.server_now) - (t0 + Date.now()) / 2;

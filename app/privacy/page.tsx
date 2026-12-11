@@ -15,6 +15,7 @@ export default function Privacy() {
         <li><strong>Pages you make</strong>: the birthday person’s first name, surname, date of birth, the theme, the tagline, and the photos and videos you upload.</li>
         <li><strong>Wishes from guests</strong>: the name a guest types (optional) and their message. Guests don’t need an account.</li>
         <li><strong>Reactions</strong>: counts only (for example “12 ❤️”). We don’t record who reacted.</li>
+        <li><strong>Reports</strong>: if you report a page, the reason, your note and (only if you give it) your email, plus a one-way code made from a random key in your browser so the same browser can’t report a page more than once a day. Page owners never see who reported their page.</li>
         <li><strong>On your device</strong>: your sign-in session, and small notes so the page remembers your own reactions and wish drafts. These stay in your browser’s storage.</li>
       </ul>
 
