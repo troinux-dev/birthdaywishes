@@ -224,7 +224,9 @@ THEMES.sort(key=lambda t: ORDER.index(t['group']))
 BUNTING_GROUPS = set()          # whole groups switched on, batch by batch
 BUNTING_PILOT = {'rose-gold',                                   # v0.10.1 pilot
                  'garden-tea', 'boho-picnic', 'spa-retreat', 'luau',  # v0.10.2 set A: Ladies
-                 'golden-jubilee', 'generations', 'shweshwe'}        #               Milestones & elders
+                 'golden-jubilee', 'generations', 'shweshwe',        #               Milestones & elders
+                 'whiskey-lounge', 'braai', 'sports-bar', 'havana',  # v0.10.3 set B: Gentlemen
+                 'winelands', 'golf'}
 KEEP_BAND = {'disco', 'roaring-twenties', 'black-tie-casino', 'gaming', 'construction', 'race-cars', 'paris', 'winter',
              'carnival', 'movie-night', 'art-slime', 'street-skate', 'neon-glow'}
 FLAGS = {  # hand-picked flag colours, where the automatic palette is too faint or too dark
