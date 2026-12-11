@@ -17,7 +17,7 @@ export default function BirthdayShell({ slug, children }: { slug: string; childr
 function Gate({ children }: { children: React.ReactNode }) {
   const { status, error, birthday } = useBirthday();
   return (
-    <ThemeProvider id={birthday?.theme}>
+    <ThemeProvider id={birthday?.theme} options={birthday?.themeOptions}>
       <Inner status={status} error={error}>{children}</Inner>
     </ThemeProvider>
   );

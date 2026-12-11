@@ -7,7 +7,7 @@ import { Backdrop, Bunting } from "@/components/Decor";
 import { fireConfetti } from "@/components/Confetti";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { ageOn, birthdayFromRow, type Birthday } from "@/lib/types";
-import { browserTimeZone, CELEBRATION_HOURS, phaseAt, shortDate, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
+import { browserTimeZone, CELEBRATION_HOURS, longDate, nextBirthdayIso, phaseAt, shortDate, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
 
 /** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
 function pageStatus(b: Birthday, now = Date.now()): { phase: Phase; revealAt: number; label: string; cls: string } {
@@ -72,7 +72,8 @@ function Dashboard({ email }: { email: string }) {
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [date, setDate] = useState("");
-  const [theme, setTheme] = useState("midnight");
+  const [theme, setTheme] = useState(""); // no default: the picker opens once the name and date are in
+  const [themeOptions, setThemeOptions] = useState<{ teamA?: string; teamB?: string }>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -94,18 +95,18 @@ function Dashboard({ email }: { email: string }) {
         className="panel create"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!first.trim() || !date) return;
+          if (!first.trim() || !date || !theme) return;
           setBusy(true); setErr(null);
           const { data, error } = await supabase()
             .from("birthdays")
-            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, timezone: browserTimeZone() })
+            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, theme_options: theme === "sports-bar" ? themeOptions : {}, timezone: browserTimeZone() })
             .select()
             .single();
           setBusy(false);
           if (error) { setErr(error.message); return; }
           const r = (e.target as HTMLElement).getBoundingClientRect();
           fireConfetti(r.left + r.width / 2, r.top + 40, 80);
-          setFirst(""); setLast(""); setDate(""); setTheme("midnight");
+          setFirst(""); setLast(""); setDate(""); setTheme(""); setThemeOptions({});
           setList((l) => [birthdayFromRow(data), ...(l ?? [])]);
         }}
       >
@@ -116,7 +117,17 @@ function Dashboard({ email }: { email: string }) {
           <label>Date of birth<input required type="date" max={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         <span className="field-label">Theme</span>
-        <ThemePicker value={theme} onChange={setTheme} />
+        <ThemePicker
+          mode="create"
+          value={theme}
+          options={themeOptions}
+          autoOpen={!!first.trim() && !!date}
+          details={{
+            firstName: first.trim() || "Amara", lastName: last.trim(), tagline: "Here’s to {age} years of being amazing!",
+            age: date ? ageOn(date, nextBirthdayIso(date)) : 31, dateLabel: date ? longDate(nextBirthdayIso(date)) : "Friday 25 December",
+          }}
+          onApply={(id, opts) => { setTheme(id); setThemeOptions(opts); }}
+        />
         <p className="create-hint">
           Until the next birthday the page shows a countdown and collects sealed wishes; on the day it becomes the
           celebration, and 48 hours later the memories.{tz && <> Times follow your time zone, <strong>{tz}</strong>.</>}
@@ -125,7 +136,7 @@ function Dashboard({ email }: { email: string }) {
           <span className="slug-preview">
             {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}</code></> : "The link is made from the date of birth + first name."}
           </span>
-          <button className="add-btn" disabled={busy || !first.trim() || !date}>{busy ? "Creating…" : "Create page"}</button>
+          <button className="add-btn" disabled={busy || !first.trim() || !date || !theme}>{busy ? "Creating…" : theme ? "Create page" : "Choose a theme to create"}</button>
         </div>
         {err && <p className="errors">{err}</p>}
       </form>

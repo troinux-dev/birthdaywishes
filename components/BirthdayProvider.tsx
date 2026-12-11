@@ -15,7 +15,7 @@ export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
 type Status = "loading" | "ready" | "not-found" | "error";
-type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "theme" | "celebrateOn">;
+type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "celebrateOn">;
 
 type Ctx = {
   status: Status;
@@ -28,6 +28,8 @@ type Ctx = {
   media: MediaView[];
   wishes: Wish[];
   updateBirthday: (patch: Partial<Editable>) => void;
+  /** Switches theme only; resolves to an error message, or null when saved. */
+  updateTheme: (theme: string, options?: Birthday["themeOptions"]) => Promise<string | null>;
   addMedia: (files: File[]) => Promise<string[]>;
   updateMedia: (id: string, patch: { caption?: string; inBalloons?: boolean }) => Promise<void>;
   removeMedia: (m: MediaView) => Promise<void>;
@@ -82,6 +84,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   wishesRef.current = wishes;
   const [editorOpen, setEditorOpen] = useState(false);
   const bdayRef = useRef<Birthday | null>(null);
+  const channelRef = useRef<ReturnType<ReturnType<typeof supabase>["channel"]> | null>(null);
   const [revealAt, setRevealAt] = useState(0);
   const [wishCount, setWishCount] = useState(0);
   const [previewReveal, setPreviewReveal] = useState(false);
@@ -146,11 +149,16 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
         .channel(`birthday-${b.id}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "wishes", filter: `birthday_id=eq.${b.id}` }, bump)
         .on("postgres_changes", { event: "*", schema: "public", table: "media", filter: `birthday_id=eq.${b.id}` }, bump)
+        // An admin switched the theme: re-read the page so open screens change straight away.
+        .on("broadcast", { event: "theme" }, () => { loadBirthday(); })
         .subscribe();
+      channelRef.current = channel;
+      const onVisible = () => { if (document.visibilityState === "visible") loadBirthday(); };
+      document.addEventListener("visibilitychange", onVisible);
       // Fallback refresh: picks up name/theme changes and wishes an admin hid
       // (hidden rows stop being sent to visitors, so no realtime event reaches them).
       const poll = setInterval(() => { loadBirthday(); loadContent(b.id); }, 30000);
-      cleanup = () => { sb.removeChannel(channel); clearInterval(poll); clearTimeout(t); };
+      cleanup = () => { sb.removeChannel(channel); channelRef.current = null; clearInterval(poll); clearTimeout(t); document.removeEventListener("visibilitychange", onVisible); };
     })();
     return () => { cancelled = true; cleanup(); };
   }, [loadBirthday, loadContent]);
@@ -189,12 +197,31 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     saveTimer.current = setTimeout(async () => {
       const b = bdayRef.current!;
       const { error } = await supabase().from("birthdays").update({
-        first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline, theme: b.theme,
+        first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline,
         celebrate_on: b.celebrateOn,
       }).eq("id", b.id);
       saveTimer.current = null;
       if (error) alert(`Couldn't save: ${error.message}`);
     }, 700);
+  }, []);
+
+  /** Switches the theme. Writes only theme + theme_options: none of the page's details can change. */
+  const updateTheme = useCallback(async (theme: string, themeOptions: Birthday["themeOptions"] = {}) => {
+    const b = bdayRef.current;
+    if (!b) return "Not loaded";
+    const prev = { theme: b.theme, themeOptions: b.themeOptions };
+    const next = { ...b, theme, themeOptions };
+    bdayRef.current = next;
+    setBirthday(next);
+    const { error } = await supabase().from("birthdays").update({ theme, theme_options: themeOptions }).eq("id", b.id);
+    if (error) {
+      const back = { ...bdayRef.current!, ...prev };
+      bdayRef.current = back;
+      setBirthday(back);
+      return /memories/i.test(error.message) ? "Themes are locked in Memories." : `Couldn't change the theme: ${error.message}`;
+    }
+    channelRef.current?.send({ type: "broadcast", event: "theme", payload: { theme } });
+    return null;
   }, []);
 
   const addMedia = useCallback(async (files: File[]) => {
@@ -321,7 +348,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     <BirthdayCtx.Provider
       value={{
         status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
-        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, react, editorOpen, setEditorOpen,
+        updateBirthday, updateTheme, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, react, editorOpen, setEditorOpen,
         phase, truePhase, revealAt, closesAt: revealAt + CELEBRATION_HOURS * 3600_000, serverNow, wishCount,
         previewReveal, setPreviewReveal,
       }}
