@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.15.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.3) | [#35](https://github.com/troinux-dev/birthdaywishes/pull/35) | **Shorter invite**: fits a WhatsApp status (6 lines, under 700 characters) with a fit counter |
 | [v0.15.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.2) | [#34](https://github.com/troinux-dev/birthdaywishes/pull/34) | **Instagram story QR code**: story picture carries a QR code of the page link instead of a link sticker |
 | [v0.15.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.1) | [#33](https://github.com/troinux-dev/birthdaywishes/pull/33) | Start your own Wish Well: app logo on desktop, small text link on phones |
 | [v0.15.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.0) | [#32](https://github.com/troinux-dev/birthdaywishes/pull/32) | **Invite friends**: share template with the page link; WhatsApp, Facebook, Instagram story picture; ✨ Start your own Wish Well button |
@@ -50,6 +51,25 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.15.3] - 2026-12-11 · Shorter invite message that fits a WhatsApp status · [PR #35](https://github.com/troinux-dev/birthdaywishes/pull/35)
+
+### Changed
+- The invite message is shorter so it fits a **WhatsApp status** (under 10 lines and under 700 characters):
+  > Hello, I trust you are keeping well! 🎉
+  > We’ll soon be celebrating Amara’s birthday 🎊🎁 and we’d love you to be part of it!
+  > Please add your birthday wish here 🔗
+  > Shhh… Amara hasn’t seen this yet, it’s a surprise! 🤫🥳
+  >
+  > *link*
+
+  That's 6 lines and about 260 characters. Even a 60-letter name with a long link stays at 6 lines and 401 characters. The celebration and memories versions are shorter still.
+- The share sheet shows a counter under the message ("Fits a WhatsApp status · 258/700 characters · 6/9 lines") and warns if an edit makes it too long.
+
+### Database
+- None.
+
+![Shorter invite on a phone](docs/images/v0.15.3/short-invite-phone.jpg)
 
 ## [0.15.2] - 2026-12-11 · Instagram story: QR code instead of a link · [PR #34](https://github.com/troinux-dev/birthdaywishes/pull/34)
 
@@ -747,6 +767,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.15.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.2...v0.15.3
 [0.15.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.14.0...v0.15.0
