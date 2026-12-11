@@ -3,9 +3,47 @@
 All notable changes to **Birthday Wishes** are recorded here, one version per merged pull request.
 
 - **Versioning:** [Semantic Versioning](https://semver.org/) while the product is pre-1.0. A new feature PR bumps the minor version (`0.x.0`); a fix or housekeeping PR bumps the patch version (`0.x.y`).
-- **Tags & releases:** generated automatically. When a PR that bumps `package.json` merges to `main`, the **Release** GitHub Action tags the merge commit (`v0.9.1`) and publishes a GitHub Release with that version's entry below as the notes.
+- **Tags & releases:** generated automatically. When a PR that bumps `package.json` merges to `main`, the **Release** GitHub Action tags the merge commit (for example `v0.9.4`) and publishes a GitHub Release with that version's entry below as the notes.
 - **Deploys:** `main` deploys automatically to production on Vercel: https://birthdaywishes-tan.vercel.app
 - **Database:** each version lists its Supabase change. These were applied to the live project before the code merged, and they're all in `supabase/schema.sql`.
+
+## Summary
+
+Latest first. Every merged PR adds a row here, and the **Changelog** check on each PR enforces it.
+
+| Version | PR | Summary |
+|---|---|---|
+| [v0.9.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.4) | [#14](https://github.com/troinux-dev/birthdaywishes/pull/14) | Summary table at the top of this changelog; a **Changelog** check on every PR (version bump, entry and summary row) |
+| [v0.9.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.3) | [#13](https://github.com/troinux-dev/birthdaywishes/pull/13) | Visuals required on every PR (template + **PR visuals** check); v0.9.0 design exports |
+| [v0.9.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.2) | [#12](https://github.com/troinux-dev/birthdaywishes/pull/12) | v0.9.0 screenshots in the changelog; release notes stay in sync with this file |
+| [v0.9.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.1) | [#11](https://github.com/troinux-dev/birthdaywishes/pull/11) | **Release** GitHub Action: automatic version tags and GitHub Releases on merge to `main` |
+| [v0.9.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.0) | [#10](https://github.com/troinux-dev/birthdaywishes/pull/10) | **Countdown** before the birthday, sealed wishes, 48-hour celebration, then **Memories** |
+| [v0.8.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.8.1) | [#9](https://github.com/troinux-dev/birthdaywishes/pull/9) | Versioning: this changelog, the PR template and the README screenshot |
+| [v0.8.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.8.0) | [#8](https://github.com/troinux-dev/birthdaywishes/pull/8) | Reactions on photos and videos |
+| [v0.7.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.7.0) | [#7](https://github.com/troinux-dev/birthdaywishes/pull/7) | Four reactions (❤️ 🥂 🥳 👏), one per visitor and changeable; mobile touch-target pass |
+| [v0.6.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.6.0) | [#6](https://github.com/troinux-dev/birthdaywishes/pull/6) | Reactions on wishes |
+| [v0.5.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.5.0) | [#5](https://github.com/troinux-dev/birthdaywishes/pull/5) | Guests leave wishes without logging in; admins can hide or delete them |
+| [v0.4.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.4.0) | [#4](https://github.com/troinux-dev/birthdaywishes/pull/4) | Production-ready hosting: standalone build and bundled fonts |
+| [v0.3.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.3.0) | [#3](https://github.com/troinux-dev/birthdaywishes/pull/3) | Themes: Midnight Gold, Sky Sprint, Sunset Pop |
+| [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
+| [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
+| [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.9.4] - 2026-12-11 · Changelog summary table & changelog check · [PR #14](https://github.com/troinux-dev/birthdaywishes/pull/14)
+
+**Added**
+- A **Summary** table at the top of this changelog lists every version, newest first, with its release, its PR and a one-line summary.
+- A **Changelog** check on every PR (`.github/workflows/pr-changelog.yml`, logic in `scripts/check-changelog.sh`). It fails unless all of these are true:
+  1. the `package.json` version is higher than the version on `main`;
+  2. this file has a `## [X.Y.Z]` entry for it, linking the PR;
+  3. the Summary table has a row for it, linking the PR.
+- The PR template's Version checklist includes the summary row.
+
+**Database:** none.
+
+**Why it matters:** anyone can see what shipped, and when, at a glance. No PR can merge without being versioned and documented.
 
 ---
 
@@ -250,6 +288,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.9.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.0...v0.9.1

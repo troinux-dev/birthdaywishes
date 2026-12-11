@@ -1,7 +1,8 @@
 ## Version
 <!-- New feature → bump minor (0.x.0). Fix/housekeeping → bump patch (0.x.y). -->
 - [ ] `package.json` version bumped to `vX.Y.Z`
-- [ ] `CHANGELOG.md` entry added: features, database change (or "none"), and **why it matters**
+- [ ] `CHANGELOG.md` entry added: features, database change (or "none"), and **why it matters**, linking this PR
+- [ ] Row added at the top of the `CHANGELOG.md` **Summary** table: version, this PR and a one-line summary
 
 ## Visuals (required)
 <!--

@@ -1,0 +1,25 @@
+name: Changelog
+
+# Every PR must be versioned and documented: package.json bumped, a CHANGELOG.md entry and a
+# row in the CHANGELOG.md Summary table, both linking the PR. See scripts/check-changelog.sh.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # to read package.json on the base branch
+
+      - name: Check version, entry and summary row
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: origin/${{ github.base_ref }}
+        run: scripts/check-changelog.sh "$PR_NUMBER" "$BASE_REF"
