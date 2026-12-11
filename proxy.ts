@@ -7,6 +7,13 @@ import { OLD_HOSTS, SITE_URL } from "./lib/site";
 const SLUG = /^[0-9]{8}-?[a-z0-9]+(-[a-z0-9]+)*$/; // 20261225-amara-k7q2z9 (and older 19951225amara)
 
 export function proxy(request: NextRequest) {
+  // A mangled link (e.g. /b/%%%) can't be decoded; show the Wish Well not-found page instead of a server error.
+  try { decodeURIComponent(request.nextUrl.pathname); } catch {
+    const url = request.nextUrl.clone();
+    url.pathname = "/not-found-page";
+    url.search = "";
+    return NextResponse.rewrite(url);
+  }
   const raw = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const host = raw.split(",")[0].trim().split(":")[0].toLowerCase();
   // Once the main domain is set, old addresses (e.g. the Vercel one) forward to it, keeping the path.
