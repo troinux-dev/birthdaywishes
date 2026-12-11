@@ -4,6 +4,8 @@ import { BirthdayProvider, useBirthday } from "./BirthdayProvider";
 import Controls from "./Controls";
 import Editor from "./Editor";
 import { Backdrop } from "./Decor";
+import LogoMark from "./LogoMark";
+import { siteOrigin } from "@/lib/site";
 import { ThemeProvider } from "./ThemeContext";
 
 export default function BirthdayShell({ slug, children }: { slug: string; children: React.ReactNode }) {
@@ -43,7 +45,13 @@ function Inner({ status, error, children }: { status: string; error: string | nu
         <div className="notice-card">
           <p className="kicker">{status === "not-found" ? "Hmm" : "Something went wrong"}</p>
           <h1>{status === "not-found" ? "We couldn’t find this birthday" : "Couldn’t load this page"}</h1>
-          <p>{status === "not-found" ? "Check the link you were sent. It looks like 20261225-amara-k7q2z9." : error}</p>
+          <p>{status === "not-found" ? "The link may be mistyped or cut short. Check the link you were sent, or try it again." : error}</p>
+          <div className="notice-actions">
+            <button type="button" className="notice-retry" onClick={() => window.location.reload()}>Try the link again</button>
+            <a className="notice-start" href={`${siteOrigin()}/?start=1`}>
+              <span className="start-own-logo" aria-hidden><LogoMark size={26} /></span>Start your own Wish Well
+            </a>
+          </div>
         </div>
       </main>
     );

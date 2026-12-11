@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.4) | [#40](https://github.com/troinux-dev/birthdaywishes/pull/40) | Not-found page: Try the link again or Start your own Wish Well (no example link) |
 | [v0.16.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.3) | [#39](https://github.com/troinux-dev/birthdaywishes/pull/39) | Start your own Wish Well hidden while any pop-up is open (phones) |
 | [v0.16.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.2) | [#38](https://github.com/troinux-dev/birthdaywishes/pull/38) | **Story QR fix**: QR built to spec (quiet zone, whole-pixel modules, black, 640 px) so phone cameras read it |
 | [v0.16.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.1) | [#37](https://github.com/troinux-dev/birthdaywishes/pull/37) | **Admin scroll fix**: lists no longer cut off; metric cards pinned at the top while tables scroll |
@@ -55,6 +56,16 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.4] - 2026-12-12 · Not-found page: try again or start your own · [PR #40](https://github.com/troinux-dev/birthdaywishes/pull/40)
+
+### Changed
+- "We couldn't find this birthday" no longer shows an example link. It says the link may be mistyped or cut short and offers two buttons: **Try the link again** (reloads) and **Start your own Wish Well** (goes to the main site; app logo on larger screens, plain on phones). The "Couldn't load this page" error shows the same buttons.
+
+### Database
+- None.
+
+![Not-found page](docs/images/v0.16.4/not-found.jpg)
 
 ## [0.16.3] - 2026-12-12 · "Start your own Wish Well" hides behind pop-ups · [PR #39](https://github.com/troinux-dev/birthdaywishes/pull/39)
 
@@ -832,6 +843,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.3...v0.16.4
 [0.16.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.0...v0.16.1
