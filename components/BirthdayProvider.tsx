@@ -30,7 +30,7 @@ type Ctx = {
   addWish: (w: { from: string; text: string; color: WishColor }) => Promise<string | null>;
   removeWish: (id: string) => Promise<void>;
   setWishHidden: (id: string, hidden: boolean) => Promise<void>;
-  reactToWish: (id: string, kind: ReactionKind, delta: 1 | -1) => Promise<boolean>;
+  reactToWish: (id: string, kind: ReactionKind | null, previous: ReactionKind | null) => Promise<boolean>;
   editorOpen: boolean;
   setEditorOpen: (open: boolean) => void;
 };
@@ -60,6 +60,8 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   const [birthday, setBirthday] = useState<Birthday | null>(null);
   const [media, setMedia] = useState<MediaView[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const wishesRef = useRef<Wish[]>([]);
+  wishesRef.current = wishes;
   const [editorOpen, setEditorOpen] = useState(false);
   const bdayRef = useRef<Birthday | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,7 +84,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     ]);
     if (w.error || m.error) { setError((w.error || m.error)!.message); setStatus("error"); return; }
     setWishes((w.data ?? []).map((r) => ({ id: r.id, from: r.from_name, text: r.body, color: r.color, createdAt: r.created_at, hidden: !!r.hidden,
-      hearts: r.hearts ?? 0, claps: r.claps ?? 0, cakes: r.cakes ?? 0,
+      reactions: r.reactions ?? {},
     })));
     setMedia((m.data ?? []).map((r) => ({
       id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, createdAt: r.created_at,
@@ -196,19 +198,39 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     return error ? error.message : null;
   }, [refresh]);
 
-  /** Optimistic: counts change on screen immediately, then take the server's numbers. */
-  const reactToWish = useCallback(async (id: string, kind: ReactionKind, delta: 1 | -1) => {
-    const field = kind === "heart" ? "hearts" : kind === "clap" ? "claps" : "cakes";
-    setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, [field]: Math.max(0, w[field] + delta) } : w)));
-    const { data, error } = await supabase().rpc("react_to_wish", { p_wish_id: id, p_reaction: kind, p_delta: delta });
-    const row = Array.isArray(data) ? data[0] : data;
-    if (error || !row) {
-      setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, [field]: Math.max(0, w[field] - delta) } : w)));
-      return false;
+  /**
+   * One reaction per visitor per wish. `previous` is the visitor's current reaction (if any):
+   * tapping the same emoji removes it, tapping another moves it there.
+   * Optimistic: counts change on screen immediately, then take the server's numbers.
+   */
+  const reactToWish = useCallback(async (id: string, kind: ReactionKind | null, previous: ReactionKind | null) => {
+    const apply = (w: Wish, k: ReactionKind, d: number): Wish =>
+      ({ ...w, reactions: { ...w.reactions, [k]: Math.max(0, (w.reactions[k] ?? 0) + d) } });
+    const optimistic = (w: Wish) => {
+      let x = w;
+      if (previous) x = apply(x, previous, -1);
+      if (kind) x = apply(x, kind, 1);
+      return x;
+    };
+    const before = wishesRef.current.find((w) => w.id === id);
+    setWishes((ws) => ws.map((w) => (w.id === id ? optimistic(w) : w)));
+
+    const call = (k: ReactionKind, d: 1 | -1) =>
+      supabase().rpc("react_to_wish", { p_wish_id: id, p_reaction: k, p_delta: d });
+    let latest: Wish["reactions"] | null = null;
+    if (previous) {
+      const { data, error } = await call(previous, -1);
+      if (error || !data) { if (before) setWishes((ws) => ws.map((w) => (w.id === id ? before : w))); return false; }
+      latest = data;
     }
-    setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, hearts: row.hearts, claps: row.claps, cakes: row.cakes } : w)));
+    if (kind) {
+      const { data, error } = await call(kind, 1);
+      if (error || !data) { await refresh(); return false; }
+      latest = data;
+    }
+    if (latest) setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, reactions: latest! } : w)));
     return true;
-  }, []);
+  }, [refresh]);
 
   const setWishHidden = useCallback(async (id: string, hidden: boolean) => {
     const { error } = await supabase().from("wishes").update({ hidden }).eq("id", id);

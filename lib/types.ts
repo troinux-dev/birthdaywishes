@@ -18,15 +18,16 @@ export type Wish = {
   color: WishColor;
   createdAt: string;
   hidden: boolean;
-  hearts: number;
-  claps: number;
-  cakes: number;
+  /** Reaction counts by kind, e.g. { heart: 3, cheers: 1 } */
+  reactions: Partial<Record<ReactionKind, number>>;
 };
 
+// The four reactions visitors can pick from (one each). Keys must be allowed by react_to_wish().
 export const REACTIONS = [
-  { kind: "heart", emoji: "❤️", label: "Love", field: "hearts" },
-  { kind: "clap", emoji: "👏", label: "Applause", field: "claps" },
-  { kind: "cake", emoji: "🎂", label: "Happy birthday", field: "cakes" },
+  { kind: "heart", emoji: "❤️", label: "Love" },
+  { kind: "cheers", emoji: "🥂", label: "Cheers" },
+  { kind: "partying", emoji: "🥳", label: "Party" },
+  { kind: "clap", emoji: "👏", label: "Applause" },
 ] as const;
 export type ReactionKind = (typeof REACTIONS)[number]["kind"];
 

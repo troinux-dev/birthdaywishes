@@ -897,16 +897,23 @@ body.is-idle .leave-wish { opacity: 0; pointer-events: none; }
 
 /* ───────────── Reactions ───────────── */
 .slide-wish-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vh, 34px); }
-.reactions { position: relative; display: flex; gap: clamp(10px, 1.2vw, 16px); animation: rise-in 0.8s var(--ease-out) 0.35s both; }
+.reactions {
+  position: relative;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(8px, 0.9vw, 14px);
+  max-width: min(94vw, 1000px);
+  animation: rise-in 0.8s var(--ease-out) 0.35s both;
+}
 .reaction {
-  display: inline-flex; align-items: center; gap: 0.45em;
-  padding: 0.5em 1em 0.5em 0.8em;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
+  min-height: 44px;
+  padding: 0.45em 0.95em 0.45em 0.75em;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 246, 228, 0.22);
   background: rgba(20, 15, 43, 0.45);
   backdrop-filter: blur(10px);
   color: var(--cream);
-  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  font-size: clamp(0.95rem, 1.3vw, 1.3rem);
   font-weight: 700;
   transition: transform 0.25s var(--ease-spring), background 0.2s, border-color 0.2s;
   -webkit-tap-highlight-color: transparent;
@@ -933,6 +940,33 @@ body.is-idle .leave-wish { opacity: 0; pointer-events: none; }
 [data-theme="sky"] .reaction { background: #fff; color: var(--navy); border: 3px solid var(--navy); box-shadow: 4px 4px 0 var(--navy); font-family: var(--sans); font-weight: 900; }
 [data-theme="sky"] .reaction.on { background: #d6ebff; }
 @media (prefers-reduced-motion: reduce) { .reaction-burst { animation-duration: 0.01s; } }
+/* Phones: four pills in one row */
+@media (max-width: 640px) {
+  .reactions { gap: 8px; flex-wrap: nowrap; }
+  .reaction { min-height: 44px; padding: 0.4em 0.85em 0.4em 0.7em; font-size: 0.95rem; }
+  .reaction-emoji { font-size: 1.3rem; }
+  [data-theme="sky"] .reaction { border-width: 2px; box-shadow: 3px 3px 0 var(--navy); }
+}
+
+
+/* ───────────── Touch targets (≥ 40px hit areas, same look) ───────────── */
+.show-progress { gap: 2px; }
+.show-progress button { position: relative; height: 28px; background: none; border-radius: 0; overflow: visible; }
+.show-progress button::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 4px; background: rgba(255, 246, 228, 0.25); }
+.show-progress button.on { background: none; }
+.show-progress button.on::before { background: rgba(255, 246, 228, 0.45); }
+.show-progress i { top: 12px; bottom: auto; height: 4px; border-radius: 4px; }
+.swatch { position: relative; }
+.swatch::after { content: ""; position: absolute; inset: -8px; }
+.link-btn { padding: 10px 6px; }
+.link-btn.inline { padding: 8px 4px; }
+.wish-toggle { min-height: 34px; padding: 6px 12px; }
+.share-box button { min-height: 36px; padding: 8px 16px; }
+.ed-section .hint a { display: inline-block; padding: 10px 2px; margin: -10px 0; }
+@media (pointer: coarse) {
+  .swatch { width: 32px; height: 32px; }
+  .del { width: 40px; height: 40px; }
+}
 
 /* ════════════════════════════════════════════════════════════════
    THEMES — set on <html data-theme="…"> by BirthdayShell

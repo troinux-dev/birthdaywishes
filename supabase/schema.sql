@@ -191,25 +191,33 @@ end $$;
 drop trigger if exists wishes_guest_guard on public.wishes;
 create trigger wishes_guest_guard before insert on public.wishes
   for each row execute function public.wishes_guest_guard();
--- Emoji reactions on wishes (❤️ heart, 👏 clap, 🎂 cake). Anyone with the link can react; no login.
-alter table public.wishes add column if not exists hearts int not null default 0 check (hearts >= 0);
-alter table public.wishes add column if not exists claps  int not null default 0 check (claps  >= 0);
-alter table public.wishes add column if not exists cakes  int not null default 0 check (cakes  >= 0);
+-- Emoji reactions on wishes: ❤️ 🎊 🥳 🎁 🎉 👏 🥂. Anyone with the link can react; no login.
+-- Counts live in one jsonb object, e.g. {"heart": 3, "cheers": 1}, so the emoji set can change
+-- without new columns. Allowed keys are listed in react_to_wish() and lib/types.ts (REACTIONS).
+alter table public.wishes add column if not exists reactions jsonb not null default '{}'::jsonb;
+alter table public.wishes drop constraint if exists wishes_reactions_object;
+alter table public.wishes add constraint wishes_reactions_object check (jsonb_typeof(reactions) = 'object');
 
--- Visitors can't update wishes directly; this function changes one counter by +1 or -1 and nothing else.
-create or replace function public.react_to_wish(p_wish_id uuid, p_reaction text, p_delta int default 1)
-returns table (hearts int, claps int, cakes int)
+-- Replaces the first version (three fixed counters), which never held any data.
+drop function if exists public.react_to_wish(uuid, text, int);
+alter table public.wishes drop column if exists hearts, drop column if exists claps, drop column if exists cakes;
+
+-- Visitors can't update wishes directly; this changes one reaction count by +1 or -1 and nothing else.
+create function public.react_to_wish(p_wish_id uuid, p_reaction text, p_delta int default 1)
+returns jsonb
 language plpgsql security definer set search_path = public as $$
+declare result jsonb;
 begin
-  if p_reaction not in ('heart', 'clap', 'cake') then raise exception 'Unknown reaction'; end if;
+  if p_reaction not in ('heart', 'confetti', 'partying', 'gift', 'party', 'clap', 'cheers') then
+    raise exception 'Unknown reaction';
+  end if;
   if p_delta not in (1, -1) then raise exception 'Reactions change by one at a time'; end if;
-  return query
-    update public.wishes w set
-      hearts = greatest(0, w.hearts + case when p_reaction = 'heart' then p_delta else 0 end),
-      claps  = greatest(0, w.claps  + case when p_reaction = 'clap'  then p_delta else 0 end),
-      cakes  = greatest(0, w.cakes  + case when p_reaction = 'cake'  then p_delta else 0 end)
-    where w.id = p_wish_id and not w.hidden
-    returning w.hearts, w.claps, w.cakes;
+  update public.wishes w
+     set reactions = jsonb_set(w.reactions, array[p_reaction],
+                               to_jsonb(greatest(0, coalesce((w.reactions ->> p_reaction)::int, 0) + p_delta)))
+   where w.id = p_wish_id and not w.hidden
+   returning w.reactions into result;
+  return result;
 end $$;
 revoke all on function public.react_to_wish(uuid, text, int) from public;
 grant execute on function public.react_to_wish(uuid, text, int) to anon, authenticated;
