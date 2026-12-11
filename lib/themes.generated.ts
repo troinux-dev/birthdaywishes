@@ -35,6 +35,14 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FF5D8F",
+   "#FFC94A",
+   "#5AA7FF",
+   "#6B1F52",
+   "#F5CF7A"
+  ],
   "confetti": [
    "#ff5d8f",
    "#ffc94a",
@@ -117,6 +125,12 @@ export const THEME_DATA = [
   ],
   "finish": "outline",
   "balloonOutline": "#0b2a7a",
+  "bunting": false,
+  "flags": [
+   "#FFFFFF",
+   "#D6EBFF",
+   "#0B2A7A"
+  ],
   "confetti": [
    "#ffffff",
    "#d6ebff",
@@ -197,6 +211,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FFD166",
+   "#8A3B8A",
+   "#6B2D6B"
+  ],
   "confetti": [
    "#ffd166",
    "#ff8a5b",
@@ -279,6 +299,13 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#F4B9C8",
+   "#C8B6E2",
+   "#BFD8B8",
+   "#8FAF8B"
+  ],
   "confetti": [
    "#F4B9C8",
    "#C8B6E2",
@@ -371,6 +398,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C4704F",
+   "#E3B58A",
+   "#7D7A4F"
+  ],
   "confetti": [
    "#C4704F",
    "#E3B58A",
@@ -462,6 +495,14 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": true,
+  "flags": [
+   "#D4AF5A",
+   "#8E3B57",
+   "#E8A0B4",
+   "#C9A24B",
+   "#FFF8F2"
+  ],
   "confetti": [
    "#D4AF5A",
    "#F2C6CE",
@@ -553,6 +594,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#B9CDBF",
+   "#9DB8A6",
+   "#6E8F7A"
+  ],
   "confetti": [
    "#B9CDBF",
    "#F0E8DC",
@@ -644,6 +691,12 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C9CBD8",
+   "#FF3FA4",
+   "#FF9A3C"
+  ],
   "confetti": [
    "#C9CBD8",
    "#FF3FA4",
@@ -734,6 +787,12 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C9A24B",
+   "#E8E2D0",
+   "#6E1E2E"
+  ],
   "confetti": [
    "#C9A24B",
    "#E8E2D0",
@@ -825,6 +884,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FF5A6E",
+   "#FFB13B",
+   "#3FC7B8"
+  ],
   "confetti": [
    "#FF5A6E",
    "#FFB13B",
@@ -915,6 +980,13 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#D08A2E",
+   "#6B3A22",
+   "#E8B867",
+   "#F3E6D0"
+  ],
   "confetti": [
    "#D08A2E",
    "#6B3A22",
@@ -1007,6 +1079,12 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#CBA35C",
+   "#B0182B",
+   "#0F5A3A"
+  ],
   "confetti": [
    "#CBA35C",
    "#111111",
@@ -1098,6 +1176,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E2582B",
+   "#6E9B45",
+   "#2B2B2B"
+  ],
   "confetti": [
    "#E2582B",
    "#FFC65C",
@@ -1189,6 +1273,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#007A4D",
+   "#FFB612",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#007A4D",
    "#FFB612",
@@ -1279,6 +1369,13 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E8684A",
+   "#1F8A84",
+   "#F5B82E",
+   "#2F6B45"
+  ],
   "confetti": [
    "#E8684A",
    "#1F8A84",
@@ -1371,6 +1468,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#7A1F33",
+   "#6A2D5A",
+   "#8A9A5B"
+  ],
   "confetti": [
    "#7A1F33",
    "#6A2D5A",
@@ -1462,6 +1565,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FFFFFF",
+   "#F2E8C9",
+   "#E4262C"
+  ],
   "confetti": [
    "#FFFFFF",
    "#F2E8C9",
@@ -1552,6 +1661,13 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#D4AF5A",
+   "#C9A24B",
+   "#A8822F",
+   "#3A2E14"
+  ],
   "confetti": [
    "#D4AF5A",
    "#F3D98A",
@@ -1645,6 +1761,14 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E4A0B0",
+   "#B9C9A6",
+   "#8E3B57",
+   "#7A9B5A",
+   "#C9A24B"
+  ],
   "confetti": [
    "#E4A0B0",
    "#F3D2A8",
@@ -1738,6 +1862,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FFD23F",
+   "#E4262C",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#FFD23F",
    "#E4262C",
@@ -1828,6 +1958,12 @@ export const THEME_DATA = [
   ],
   "finish": "neon",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#39FF6A",
+   "#FF3FD8",
+   "#3FE0FF"
+  ],
   "confetti": [
    "#39FF6A",
    "#FF3FD8",
@@ -1918,6 +2054,12 @@ export const THEME_DATA = [
   ],
   "finish": "outline",
   "balloonOutline": "#1C1C1C",
+  "bunting": false,
+  "flags": [
+   "#FF5A3C",
+   "#3FA9F5",
+   "#1C1C1C"
+  ],
   "confetti": [
    "#FF5A3C",
    "#3FA9F5",
@@ -2010,6 +2152,13 @@ export const THEME_DATA = [
   ],
   "finish": "outline",
   "balloonOutline": "#111111",
+  "bunting": false,
+  "flags": [
+   "#FFD23F",
+   "#111111",
+   "#E4262C",
+   "#1E5BD6"
+  ],
   "confetti": [
    "#E4262C",
    "#FFD23F",
@@ -2100,6 +2249,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#6FA24A",
+   "#E2582B",
+   "#A9773F"
+  ],
   "confetti": [
    "#6FA24A",
    "#E2582B",
@@ -2190,6 +2345,12 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C8D0E0",
+   "#9A7CFF",
+   "#FFB43C"
+  ],
   "confetti": [
    "#C8D0E0",
    "#9A7CFF",
@@ -2279,6 +2440,12 @@ export const THEME_DATA = [
   ],
   "finish": "neon",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#39FF6A",
+   "#FF3FD8",
+   "#FFD23F"
+  ],
   "confetti": [
    "#39FF6A",
    "#FF3FD8",
@@ -2369,6 +2536,12 @@ export const THEME_DATA = [
   ],
   "finish": "outline",
   "balloonOutline": "#1C1C1C",
+  "bunting": false,
+  "flags": [
+   "#1C1C1C",
+   "#FF7A1A",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#1C1C1C",
    "#FF7A1A",
@@ -2459,6 +2632,14 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C8382E",
+   "#1C1C1C",
+   "#F5B82E",
+   "#3A2414",
+   "#2F7BBF"
+  ],
   "confetti": [
    "#C8382E",
    "#1C1C1C",
@@ -2551,6 +2732,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E4262C",
+   "#FFC21A",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#E4262C",
    "#FFC21A",
@@ -2641,6 +2828,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#F6B3D3",
+   "#C8A8F0",
+   "#FFE7A8"
+  ],
   "confetti": [
    "#F6B3D3",
    "#C8A8F0",
@@ -2731,6 +2924,13 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#7FF0E0",
+   "#FFD6E8",
+   "#4E8FDB",
+   "#7B5CD6"
+  ],
   "confetti": [
    "#7FF0E0",
    "#B9A3FF",
@@ -2823,6 +3023,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#1B1B1B",
+   "#F49AC1",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#F49AC1",
    "#1B1B1B",
@@ -2914,6 +3120,12 @@ export const THEME_DATA = [
   ],
   "finish": "neon",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FF4FB8",
+   "#3FE0FF",
+   "#FFE14F"
+  ],
   "confetti": [
    "#FF4FB8",
    "#3FE0FF",
@@ -3004,6 +3216,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#A0C4FF",
+   "#FFB3C7",
+   "#CAFFBF"
+  ],
   "confetti": [
    "#FFB3C7",
    "#A0C4FF",
@@ -3093,6 +3311,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#F7B8CC",
+   "#E79AB5",
+   "#C96B8E"
+  ],
   "confetti": [
    "#F7B8CC",
    "#FFFFFF",
@@ -3184,6 +3408,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#A0C4FF",
+   "#7FB2F0",
+   "#3A6BC8"
+  ],
   "confetti": [
    "#FFFFFF",
    "#A0C4FF",
@@ -3275,6 +3505,13 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C7792E",
+   "#3E7B3A",
+   "#F2B54A",
+   "#3A2A14"
+  ],
   "confetti": [
    "#C7792E",
    "#3E7B3A",
@@ -3365,6 +3602,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E4262C",
+   "#FFD23F",
+   "#1E5BD6"
+  ],
   "confetti": [
    "#E4262C",
    "#FFD23F",
@@ -3455,6 +3698,12 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FFD46B",
+   "#8E1B2A",
+   "#FFFFFF"
+  ],
   "confetti": [
    "#FFD46B",
    "#8E1B2A",
@@ -3545,6 +3794,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#7CE36A",
+   "#FF5DA2",
+   "#3E8EF0"
+  ],
   "confetti": [
    "#7CE36A",
    "#FF5DA2",
@@ -3635,6 +3890,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C8382E",
+   "#7CC35A",
+   "#FFD84A"
+  ],
   "confetti": [
    "#C8382E",
    "#FFD84A",
@@ -3725,6 +3986,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#FF7A1A",
+   "#FFE7A8",
+   "#3E7B6A"
+  ],
   "confetti": [
    "#FF7A1A",
    "#FFE7A8",
@@ -3816,6 +4083,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#C8D6FF",
+   "#FFD6E8",
+   "#FFE7A8"
+  ],
   "confetti": [
    "#C8D6FF",
    "#FFD6E8",
@@ -3906,6 +4179,13 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
+  "bunting": false,
+  "flags": [
+   "#E4607A",
+   "#7FB07A",
+   "#F5B82E",
+   "#B07A4A"
+  ],
   "confetti": [
    "#E4607A",
    "#7FB07A",

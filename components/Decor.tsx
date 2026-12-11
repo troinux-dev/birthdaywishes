@@ -39,7 +39,7 @@ function quad(t: number, p0: number[], p1: number[], p2: number[]) {
 
 export function Bunting({ compact = false }: { compact?: boolean }) {
   const theme = useTheme();
-  if (theme.kind === "library") return null; // library themes have their own band (ThemeArt)
+  if (!theme.bunting) return null; // these library themes keep their signature band (ThemeArt)
   const strands = [
     { p0: [-20, 4], p1: [260, 120], p2: [520, 8], n: 11, flag: 34, opacity: 1 },
     { p0: [480, 8], p1: [760, 120], p2: [1020, 4], n: 11, flag: 34, opacity: 1 },
@@ -239,11 +239,11 @@ export function ThemeArt() {
   const theme = useTheme();
   const art = theme.art;
   return (
-    <div className="backdrop theme-art" aria-hidden>
+    <div className={`backdrop theme-art ${theme.bunting ? "has-bunting" : ""}`} aria-hidden>
       {theme.t.ground && <div className="theme-ground" />}
-      {art && theme.id === "sports-bar"
+      {art && !theme.bunting && (theme.id === "sports-bar"
         ? <Pennants a={theme.balloons[0].c} b={theme.balloons[1].c} />
-        : art && <div className="theme-band" style={{ backgroundImage: `url(${art.band})` }} />}
+        : <div className="theme-band" style={{ backgroundImage: `url(${art.band})` }} />)}
       {art?.stickers.map((src, i) => {
         const team = theme.id === "sports-bar" && TEAM_ART[src.replace(/^.*\/(\w+)-sports-bar\.svg$/, "$1")];
         return team

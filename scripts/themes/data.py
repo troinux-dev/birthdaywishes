@@ -217,3 +217,15 @@ for t in THEMES:
 # Order inside each group as it appears in the dropdown
 ORDER = [g for g,_ in GROUPS]
 THEMES.sort(key=lambda t: ORDER.index(t['group']))
+
+# ---------- Bunting (v0.10.1+) ----------
+# The three swaying flag strands, in each theme's colours, replace the static band on most themes.
+# Rolled out in batches by group; these themes keep their signature band instead.
+BUNTING_GROUPS = set()          # whole groups switched on, batch by batch
+BUNTING_PILOT = {'rose-gold'}   # single themes trialled first
+KEEP_BAND = {'disco', 'roaring-twenties', 'black-tie-casino', 'gaming', 'construction', 'race-cars', 'paris', 'winter',
+             'carnival', 'movie-night', 'art-slime', 'street-skate', 'neon-glow'}
+FLAGS = {'rose-gold': ['#D4AF5A', '#8E3B57', '#E8A0B4', '#C9A24B', '#FFF8F2']}  # hand-picked flag colours
+for t in THEMES:
+    if t['id'] in FLAGS: t['flags'] = FLAGS[t['id']]
+    t['bunting'] = (t['group'] in BUNTING_GROUPS or t['id'] in BUNTING_PILOT) and t['id'] not in KEEP_BAND

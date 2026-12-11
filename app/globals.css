@@ -1304,6 +1304,8 @@ body.is-idle .cd-foot { opacity: 0; }
 .theme-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 13vh; background: var(--t-ground); }
 .theme-sticker { position: absolute; width: clamp(64px, 10.5vw, 190px); height: auto; aspect-ratio: 1; pointer-events: none; animation: sticker-bob 7s ease-in-out infinite alternate; }
 .theme-sticker.s0 { left: 2.5vw; top: calc(clamp(46px, 7.5vh, 86px) + 3vh); }
+.has-bunting .theme-sticker.s0 { top: calc(clamp(90px, 17vh, 190px) * 0.72); }
+[data-tkind="library"] .bunting path { stroke: color-mix(in srgb, var(--t-fg) 40%, transparent); }
 .theme-sticker.s1 { left: 2vw; bottom: 4vh; animation-delay: -2s; }
 .theme-sticker.s2 { right: 2vw; bottom: 4vh; animation-delay: -4s; width: clamp(68px, 11.5vw, 205px); }
 @keyframes sticker-bob { to { transform: translateY(-1.2vh) rotate(-2deg); } }
