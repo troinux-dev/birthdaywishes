@@ -5,6 +5,8 @@ import { useBirthday } from "./BirthdayProvider";
 import { fireConfetti } from "./Confetti";
 import { WISH_COLORS, type WishColor } from "@/lib/types";
 import { longDate } from "@/lib/time";
+import { shareUrl } from "@/lib/links";
+import ShareSheet from "./ShareSheet";
 
 const NAME_KEY = "bw:guest-name";
 const LAST_KEY = "bw:last-wish-at";
@@ -26,6 +28,7 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
   const [color, setColor] = useState<WishColor>("pink");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const max = 400;
 
   useEffect(() => { setFrom(read(NAME_KEY)); }, []);
@@ -35,6 +38,9 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  if (sealed && sharing && birthday) {
+    return <ShareSheet name={settings.firstName} url={shareUrl(birthday.slug)} slug={birthday.slug} phase={truePhase} onClose={() => setSharing(false)} />;
+  }
   if (sealed) {
     return (
       <div className="modal-scrim" onClick={onClose}>
@@ -60,15 +66,8 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
             <button
               type="button"
               className="sealed-share"
-              onClick={async () => {
-                const url = window.location.href.split("?")[0];
-                const title = `Leave a birthday wish for ${settings.firstName}`;
-                try {
-                  if (navigator.share) await navigator.share({ title, url });
-                  else { await navigator.clipboard.writeText(url); setErr("Link copied"); }
-                } catch { /* share sheet closed */ }
-              }}
-            >{err === "Link copied" ? "Link copied ✓" : "Share the page so others can wish"}</button>
+              onClick={() => setSharing(true)}
+            >Invite others to wish 🎁</button>
           </div>
         </div>
       </div>

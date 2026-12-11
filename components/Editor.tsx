@@ -7,6 +7,7 @@ import { isConfigured as configured, supabase } from "@/lib/supabase";
 import { ageOn, REACTIONS, WISH_COLORS, type WishColor } from "@/lib/types";
 import { addDays, longDate, shortDate, splitDuration } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
+import ShareSheet from "./ShareSheet";
 import ThemePicker from "./ThemePicker";
 
 export default function Editor() {
@@ -63,6 +64,7 @@ function AdminPanel() {
   } = useBirthday();
   const { session } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -111,8 +113,10 @@ function AdminPanel() {
             <button type="button" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
               {copied ? "Copied" : "Copy"}
             </button>
+            <button type="button" onClick={() => setSharing(true)}>Share</button>
           </div>
         </div>
+        {sharing && <ShareSheet name={birthday.firstName} url={link} slug={slug} phase={truePhase} onClose={() => setSharing(false)} />}
       </section>
 
       <CountdownSettings />

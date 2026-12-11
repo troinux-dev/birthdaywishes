@@ -7,6 +7,9 @@ import { useBirthday } from "./BirthdayProvider";
 import { useCanManage } from "./AuthProvider";
 import { ROOT_DOMAIN, useBasePath } from "@/lib/links";
 import ReportSheet from "./ReportSheet";
+import ShareSheet from "./ShareSheet";
+import { shareUrl } from "@/lib/links";
+import { siteOrigin } from "@/lib/site";
 
 
 function toggleFullscreen() {
@@ -26,6 +29,7 @@ export default function Controls() {
   const [isFs, setIsFs] = useState(false);
   const [menu, setMenu] = useState(false);
   const [report, setReport] = useState(false);
+  const [share, setShare] = useState(false);
   const idx = path.endsWith("/wishes") ? 1 : 0;
 
   // Hide controls + cursor after 3s without movement, for a clean fullscreen display.
@@ -65,6 +69,12 @@ export default function Controls() {
   return (
     <>
     {report && <ReportSheet slug={slug} onClose={() => setReport(false)} />}
+    {share && birthday && <ShareSheet name={birthday.firstName} url={shareUrl(birthday.slug)} slug={birthday.slug} phase={phase} onClose={() => setShare(false)} />}
+    {!isAdmin && phase !== "memories" && (
+      <a className="start-own" href={`${siteOrigin()}/?start=1`}>
+        <span aria-hidden>✨</span> Start your own Wish Well
+      </a>
+    )}
     <nav className="dock" aria-label="Site controls">
       <div className="dock-pages">
         {PAGES.map((p, i) => (
@@ -74,6 +84,10 @@ export default function Controls() {
         ))}
       </div>
       <span className="dock-sep" />
+      <button className="dock-btn" title="Invite friends" aria-label="Invite friends" onClick={() => setShare(true)}>
+        <svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+        <span>Invite</span>
+      </button>
       <button
         className="dock-btn"
         title="Customize (E)"

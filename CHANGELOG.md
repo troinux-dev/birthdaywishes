@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.15.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.0) | [#32](https://github.com/troinux-dev/birthdaywishes/pull/32) | **Invite friends**: share template with the page link; WhatsApp, Facebook, Instagram story picture; ✨ Start your own Wish Well button |
 | [v0.14.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.14.0) | [#31](https://github.com/troinux-dev/birthdaywishes/pull/31) | **Admin dashboard**: report a page, moderation queue, privacy-safe analytics and a Finance tab (paid vs free); admins only see reported pages |
 | [v0.13.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.1) | [#30](https://github.com/troinux-dev/birthdaywishes/pull/30) | **Fix**: new users could not create pages (slug permission error); link clash check now covers all pages |
 | [v0.13.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.0) | [#29](https://github.com/troinux-dev/birthdaywishes/pull/29) | **New page links** 20261225-amara-k7q2z9: celebration date + name + unique code; old links still work |
@@ -47,6 +48,29 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.15.0] - 2026-12-11 · Invite friends: share template, WhatsApp, Facebook, Instagram story · [PR #32](https://github.com/troinux-dev/birthdaywishes/pull/32)
+
+### Added
+- **Invite message template.** Every share button uses one message with the birthday person's name and the page link, ready to send:
+  > Hello, I trust you are keeping well! 🎉 · We’ll soon be celebrating Amara’s birthday 🎊🎁🎉, and we’d love for you to be part of it! · Please add your birthday wishes using the link below. 🔗 · Shhh… Amara hasn’t seen this yet, it will be revealed as a surprise! 🤫🥳 · 🎉🎁🎉🎁🎉🎁🎉 · *link*
+
+  On the celebration day and in Memories the wording changes to match. The message can be edited before sending.
+- **Share sheet** with: **Share…** (the phone's own menu: WhatsApp status, Facebook, Instagram and more), **WhatsApp** (opens with the message filled in), **Facebook** (shares the link and copies the message to paste), **Instagram story** (a 1080×1920 story picture in the page's theme, with the link copied for a Link sticker), **Copy message**.
+- Where: the new **Invite** button on every page's bottom bar, **Invite others to wish** after sealing a wish, **Share** on the dashboard, and **Share** in Customize.
+- **✨ Start your own Wish Well:** a small button on the countdown and celebration pages that takes visitors to the main site to make their own page. Owners don't see it.
+- New `/b/<link>/story-image` picture for stories.
+
+### Why it matters
+- Inviting people is how a page fills up with wishes. One tap gives a warm, ready-made message with the right link.
+- Visitors who like it can start their own page straight away.
+
+### Database
+- None.
+
+![Share sheet](docs/images/v0.15.0/share-sheet.jpg)
+![Phone and story picture](docs/images/v0.15.0/phone-and-story.jpg)
+![Story pictures](docs/images/v0.15.0/story-pictures.jpg)
 
 ## [0.14.0] - 2026-12-11 · Admin dashboard: reports, analytics and finance · [PR #31](https://github.com/troinux-dev/birthdaywishes/pull/31)
 
@@ -695,6 +719,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.15.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.6...v0.13.0
