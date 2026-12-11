@@ -1914,3 +1914,6 @@ body.is-idle .start-own { opacity: 0; pointer-events: none; }
   .start-own:hover { background: none; color: #fff; }
   .start-own-logo { display: none; }
 }
+.share-fit { margin: -6px 0 14px; font-size: 0.74rem; color: rgba(185, 242, 227, 0.85); }
+.share-fit.over { color: #ffb3c9; font-weight: 600; }
+.share-text { min-height: 150px; }

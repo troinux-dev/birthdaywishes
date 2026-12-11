@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { facebookLink, inviteMessage, whatsappLink, type SharePhase } from "@/lib/share";
+import { STATUS_MAX_CHARS, STATUS_MAX_LINES, facebookLink, inviteMessage, statusFit, whatsappLink, type SharePhase } from "@/lib/share";
 
 type Props = { name: string; url: string; slug: string; phase: SharePhase; onClose: () => void };
 
@@ -56,8 +56,9 @@ export default function ShareSheet({ name, url, slug, phase, onClose }: Props) {
         <h2 id="share-title">Invite friends to wish</h2>
         <p className="sheet-sub">This message and the page link are ready to send. You can change the words first.</p>
         <label className="sheet-label">Your message
-          <textarea className="share-text" rows={9} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="share-text" rows={7} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
+        <StatusFit text={text} />
         <div className="share-grid">
           {canShare && (
             <button type="button" className="share-opt primary" onClick={async () => {
@@ -91,5 +92,15 @@ export default function ShareSheet({ name, url, slug, phase, onClose }: Props) {
         {note && <p className="share-note" role="status">{note}</p>}
       </div>
     </div>
+  );
+}
+
+/** WhatsApp status allows fewer than 10 lines and 700 characters. */
+function StatusFit({ text }: { text: string }) {
+  const f = statusFit(text);
+  return (
+    <p className={`share-fit ${f.ok ? "" : "over"}`} aria-live="polite">
+      {f.ok ? "Fits a WhatsApp status" : "Too long for a WhatsApp status"} · {f.chars}/{STATUS_MAX_CHARS} characters · {f.lines}/{STATUS_MAX_LINES} lines
+    </p>
   );
 }
