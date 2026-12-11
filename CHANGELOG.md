@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.2) | [#24](https://github.com/troinux-dev/birthdaywishes/pull/24) | **Branded sign-in**: Wish Well look; email fields hidden behind “Continue with email” |
 | [v0.12.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.1) | [#23](https://github.com/troinux-dev/birthdaywishes/pull/23) | Removed the personal contact email from Privacy and Terms |
 | [v0.12.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.0) | [#22](https://github.com/troinux-dev/birthdaywishes/pull/22) | **Wish Well**: new name and logo (purple, gold, blue), share image, Privacy and Terms pages for Google brand verification |
 | [v0.11.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.11.0) | [#21](https://github.com/troinux-dev/birthdaywishes/pull/21) | **Accounts**: anyone can sign up (verified email or Google) and manage only their own pages; admins see all with owners; host-independent Google switch |
@@ -37,6 +38,29 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.2] - 2026-12-11 · Branded sign-in, email tucked away · [PR #24](https://github.com/troinux-dev/birthdaywishes/pull/24)
+
+![Wish Well sign-in on desktop and phone: Google first, email behind "Continue with email"](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.12.2/branded-sign-in.jpg)
+
+**Changed**
+- **Sign-in and sign-up carry the Wish Well brand:**
+  - a black page with soft purple, gold and blue glows;
+  - the logo, and "Make someone's **whole day.**" with a purple-to-blue gradient;
+  - three short points about what the app does;
+  - a dark card with a purple main button.
+- The new-password screen uses the same layout.
+- **The email fields are hidden** until you tap **Continue with email**. The first view is just "Continue with Google", "Continue with email" and a "New here? / Already have an account?" switch, which saves space, especially on phones.
+  - If Google is turned off in Supabase, the email form shows straight away.
+  - "Verify your email first" also opens it.
+- The fine print reads "By continuing, you agree to the Terms and Privacy Policy" under the buttons. This covers Google sign-ups too, which helps with Google verification.
+- The "Check your inbox" picture is redrawn in brand colours, and the editor's sign-in panel uses the same buttons.
+
+**Database:** none.
+
+**Why it matters:** the first screen people see now looks like Wish Well and asks for one tap instead of a form. Email is still one tap away.
 
 ---
 
@@ -526,6 +550,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.4...v0.11.0

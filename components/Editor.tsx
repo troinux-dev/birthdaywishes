@@ -40,9 +40,9 @@ export default function Editor() {
             <p className="hint">Supabase isn’t configured. Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> to the environment and rebuild.</p>
           </section>
         ) : recovery && session ? (
-          <section className="ed-section"><NewPasswordForm /></section>
+          <section className="ed-section ab-card ab-inline"><NewPasswordForm /></section>
         ) : !session ? (
-          <section className="ed-section"><SignInForm /></section>
+          <section className="ed-section ab-card ab-inline"><SignInForm /></section>
         ) : !canManage ? (
           <section className="ed-section">
             <p className="hint">You’re signed in as <strong>{session.user.email}</strong>. This page belongs to someone else, so only its owner can change it. You can still leave a wish.</p>

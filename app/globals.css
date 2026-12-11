@@ -1552,3 +1552,76 @@ body.is-idle .cd-foot { opacity: 0; }
 .legal-updated { margin: 0 0 20px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.5) !important; }
 .legal-contact { margin-top: 34px; padding: 16px 18px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
 .legal .site-foot a { color: rgba(255, 255, 255, 0.7); }
+
+/* ───────────── Branded sign-in (v0.12.2) ───────────── */
+.email-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 10px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: inherit; font-weight: 600; font-size: 0.9rem;
+}
+.email-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.email-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.auth-switch { margin: 16px 0 0; text-align: center; font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); }
+.auth-ui .auth-tabs { margin-top: 2px; }
+
+.auth-brand {
+  position: fixed; inset: 0; background: #000; color: #f4f4f4; font-family: var(--sans);
+  --ab-purple: #9B6BFF; --ab-gold: #FFC94A; --ab-blue: #4DA3FF;
+}
+.ab-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(40% 50% at 12% 20%, rgba(155, 107, 255, 0.22), transparent 70%),
+              radial-gradient(35% 45% at 90% 85%, rgba(77, 163, 255, 0.16), transparent 70%),
+              radial-gradient(25% 30% at 70% 10%, rgba(255, 201, 74, 0.10), transparent 70%);
+}
+.ab-scroll { position: absolute; inset: 0; overflow-y: auto; }
+.ab-grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 440px); gap: clamp(32px, 6vw, 96px); align-items: center;
+  max-width: 1120px; min-height: calc(100dvh - 70px); margin: 0 auto; padding: 48px clamp(20px, 5vw, 56px) 24px;
+}
+.ab-logo { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; color: #fff; }
+.ab-logo img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.ab-intro h1 { margin: 0; font-family: var(--sans); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.04em; color: #fff; }
+.ab-intro h1 span { background: linear-gradient(90deg, var(--ab-purple), var(--ab-gold) 55%, var(--ab-blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ab-sub { max-width: 44ch; margin: 22px 0 0; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.6; color: rgba(255, 255, 255, 0.7); }
+.ab-points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+.ab-points li { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.85); }
+.ab-points i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.c-purple { background: var(--ab-purple); } .c-gold { background: var(--ab-gold); } .c-blue { background: var(--ab-blue); }
+.ab-card {
+  padding: 30px 28px; border-radius: 24px; background: #0c0c0f; border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px -30px rgba(155, 107, 255, 0.35);
+}
+.ab-card h2 { margin: 0 0 6px; font-family: var(--sans); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; color: #fff; }
+.ab-card .hint { margin: 0 0 20px; font-size: 0.9rem; line-height: 1.5; color: rgba(255, 255, 255, 0.6); }
+.ab-card label { display: block; margin-bottom: 14px; font-size: 0.8rem; font-weight: 600; color: rgba(255, 255, 255, 0.7); }
+.ab-card label input {
+  display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: #15151a; color: #fff; font-size: 1rem; outline: none; color-scheme: dark;
+}
+.ab-card label input:focus { border-color: var(--ab-purple); box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.25); }
+.ab-card .add-btn { background: var(--ab-purple); color: #fff; }
+.ab-card .add-btn:hover { background: #8a57ff; }
+.ab-card .auth-tabs { background: #15151a; }
+.ab-card .auth-tabs button { color: rgba(255, 255, 255, 0.75); }
+.ab-card .auth-tabs button[aria-selected="true"] { background: #fff; color: #000; }
+.ab-card .divider { color: rgba(255, 255, 255, 0.4); }
+.ab-card .divider::before, .ab-card .divider::after { background: rgba(255, 255, 255, 0.12); }
+.ab-card .link-btn, .ab-card .auth-note a, .ab-card .inbox .link-btn.inline { color: var(--ab-blue); }
+.ab-card .auth-note { color: rgba(255, 255, 255, 0.55); }
+.ab-card .field-hint { color: rgba(255, 255, 255, 0.5); }
+.ab-card .inbox h2 { justify-content: center; }
+.ab-card .inbox-help { background: #15151a; }
+.ab-card .inbox .add-btn.wide { color: #fff; }
+.auth-brand .site-foot { padding-bottom: 24px; }
+.auth-brand .site-foot a { color: rgba(255, 255, 255, 0.6); }
+@media (max-width: 860px) {
+  .ab-grid { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding-top: 32px; }
+  .ab-logo { margin-bottom: 18px; font-size: 1.25rem; }
+  .ab-logo img { width: 44px; height: 44px; }
+  .ab-sub { margin-top: 14px; }
+  .ab-points { display: none; }
+  .ab-card { padding: 24px 20px; }
+}
+.auth-note.center { text-align: center; }
+.editor .ab-card.ab-inline { --ab-purple: #9B6BFF; --ab-blue: #4DA3FF; padding: 20px 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #f4f4f4; }
+.editor .ab-card.ab-inline label input { background: rgba(255, 255, 255, 0.06); }
