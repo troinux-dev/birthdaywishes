@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.15.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.1) | [#33](https://github.com/troinux-dev/birthdaywishes/pull/33) | Start your own Wish Well: app logo on desktop, small text link on phones |
 | [v0.15.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.0) | [#32](https://github.com/troinux-dev/birthdaywishes/pull/32) | **Invite friends**: share template with the page link; WhatsApp, Facebook, Instagram story picture; ✨ Start your own Wish Well button |
 | [v0.14.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.14.0) | [#31](https://github.com/troinux-dev/birthdaywishes/pull/31) | **Admin dashboard**: report a page, moderation queue, privacy-safe analytics and a Finance tab (paid vs free); admins only see reported pages |
 | [v0.13.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.1) | [#30](https://github.com/troinux-dev/birthdaywishes/pull/30) | **Fix**: new users could not create pages (slug permission error); link clash check now covers all pages |
@@ -48,6 +49,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.15.1] - 2026-12-11 · Start your own Wish Well: app logo, quiet link on phones · [PR #33](https://github.com/troinux-dev/birthdaywishes/pull/33)
+
+### Changed
+- **Start your own Wish Well** shows the Wish Well logo instead of ✨ on larger screens.
+- On phones it's a small underlined text link with no logo, so it doesn't compete with the page.
+
+### Fixed
+- On some themes the button text was cream on cream; it now always uses its own colours and font.
+
+### Database
+- None.
+
+![Start your own Wish Well](docs/images/v0.15.1/start-own.jpg)
 
 ## [0.15.0] - 2026-12-11 · Invite friends: share template, WhatsApp, Facebook, Instagram story · [PR #32](https://github.com/troinux-dev/birthdaywishes/pull/32)
 
@@ -719,6 +734,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.15.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.0...v0.13.1

@@ -8,6 +8,7 @@ import { useCanManage } from "./AuthProvider";
 import { ROOT_DOMAIN, useBasePath } from "@/lib/links";
 import ReportSheet from "./ReportSheet";
 import ShareSheet from "./ShareSheet";
+import LogoMark from "./LogoMark";
 import { shareUrl } from "@/lib/links";
 import { siteOrigin } from "@/lib/site";
 
@@ -72,7 +73,7 @@ export default function Controls() {
     {share && birthday && <ShareSheet name={birthday.firstName} url={shareUrl(birthday.slug)} slug={birthday.slug} phase={phase} onClose={() => setShare(false)} />}
     {!isAdmin && phase !== "memories" && (
       <a className="start-own" href={`${siteOrigin()}/?start=1`}>
-        <span aria-hidden>✨</span> Start your own Wish Well
+        <span className="start-own-logo" aria-hidden><LogoMark size={26} /></span>Start your own Wish Well
       </a>
     )}
     <nav className="dock" aria-label="Site controls">

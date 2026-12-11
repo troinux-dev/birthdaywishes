@@ -1288,7 +1288,7 @@ body.is-idle .cd-foot { opacity: 0; }
   --t-line: color-mix(in srgb, var(--t-fg) 24%, transparent);
 }
 /* The admin panel, dock and dialogs keep the app's own look whatever the theme. */
-[data-tkind="library"] :is(.editor, .scrim, .dock, .show-nav, .preview-banner, .notice-card, .tp-sheet, .sheet-wrap, .start-own) {
+[data-tkind="library"] :is(.editor, .scrim, .dock, .show-nav, .preview-banner, .notice-card, .tp-sheet, .sheet-wrap) {
   --ink: #140f2b; --cream: #fff6e4; --cream-dim: rgba(255, 246, 228, 0.72);
   --gold-1: #fff1c4; --gold-2: #f5cf7a; --gold-3: #d79a2b; --pink: #ff5d8f;
   --gold-text: linear-gradient(176deg, #fff1c4 8%, #f5cf7a 42%, #d79a2b 72%, #f5cf7a 100%);
@@ -1886,9 +1886,9 @@ body:has(.adm) { background: #000; }
 
 .start-own {
   position: fixed; left: 22px; bottom: 26px; z-index: 29;
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 16px 0 7px; border-radius: 999px;
   background: rgba(255, 246, 228, 0.92); color: #1b1340; text-decoration: none;
-  font: 700 0.82rem var(--sans); box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.7);
+  font: 700 0.82rem "DM Sans Variable", "DM Sans", system-ui, sans-serif; box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.7);
   transition: opacity 0.5s, transform 0.5s var(--ease-out);
 }
 .start-own:hover { background: #fff; transform: translateY(-1px); }
@@ -1901,3 +1901,16 @@ body.is-idle .start-own { opacity: 0; pointer-events: none; }
 /* Keep the countdown's footnote clear of the "Start your own" button. */
 @media (min-width: 641px) and (max-width: 1100px) { .cd-foot { bottom: 78px; } }
 @media (max-width: 640px) { .cd-foot { bottom: 122px; } }
+.start-own-logo { display: inline-flex; flex: none; }
+.start-own-logo svg { display: block; border-radius: 8px; }
+@media (max-width: 640px) { .start-own { padding-left: 6px; } }
+/* Phones: a small, quiet text link (no logo, no pill). */
+@media (max-width: 640px) {
+  .start-own {
+    min-height: 32px; padding: 0 8px; gap: 0; background: none; box-shadow: none;
+    color: rgba(255, 246, 228, 0.85); font-size: 0.78rem; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 246, 228, 0.45);
+  }
+  .start-own:hover { background: none; color: #fff; }
+  .start-own-logo { display: none; }
+}
