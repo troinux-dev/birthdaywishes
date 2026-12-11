@@ -9,7 +9,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
-## [0.9.1] - 2026-12-11 · Automatic releases
+## [0.9.1] - 2026-12-11 · Automatic releases · [PR #11](https://github.com/troinux-dev/birthdaywishes/pull/11)
 
 **Added**
 - **Release GitHub Action** (`.github/workflows/release.yml`). When a PR merges to `main`, it reads the version from `package.json`, tags the merge commit as `vX.Y.Z` and publishes a GitHub Release. The release notes are that version's entry in this changelog.
