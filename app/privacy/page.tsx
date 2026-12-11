@@ -39,15 +39,15 @@ export default function Privacy() {
       <h2>Keeping and deleting</h2>
       <ul>
         <li>Page owners can delete a page at any time; its wishes, photos and videos are deleted with it.</li>
-        <li>To delete your account, or to ask what we hold about you, email us. We’ll respond within 30 days.</li>
-        <li>If you’re a guest and want a wish removed, ask the page owner or email us.</li>
+        <li>To delete your account, or to ask what we hold about you, contact us (see below). We’ll respond within 30 days.</li>
+        <li>If you’re a guest and want a wish removed, ask the page owner or contact us.</li>
       </ul>
 
       <h2>Children</h2>
       <p>Accounts are for adults (18 or older). Pages can be about children, but they’re made and managed by an adult, such as a parent.</p>
 
       <h2>Your rights</h2>
-      <p>Depending on where you live (for example under South Africa’s POPIA or the EU’s GDPR), you can ask to see, correct or delete your personal information, or object to how we use it. Email us and we’ll help.</p>
+      <p>Depending on where you live (for example under South Africa’s POPIA or the EU’s GDPR), you can ask to see, correct or delete your personal information, or object to how we use it. Contact us and we’ll help.</p>
 
       <h2>Changes</h2>
       <p>If we change this policy, we’ll update the date at the top. Big changes will be shown in the app.</p>
