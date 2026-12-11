@@ -1,6 +1,6 @@
 {
   "name": "birthdaywishes",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -81,6 +81,7 @@
     "@fontsource/sniglet": "^5.3.1",
     "@fontsource/tilt-neon": "^5.3.1",
     "@fontsource/titillium-web": "^5.3.1",
-    "@types/qrcode": "^1.5.6"
+    "@types/qrcode": "^1.5.6",
+    "@types/react-dom": "^19.3.0"
   }
 }

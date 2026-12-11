@@ -1753,7 +1753,7 @@ body.is-idle .cd-foot { opacity: 0; }
 
 /* Admin page */
 .adm {
-  min-height: 100dvh; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; max-width: 1440px; margin: 0 auto;
+  height: 100dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 clamp(16px, 3vw, 40px) 48px; margin: 0 auto;
   display: flex; flex-direction: column; gap: 18px; color: #fff; font-family: var(--sans);
   background: radial-gradient(40% 30% at 10% 0%, rgba(155, 107, 255, 0.16), transparent 70%), #000;
 }
@@ -1940,3 +1940,39 @@ body.is-idle .start-own { opacity: 0; pointer-events: none; }
 }
 .adm-accounts { grid-template-columns: minmax(0, 1fr); }
 .adm-account, .adm-card, .adm-report-main { min-width: 0; }
+
+/* v0.16.1 · The admin page scrolls; header, tabs and metric cards stay pinned. */
+.adm > * { width: 100%; max-width: 1360px; margin-left: auto; margin-right: auto; }
+.adm-gate > * { width: auto; }
+.adm-pin {
+  position: sticky; top: 0; z-index: 10; display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 0 14px; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.92); clip-path: inset(0 -100vmax);
+}
+.adm-pin-tiles:empty { display: none; }
+.adm-tiles.pinned {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); grid-template-columns: none;
+  gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.adm-tiles.pinned::-webkit-scrollbar { display: none; }
+.adm-tiles.pinned .adm-tile { padding: 10px 14px; gap: 2px; scroll-snap-align: start; }
+.adm-tiles.pinned .adm-tile > b { font-size: 1.45rem; }
+.adm-tiles.pinned .adm-tile small { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) {
+  .adm-pin { padding-top: 12px; gap: 10px; }
+  .adm-tiles.pinned { grid-auto-columns: 132px; }
+  .adm-tiles.pinned .adm-tile { padding: 8px 12px; }
+  .adm-tiles.pinned .adm-tile > b { font-size: 1.25rem; }
+}
+@media (max-width: 600px) {
+  .adm, .adm:not(.adm-gate) { padding-top: 0; }
+  .adm-email { display: none; }
+  .adm-top { flex-wrap: nowrap; }
+  .adm-brand { font-size: 1rem; gap: 8px; }
+  .adm-brand svg { width: 30px; height: 30px; }
+  .adm-tabs button, .adm-tabs a { min-height: 36px; padding: 0 13px; font-size: 0.82rem; }
+  .adm-range button { min-height: 30px; }
+}
+.adm-tiles.pinned .adm-tile-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.adm-tiles.pinned .adm-tile-label i { display: inline-block; margin-right: 8px; vertical-align: 1px; }
