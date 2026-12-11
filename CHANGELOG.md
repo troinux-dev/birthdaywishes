@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.9.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.5) | [#15](https://github.com/troinux-dev/birthdaywishes/pull/15) | **Theme library design**: 44 themes in 9 groups, theme-matched balloons, picker with live preview (images of every theme) |
 | [v0.9.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.4) | [#14](https://github.com/troinux-dev/birthdaywishes/pull/14) | Summary table at the top of this changelog; a **Changelog** check on every PR (version bump, entry and summary row) |
 | [v0.9.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.3) | [#13](https://github.com/troinux-dev/birthdaywishes/pull/13) | Visuals required on every PR (template + **PR visuals** check); v0.9.0 design exports |
 | [v0.9.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.2) | [#12](https://github.com/troinux-dev/birthdaywishes/pull/12) | v0.9.0 screenshots in the changelog; release notes stay in sync with this file |
@@ -28,6 +29,46 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.9.5] - 2026-12-11 · Theme library design: 44 themes · [PR #15](https://github.com/troinux-dev/birthdaywishes/pull/15)
+
+**Added**
+- **Design for the v0.10.0 theme library.** There are 44 party themes in 9 groups, chosen from a dropdown with a live preview. A theme changes only the look of a page: the name, dates, tagline, photos, wishes and link never change. Every theme has balloons in its own colours and finish. This release adds the designs only; the build ships in v0.10.0.
+- Theme images in `docs/design/v0.10.0/`: all 44 themes on one page, one board per group, and the phone picker.
+- Links: the [design doc](https://claude.ai/artifact/76mmjNKXkjhfskEemN9nFH) and the [design canvas](https://claude.ai/artifact/CngBaxwF6jjTszhqTP9MYd) (Theme library page, with an interactive picker).
+
+**All 44 themes, as they will appear in the dropdown**
+
+| Group | Themes |
+|---|---|
+| Classic (3) | Midnight Gold, Sky Sprint, Sunset Pop |
+| Ladies (7) | Garden Tea Party, Boho Chic Picnic, Rosé & Gold Glamour, Spa & Wellness Retreat, Retro Disco Night, Roaring Twenties, Tropical Luau |
+| Gentlemen (7) | Whiskey & Cigars Lounge, Black-Tie Casino, Backyard Braai & Craft Beer, Sports Bar / Watch Party, Vintage Havana, Winelands Vineyard, Golf Club Classic |
+| Milestones & elders (3) | Golden Jubilee, Generations, Shweshwe Heritage |
+| Teens (2) | Neon Glow Party, Street Art & Skate |
+| Boys (7) | Superheroes, Dinosaur Adventure, Outer Space & Astronauts, Gaming / Level Up, Construction Zone, Pirates & Treasure, Race Car Grand Prix |
+| Girls (7) | Enchanted Fairy Garden, Under the Sea / Mermaid, Parisian Café, Pop Star / Karaoke Night, Unicorn & Rainbows, Ballet & Tutus, Winter Wonderland |
+| Kids · mixed groups (6) | Safari / Jungle Animals, Carnival / Circus, Movie Night Under the Stars, Art & Slime Studio, Farm Friends, Camping Adventure |
+| Little ones · first birthdays (2) | Baby’s First, Teddy Bear Picnic |
+
+![All 44 themes on the same page: only the look changes](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/0-all-44-themes.jpg)
+
+<sub>Every tile is the same page (Amara Nkosi, turning 31, with her own tagline), shown in each of the 44 themes.</sub>
+
+**By group:** [Ladies](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/1-ladies.jpg) · [Gentlemen](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/2-gentlemen.jpg) · [Milestones, teens & little ones](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/3-milestones-teens-little-ones.jpg) · [Boys](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/4-boys.jpg) · [Girls](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/5-girls.jpg) · [Kids + Classic](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/6-kids.jpg) · [Phone picker](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/7-picker-phone.jpg) · [User story](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/8-user-story.jpg)
+
+![Ladies](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/1-ladies.jpg)
+![Gentlemen](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/2-gentlemen.jpg)
+![Milestones & elders, Teens, Little ones](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/3-milestones-teens-little-ones.jpg)
+![Boys](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/4-boys.jpg)
+![Girls](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/5-girls.jpg)
+![Kids, mixed groups, and the Classic themes](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.10.0/6-kids.jpg)
+
+**Database:** none.
+
+**Why it matters:** everyone can see the whole theme library, all 44 themes, before any code is written, and comment on names, colours and balloons while changes are still cheap.
 
 ---
 
@@ -288,6 +329,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.9.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.1...v0.9.2
