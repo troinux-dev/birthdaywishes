@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import LogoMark from "./LogoMark";
 
 /** Simple, readable page for the privacy policy and terms (needed for Google brand verification too). */
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
     <main className="legal">
       <header className="legal-head">
-        <Link href="/" className="brand-mark"><img src="/brand/wishwell-logo.svg" alt="" width={36} height={36} /><span>{BRAND.name}</span></Link>
+        <Link href="/" className="brand-mark"><LogoMark size={36} animate /><span>{BRAND.name}</span></Link>
       </header>
       <article className="legal-body">
         <h1>{title}</h1>

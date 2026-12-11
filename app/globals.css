@@ -1625,3 +1625,47 @@ body.is-idle .cd-foot { opacity: 0; }
 .auth-note.center { text-align: center; }
 .editor .ab-card.ab-inline { --ab-purple: #9B6BFF; --ab-blue: #4DA3FF; padding: 20px 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #f4f4f4; }
 .editor .ab-card.ab-inline label input { background: rgba(255, 255, 255, 0.06); }
+
+/* ───────────── Logo launch on load (v0.12.3) ─────────────
+   0–34%  the star spins up (two turns, speeding up)
+   34–40% it crouches, then 40–56% blasts off out of the top of the tile, exhaust streaking below
+   56–70% it's away; 70–90% it falls back into the well; 90–100% it settles and the well ripples */
+.logo-mark { display: block; overflow: hidden; border-radius: 22%; }
+.logo-mark .lm-star { transform-box: view-box; transform-origin: 256px 236px; }
+.logo-mark .lm-ripple { transform-box: fill-box; transform-origin: 50% 50%; }
+.logo-mark .lm-exhaust { opacity: 0; transform-box: view-box; transform-origin: 256px 336px; }
+.logo-mark.is-launching .lm-star { animation: lm-star 2.6s 0.25s both; }
+.logo-mark.is-launching .lm-exhaust { animation: lm-exhaust 2.6s 0.25s both; }
+.logo-mark.is-launching .lm-trails { animation: lm-trails 2.6s 0.25s both; }
+.logo-mark.is-launching .lm-ripple { animation: lm-ripple 2.6s 0.25s both; }
+@keyframes lm-star {
+  0%   { transform: translateY(0) rotate(0deg) scale(1); animation-timing-function: cubic-bezier(.55, 0, .75, .4); }
+  34%  { transform: translateY(0) rotate(720deg) scale(1.06); animation-timing-function: ease-out; }
+  40%  { transform: translateY(14px) rotate(720deg) scale(1.1, .9); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  56%  { transform: translateY(-460px) rotate(720deg) scale(.85, 1.15); opacity: 1; }
+  57%  { transform: translateY(-460px) rotate(720deg) scale(1); opacity: 0; }
+  70%  { transform: translateY(-460px) rotate(720deg) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.3, .6, .5, 1); }
+  90%  { transform: translateY(6px) rotate(720deg) scale(1.05, .95); animation-timing-function: ease-out; }
+  100% { transform: translateY(0) rotate(720deg) scale(1); opacity: 1; }
+}
+@keyframes lm-exhaust {
+  0%, 39% { opacity: 0; transform: scaleY(.2); }
+  44%     { opacity: 1; transform: scaleY(1.2); }
+  55%     { opacity: 1; transform: scaleY(2.6); }
+  57%, 100% { opacity: 0; transform: scaleY(.2); }
+}
+@keyframes lm-trails {
+  0%      { opacity: 1; }
+  12%, 80% { opacity: 0; }
+  100%    { opacity: 1; }
+}
+@keyframes lm-ripple {
+  0%, 86% { transform: scale(1); opacity: 1; }
+  93%     { transform: scale(1.35); opacity: .55; }
+  100%    { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark.is-launching .lm-star, .logo-mark.is-launching .lm-exhaust,
+  .logo-mark.is-launching .lm-trails, .logo-mark.is-launching .lm-ripple { animation: none; }
+}
+.ab-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }

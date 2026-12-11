@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.3) | [#25](https://github.com/troinux-dev/birthdaywishes/pull/25) | **Logo launch**: the star spins, blasts off like a rocket and lands back in the well on page load |
 | [v0.12.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.2) | [#24](https://github.com/troinux-dev/birthdaywishes/pull/24) | **Branded sign-in**: Wish Well look; email fields hidden behind “Continue with email” |
 | [v0.12.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.1) | [#23](https://github.com/troinux-dev/birthdaywishes/pull/23) | Removed the personal contact email from Privacy and Terms |
 | [v0.12.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.0) | [#22](https://github.com/troinux-dev/birthdaywishes/pull/22) | **Wish Well**: new name and logo (purple, gold, blue), share image, Privacy and Terms pages for Google brand verification |
@@ -38,6 +39,23 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.3] - 2026-12-11 · The logo launches on load · [PR #25](https://github.com/troinux-dev/birthdaywishes/pull/25)
+
+![The Wish Well star spins up, blasts off like a rocket, then falls back into the well](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.12.3/logo-launch.gif)
+
+**Added**
+- **Logo animation**, which plays once when the sign-in and legal pages load:
+  - the star spins up two turns, crouches and blasts off out of the top of the tile, with a gold exhaust trail;
+  - it then falls back into the well, which ripples, and the falling lines return.
+- The logo is now drawn in code (`components/LogoMark.tsx`), so it stays sharp at any size and needs no image download.
+- People who turn on "reduce motion" on their device see the still logo.
+
+**Database:** none.
+
+**Why it matters:** the brand moment shows the idea behind Wish Well, a wish that flies up and lands in the well, in under three seconds.
 
 ---
 
@@ -550,6 +568,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.11.0...v0.12.0
