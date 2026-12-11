@@ -3,9 +3,24 @@
 All notable changes to **Birthday Wishes** are recorded here, one version per merged pull request.
 
 - **Versioning:** [Semantic Versioning](https://semver.org/) while the product is pre-1.0. A new feature PR bumps the minor version (`0.x.0`); a fix or housekeeping PR bumps the patch version (`0.x.y`).
-- **Tags:** each version is a git tag (`v0.3.0`) on the PR's merge commit, with a matching GitHub Release.
+- **Tags & releases:** generated automatically. When a PR that bumps `package.json` merges to `main`, the **Release** GitHub Action tags the merge commit (`v0.9.1`) and publishes a GitHub Release with that version's entry below as the notes.
 - **Deploys:** `main` deploys automatically to production on Vercel: https://birthdaywishes-tan.vercel.app
 - **Database:** each version lists its Supabase change. These were applied to the live project before the code merged, and they're all in `supabase/schema.sql`.
+
+---
+
+## [0.9.1] - 2026-12-11 · Automatic releases
+
+**Added**
+- **Release GitHub Action** (`.github/workflows/release.yml`). When a PR merges to `main`, it reads the version from `package.json`, tags the merge commit as `vX.Y.Z` and publishes a GitHub Release. The release notes are that version's entry in this changelog.
+  - It runs only when `package.json` changes, and it skips versions that are already released.
+  - It fails with a clear message if the changelog entry is missing.
+  - **Run workflow → backfill** releases every older version in this changelog at its own merge commit. This replaces the one-off `release-history.sh` script.
+- `scripts/release.sh` holds the logic, so it can also be run locally (`DRY_RUN=1` previews).
+
+**Database:** none.
+
+**Why it matters:** every version gets a tag and a release page without anyone remembering to make one. The release always matches the changelog and points at exactly the code that went live.
 
 ---
 
@@ -39,7 +54,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
-## [0.8.1] - 2026-12-11 · Versioning & changelog
+## [0.8.1] - 2026-12-11 · Versioning & changelog · [PR #9](https://github.com/troinux-dev/birthdaywishes/pull/9)
 
 **Changed**
 - Added this changelog. Every merged PR now has a version, a git tag and a GitHub Release, from `v0.0.0` to here.
@@ -198,6 +213,8 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.9.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.6.0...v0.7.0
