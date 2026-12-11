@@ -558,3 +558,42 @@ revoke execute on function public.get_birthday(text) from public, anon, authenti
 revoke execute on function public.birthdays_owner_guard() from public, anon, authenticated;
 revoke execute on function public.wishes_guest_guard() from public, anon, authenticated;
 revoke execute on function public.can_manage_media_path(text) from public, anon;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.13.0 · New page links: <celebration date>-<first name>-<code>, e.g. 20261225-amara-k7q2z9.
+-- The date is this year's celebration day (not the birth year), so each year's page gets its own
+-- link with the same pattern. The 6-character code makes links unique and hard to guess.
+-- Existing pages keep their old links (19951225amara), which still work.
+-- ─────────────────────────────────────────────────────────────
+alter table public.birthdays drop constraint if exists birthdays_slug_check;
+alter table public.birthdays add constraint birthdays_slug_check
+  check (slug ~ '^[0-9]{8}-?[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 63);
+
+-- 6 characters from an alphabet without look-alikes (no 0/o, 1/l/i).
+create or replace function public.slug_code(n int default 6)
+returns text language sql volatile set search_path = public as $$
+  select string_agg(substr('abcdefghjkmnpqrstuvwxyz23456789', 1 + floor(random() * 31)::int, 1), '')
+  from generate_series(1, n);
+$$;
+revoke execute on function public.slug_code(int) from public, anon, authenticated;
+
+create or replace function public.birthdays_set_slug()
+returns trigger language plpgsql set search_path = public as $$
+declare name_part text; candidate text;
+begin
+  if tg_op = 'UPDATE' then
+    new.slug := old.slug;          -- links never change once shared
+    new.updated_at := now();
+    return new;
+  end if;
+  name_part := left(public.slug_part(new.first_name), 30);
+  if name_part = '' then name_part := 'birthday'; end if;
+  -- celebrate_on is filled in by birthdays_set_defaults, which runs first (triggers fire in name order).
+  loop
+    candidate := to_char(coalesce(new.celebrate_on, new.birth_date), 'YYYYMMDD') || '-' || name_part || '-' || public.slug_code(6);
+    exit when not exists (select 1 from public.birthdays where slug = candidate);
+  end loop;
+  new.slug := candidate;
+  return new;
+end $$;
+revoke execute on function public.birthdays_set_slug() from public, anon, authenticated;

@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.13.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.0) | [#29](https://github.com/troinux-dev/birthdaywishes/pull/29) | **New page links** 20261225-amara-k7q2z9: celebration date + name + unique code; old links still work |
 | [v0.12.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.6) | [#28](https://github.com/troinux-dev/birthdaywishes/pull/28) | **Main address wishwellhq.vercel.app**: old address forwards; main address separate from birthday subdomains |
 | [v0.12.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.5) | [#27](https://github.com/troinux-dev/birthdaywishes/pull/27) | **Main domain setting**: set NEXT_PUBLIC_ROOT_DOMAIN and old addresses forward to it; auth and share links follow |
 | [v0.12.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.4) | [#26](https://github.com/troinux-dev/birthdaywishes/pull/26) | **Google popup sign-in**: Google's screen shows the site, not the Supabase address; falls back to redirect |
@@ -42,6 +43,28 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.13.0] - 2026-12-11 · Unique page links with a yearly pattern · [PR #29](https://github.com/troinux-dev/birthdaywishes/pull/29)
+
+![New page form showing the link 20261225-amara-k7q2z9](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.13.0/slug-preview.jpg)
+
+**Changed**
+- **New birthday page links look like `20261225-amara-k7q2z9`:**
+  - the date is **this year's celebration day**, so each year's page gets a fresh link with the same pattern;
+  - then the first name;
+  - then a **6-character code** that makes every link unique and hard to guess.
+- Links no longer show the person's birth year.
+- Existing links (like `20151210justin`) keep working, and a page's link never changes after it's created.
+- The new-page form previews the link as you type, and notes that the code is added when the page is created.
+
+**Database** (`v0130_new_slugs`, applied live before merge):
+- The slug check accepts both the old and new formats.
+- New `slug_code()` makes codes from an alphabet with no look-alike characters (no 0/o or 1/l/i).
+- `birthdays_set_slug()` builds `<celebration date>-<name>-<code>` and retries if a code is ever taken.
+
+**Why it matters:** links can't clash as more people make pages for people with the same name and birthday. Strangers can't guess them, and they don't reveal anyone's full date of birth.
 
 ---
 
@@ -619,6 +642,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.13.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.6...v0.13.0
 [0.12.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.4...v0.12.5
 [0.12.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.3...v0.12.4

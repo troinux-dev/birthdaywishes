@@ -4,7 +4,7 @@ import { OLD_HOSTS, SITE_URL } from "./lib/site";
 // 19861210thandeka.yourdomain.com/        → /b/19861210thandeka
 // 19861210thandeka.yourdomain.com/wishes  → /b/19861210thandeka/wishes
 // (also works locally: 19861210thandeka.localhost:3000)
-const SLUG = /^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$/;
+const SLUG = /^[0-9]{8}-?[a-z0-9]+(-[a-z0-9]+)*$/; // 20261225-amara-k7q2z9 (and older 19951225amara)
 
 export function proxy(request: NextRequest) {
   const raw = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";

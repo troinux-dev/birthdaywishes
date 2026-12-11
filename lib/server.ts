@@ -11,7 +11,7 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-const SLUG = /^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$/;
+const SLUG = /^[0-9]{8}-?[a-z0-9]+(-[a-z0-9]+)*$/; // 20261225-amara-k7q2z9 (and older 19951225amara)
 
 /** Server-side lookup for metadata / share images. Never throws: returns null on any problem. */
 export async function fetchBirthday(slug: string): Promise<PageInfo | null> {

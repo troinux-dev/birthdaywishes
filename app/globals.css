@@ -1672,3 +1672,4 @@ body.is-idle .cd-foot { opacity: 0; }
 /* Google's own button (an iframe it draws); keep the space steady while it loads */
 .gsi-box { display: flex; justify-content: center; width: 100%; min-height: 44px; color-scheme: light; }
 .gsi-box.is-loading { border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.slug-preview .slug-code { opacity: .55; } .slug-preview small { font-size: .75rem; opacity: .7; }
