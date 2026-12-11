@@ -4,7 +4,7 @@
 
 *Make someone’s whole day.* (Formerly “Birthday Wishes”; the repository keeps its old name.)
 
-A fullscreen birthday site for each person, built with Next.js and Supabase and running on Vercel: https://birthdaywishes-tan.vercel.app
+A fullscreen birthday site for each person, built with Next.js and Supabase and running on Vercel: https://wishwellhq.vercel.app (soon https://wishwellhq.co)
 
 ![Wish Well: Sky Sprint celebrate page and slideshow (top), Sunset Pop celebrate page and the Customize panel with the theme picker (bottom)](docs/images/themes-preview.jpg)
 
@@ -114,18 +114,19 @@ npm run dev
 
 ## Main domain (moving hosts)
 
-The app's address is a setting, not code. In `.env.production`:
+The app's addresses are settings, not code. They live in `.env.production` and are read in `lib/site.ts`:
 
-- `NEXT_PUBLIC_ROOT_DOMAIN`: your main domain, without `https` or `www` (e.g. `wellwish.app`). Leave it empty until the domain is connected.
-- `NEXT_PUBLIC_OLD_HOSTS`: addresses to forward to the main domain once it's set (already `birthdaywishes-tan.vercel.app`).
+- `NEXT_PUBLIC_SITE_DOMAIN`: the main address, now `wishwellhq.vercel.app`, then `wishwellhq.co`.
+  - Sign-in, verification, Google and share links use it.
+  - Google's sign-in screen shows it.
+- `NEXT_PUBLIC_OLD_HOSTS`: addresses that forward to the main one, keeping the path (308). Now `birthdaywishes-tan.vercel.app`.
+- `NEXT_PUBLIC_ROOT_DOMAIN`: only for birthday subdomains (`<slug>.<domain>`), which need wildcard DNS. Leave it empty until then.
 
-When the main domain is set:
-- the old addresses forward to it, keeping the path, with a 308 redirect;
-- sign-in, verification and share links use it;
-- birthday links become `<slug>.<domain>`, which needs a wildcard DNS record;
-- Google's sign-in screen shows it, because the Google popup runs on the page's own address.
-
-Also add the domain in Supabase (**URL Configuration**: Site URL and `https://<domain>/**`) and in Google Cloud (**Authorized JavaScript origins**).
+**Moving to wishwellhq.co:**
+1. Connect the domain.
+2. Set `NEXT_PUBLIC_SITE_DOMAIN=wishwellhq.co`.
+3. Add `wishwellhq.vercel.app` to `NEXT_PUBLIC_OLD_HOSTS`.
+4. Add `https://wishwellhq.co` in Supabase (**URL Configuration**: Site URL and `https://wishwellhq.co/**`) and in Google Cloud (**Authorized JavaScript origins**).
 
 ## Google sign-in
 

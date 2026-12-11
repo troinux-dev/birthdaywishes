@@ -4,7 +4,7 @@ All notable changes to **Wish Well** (formerly Birthday Wishes) are recorded her
 
 - **Versioning:** [Semantic Versioning](https://semver.org/) while the product is pre-1.0. A new feature PR bumps the minor version (`0.x.0`); a fix or housekeeping PR bumps the patch version (`0.x.y`).
 - **Tags & releases:** generated automatically. When a PR that bumps `package.json` merges to `main`, the **Release** GitHub Action tags the merge commit (for example `v0.9.4`) and publishes a GitHub Release with that version's entry below as the notes.
-- **Deploys:** `main` deploys automatically to production on Vercel: https://birthdaywishes-tan.vercel.app
+- **Deploys:** `main` deploys automatically to production on Vercel: https://wishwellhq.vercel.app (the old birthdaywishes-tan.vercel.app address forwards there)
 - **Database:** each version lists its Supabase change. These were applied to the live project before the code merged, and they're all in `supabase/schema.sql`.
 
 ## Summary
@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.6) | [#28](https://github.com/troinux-dev/birthdaywishes/pull/28) | **Main address wishwellhq.vercel.app**: old address forwards; main address separate from birthday subdomains |
 | [v0.12.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.5) | [#27](https://github.com/troinux-dev/birthdaywishes/pull/27) | **Main domain setting**: set NEXT_PUBLIC_ROOT_DOMAIN and old addresses forward to it; auth and share links follow |
 | [v0.12.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.4) | [#26](https://github.com/troinux-dev/birthdaywishes/pull/26) | **Google popup sign-in**: Google's screen shows the site, not the Supabase address; falls back to redirect |
 | [v0.12.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.3) | [#25](https://github.com/troinux-dev/birthdaywishes/pull/25) | **Logo launch**: the star spins, blasts off like a rocket and lands back in the well on page load |
@@ -41,6 +42,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.6] - 2026-12-11 · Main address: wishwellhq.vercel.app · [PR #28](https://github.com/troinux-dev/birthdaywishes/pull/28)
+
+**Changed**
+- **The main address is now https://wishwellhq.vercel.app**, set in `NEXT_PUBLIC_SITE_DOMAIN`:
+  - the old birthdaywishes-tan.vercel.app address forwards there, keeping the page;
+  - sign-in, verification, Google and share links use it;
+  - Google's sign-in screen shows it.
+- The main address is now its own setting, separate from birthday subdomains (`NEXT_PUBLIC_ROOT_DOMAIN`, which needs wildcard DNS). So a `.vercel.app` address works now, and switching to **wishwellhq.co** later is one line.
+- Vercel preview addresses are not forwarded, so PR previews keep working.
+
+**Database:** none.
+
+**Why it matters:** visitors, links and Google's sign-in all point to the Wish Well address, with no code change needed for the move to wishwellhq.co.
 
 ---
 
@@ -602,6 +619,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.4...v0.12.5
 [0.12.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.2...v0.12.3

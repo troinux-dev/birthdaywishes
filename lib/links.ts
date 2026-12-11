@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { ROOT_DOMAIN } from "./site";
+import { ROOT_DOMAIN, siteOrigin } from "./site";
 export { ROOT_DOMAIN };
 
 /** The link you share for a birthday. */
 export function shareUrl(slug: string): string {
   if (ROOT_DOMAIN) return `https://${slug}.${ROOT_DOMAIN}`;
-  if (typeof window !== "undefined") return `${window.location.origin}/b/${slug}`;
+  if (typeof window !== "undefined") return `${siteOrigin()}/b/${slug}`;
   return `/b/${slug}`;
 }
 
