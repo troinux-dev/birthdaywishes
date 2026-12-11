@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.10.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.3) | [#19](https://github.com/troinux-dev/birthdaywishes/pull/19) | **Bunting set B**: Whiskey Lounge, Braai, Sports Bar (team colours), Havana, Winelands, Golf (14 of 44 themes) |
 | [v0.10.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.2) | [#18](https://github.com/troinux-dev/birthdaywishes/pull/18) | **Bunting set A**: Garden Tea, Boho Picnic, Spa, Luau, Golden Jubilee, Generations, Shweshwe (8 of 44 themes) |
 | [v0.10.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.1) | [#17](https://github.com/troinux-dev/birthdaywishes/pull/17) | **Bunting pilot**: Rosé & Gold Glamour gets swaying flag bunting in its own colours; groundwork to roll out in batches |
 | [v0.10.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.0) | [#16](https://github.com/troinux-dev/birthdaywishes/pull/16) | **Theme library live**: 44 themes in a dropdown with live preview, theme-matched balloons, details never change, live switching, locked in Memories |
@@ -32,6 +33,26 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.10.3] - 2026-12-11 · Bunting set B: Gentlemen · [PR #19](https://github.com/troinux-dev/birthdaywishes/pull/19)
+
+![Set B with bunting: Whiskey Lounge, Braai, Sports Bar, Havana, Winelands, Golf (TV and phone)](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.3/bunting-set-b.jpg)
+
+**Added**
+- **Theme bunting on 6 Gentlemen themes:**
+  - Whiskey & Cigars Lounge (amber, gold and cream on dark wood);
+  - Backyard Braai (flame, lawn and string-light yellow);
+  - Sports Bar / Watch Party, in the page's own **team colours**;
+  - Vintage Havana (coral, teal, sun);
+  - Winelands Vineyard (wine, plum, vine green);
+  - Golf Club Classic (white, flag red, cream).
+- 14 of 44 themes now have bunting.
+
+**Database:** none.
+
+**Why it matters:** gentlemen's parties now get the same festive welcome, and for Sports Bar the bunting follows the team the admin picked.
 
 ---
 
@@ -402,6 +423,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.10.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.5...v0.10.0
