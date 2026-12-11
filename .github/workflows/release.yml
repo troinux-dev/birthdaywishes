@@ -2,6 +2,7 @@ name: Release
 
 # Every PR merged to main bumps package.json and adds a CHANGELOG.md entry (see the PR template).
 # This tags the merge commit as vX.Y.Z and publishes a GitHub Release with that entry as the notes.
+# Run it manually with "backfill" to release older versions and refresh any notes edited since.
 on:
   push:
     branches: [main]
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       backfill:
-        description: Also release older CHANGELOG versions that have no release yet
+        description: Also release older CHANGELOG versions, and refresh notes edited since
         type: boolean
         default: false
 

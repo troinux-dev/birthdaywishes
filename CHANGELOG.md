@@ -9,6 +9,18 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
+## [0.9.2] - 2026-12-11 · Screenshots in the changelog & synced release notes
+
+**Changed**
+- The v0.9.0 entry now includes phone screenshots of the countdown, the sealed wish, the last-day clock and Memories (`docs/images/v0.9.0-countdown-phones.jpg`). PR #10 shows them too.
+- The Release action keeps release pages in step with this changelog. If an entry is edited after its release, the next backfill run (or the next release) refreshes that release's notes. Previously, existing releases were skipped.
+
+**Database:** none.
+
+**Why it matters:** a picture of the new phases explains them faster than words. The release pages always match the changelog, including anything added later.
+
+---
+
 ## [0.9.1] - 2026-12-11 · Automatic releases · [PR #11](https://github.com/troinux-dev/birthdaywishes/pull/11)
 
 **Added**
@@ -25,6 +37,10 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 ---
 
 ## [0.9.0] - 2026-12-11 · Countdown, sealed wishes & memories · [PR #10](https://github.com/troinux-dev/birthdaywishes/pull/10)
+
+![v0.9.0 on a phone: countdown, wish sealed, last-day clock (Sky Sprint), Memories celebrate page, Memories slideshow](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/images/v0.9.0-countdown-phones.jpg)
+
+<sub>On a phone, left to right: the **countdown**, the **Wish sealed!** confirmation, the **last-day clock** (Sky Sprint theme), the **Memories** celebrate page and the **Memories** slideshow with reactions.</sub>
 
 **Added**
 - **Countdown pages.** Set up a page in the same way: name, surname, birthdate. Before the celebration day, the link opens a countdown instead of the party:
@@ -213,6 +229,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.9.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.0...v0.8.1
