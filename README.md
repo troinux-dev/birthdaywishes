@@ -29,8 +29,9 @@ The celebration day defaults to the next birthday. Admins can change it, and can
 
 **Themes.** Pick one of 44 party themes from a dropdown, with a live preview on TV and phone. A theme changes only the look; the page's details never change. You can switch at any time until the page reaches Memories, and open screens update straight away. To add or edit a theme, change `scripts/themes/data.py` (and its drawings in `themes.py`), run `npm run themes`, and add the new id to `birthdays_theme_check` in `supabase/schema.sql`.
 
-The age is worked out from the date of birth. **Visitors don't log in.** Only admins (email + password) can create, edit or delete birthdays.
-Google login is built in but switched off.
+The age is worked out from the date of birth. **Visitors don't log in.** Anyone can create an account (email + password with a verification email, or Google) and then create, edit and delete **their own** pages. Admins (`public.admins`) can manage every page. Ownership is enforced by Row Level Security, not only by the screens.
+
+**Accounts work on any host.** The app reads its sign-in options from Supabase when it loads (`/auth/v1/settings`), so switching Google on or off in Supabase shows or hides the button with no build setting, and verification and Google links return to whatever address the app is running on.
 
 ---
 
@@ -41,15 +42,13 @@ Re-running the file is safe.
 
 You still need to do this once in the Supabase dashboard:
 
-1. **Create your admin login.** Go to **Authentication → Users → Add user → Create new user** and tick *Auto Confirm User*.
-2. **Make that email an admin.** In the SQL Editor, run:
+1. **Make yourself an admin.** Sign up in the app, then in the SQL Editor run:
    ```sql
    insert into public.admins (email) values ('you@example.com');
    ```
-3. **Turn off public sign-ups.** Go to **Authentication → Sign In / Providers** and switch off *Allow new users to sign up*. Leave Email on and Google off.
-4. **Set the URLs.** Go to **Authentication → URL Configuration**:
-   - Site URL: `https://birthdaywishes.bonhanegroup.com`
-   - Redirect URLs: add `http://localhost:3000` for local development
+2. **Sign-ups.** In **Authentication → Sign In / Providers → Email**, keep *Allow new users to sign up* and *Confirm email* on.
+3. **Email sender.** Add your own SMTP under **Authentication → Emails → SMTP Settings** (the built-in sender only reaches team members), and paste `supabase/templates/confirm-signup.html` into the *Confirm signup* template.
+4. **Set the URLs.** In **Authentication → URL Configuration**, set the Site URL to the app's address and add every address the app runs on to Redirect URLs as `https://<host>/**` (plus `http://localhost:3000/**` for local development). When the app moves host, add the new address here and in Google's authorized origins.
 
 The publishable key in `.env.production` is public by design, and Row Level Security protects the data.
 **Never** commit the `service_role` / secret key.
@@ -107,10 +106,12 @@ npm run dev
 # http://19961210amara.localhost:3000         → same, via subdomain
 ```
 
-## Turning on Google login later
+## Google sign-in
 
-1. In Supabase, go to **Authentication → Sign In / Providers → Google**, enable it and add the OAuth client ID and secret.
-2. Set `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=true` and redeploy. Google users still need their email in `public.admins`.
+1. In Google Cloud Console, create a **Web application** OAuth client with the redirect URI `https://viwuuyrcbmnqbzfysjgq.supabase.co/auth/v1/callback` and the app's address under authorized JavaScript origins.
+2. In Supabase, go to **Authentication → Sign In / Providers → Google**, enable it and paste the client ID and secret.
+
+That's all: the button appears by itself. There's no environment variable to set.
 
 ## Versions & changelog
 
@@ -150,7 +151,7 @@ app/b/[slug]/layout.tsx         Loads one birthday; 404 card if the link is wron
 app/b/[slug]/page.tsx           Page 1: celebration
 app/b/[slug]/wishes/page.tsx    Page 2: slideshow
 proxy.ts                        Subdomain → /b/<slug> routing
-components/AuthProvider.tsx     Session, admin check, sign-in form
+components/AuthProvider.tsx     Session, admin + owner checks, sign-up / sign-in / verify screens
 components/BirthdayProvider.tsx Data for one birthday (Supabase + realtime)
 components/Editor.tsx           Customize panel
 supabase/schema.sql             Tables, RLS, slug trigger, storage bucket

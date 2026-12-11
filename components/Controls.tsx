@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useBirthday } from "./BirthdayProvider";
-import { useAuth } from "./AuthProvider";
+import { useCanManage } from "./AuthProvider";
 import { ROOT_DOMAIN, useBasePath } from "@/lib/links";
 
 
@@ -16,9 +16,9 @@ function toggleFullscreen() {
 export default function Controls() {
   const path = usePathname();
   const router = useRouter();
-  const { editorOpen, setEditorOpen, slug, phase } = useBirthday();
+  const { editorOpen, setEditorOpen, slug, phase, birthday } = useBirthday();
   const counting = phase === "countdown"; // no slideshow until the reveal
-  const { isAdmin } = useAuth();
+  const isAdmin = useCanManage(birthday?.id);
   const base = useBasePath(slug);
   const PAGES = useMemo(() => (counting ? [base || "/"] : [base || "/", `${base}/wishes`]), [base, counting]);
   const [idle, setIdle] = useState(false);
@@ -83,7 +83,7 @@ export default function Controls() {
         ) : (
           <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
         )}
-        <span>{isAdmin ? "Customize" : "Admin"}</span>
+        <span>{isAdmin ? "Customize" : "Sign in"}</span>
       </button>
       <button className="dock-btn icon" onClick={toggleFullscreen} title="Fullscreen (F)" aria-label="Toggle fullscreen">
         {isFs ? (

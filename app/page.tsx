@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
+import { AccountChip, NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
 import { Backdrop, Bunting } from "@/components/Decor";
 import { fireConfetti } from "@/components/Confetti";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
@@ -35,40 +35,48 @@ function slugPreview(date: string, first: string) {
 
 export default function Home() {
   const { session, isAdmin, authReady, recovery } = useAuth();
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    // Back from the verification link: say so once, then tidy the address bar.
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("welcome")) { setWelcome(true); window.history.replaceState(null, "", window.location.pathname); }
+  }, []);
 
   return (
     <main className="stage home">
       <Backdrop />
       <Bunting compact />
+      {session && <AccountChip />}
       <div className="home-scroll">
-        <header className="home-head">
-          <p className="eyebrow"><span>✦</span> Birthday Wishes <span>✦</span></p>
-          <h1>Make someone’s<br /><i>whole day.</i></h1>
-          {!isAdmin && <p className="home-sub">A fullscreen birthday page with balloons, messages, photos and videos, each with its own link.</p>}
-        </header>
+        {!session && (
+          <header className="home-head">
+            <p className="eyebrow"><span>✦</span> Birthday Wishes <span>✦</span></p>
+            <h1>Make someone’s<br /><i>whole day.</i></h1>
+            <p className="home-sub">A fullscreen birthday page with balloons, messages, photos and videos, each with its own link.</p>
+          </header>
+        )}
 
         {!isConfigured ? (
           <div className="panel"><p className="hint">Supabase isn’t configured. Set the env vars and rebuild.</p></div>
         ) : !authReady ? null : recovery && session ? (
           <div className="panel narrow"><h2>Choose a new password</h2><NewPasswordForm /></div>
         ) : !session ? (
-          <div className="panel narrow"><h2>Admin sign in</h2><SignInForm /></div>
-        ) : !isAdmin ? (
-          <div className="panel narrow">
-            <h2>Not an admin yet</h2>
-            <p className="hint">You’re signed in as <strong>{session.user.email}</strong>, but this email isn’t in the <code>admins</code> table in Supabase.</p>
-            <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
+          <div className="panel narrow auth-panel">
+            <SignInForm heading verified={welcome} initial={welcome ? "signin" : "create"} />
           </div>
         ) : (
-          <Dashboard email={session.user.email ?? ""} />
+          <Dashboard userId={session.user.id} isAdmin={isAdmin} welcome={welcome}
+            name={(session.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? ""} />
         )}
       </div>
     </main>
   );
 }
 
-function Dashboard({ email }: { email: string }) {
+function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin: boolean; welcome: boolean; name: string }) {
   const [list, setList] = useState<Birthday[] | null>(null);
+  const [scope, setScope] = useState<"mine" | "all">("all");
+  const [owners, setOwners] = useState<Record<string, string>>({});
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [date, setDate] = useState("");
@@ -82,7 +90,12 @@ function Dashboard({ email }: { email: string }) {
     const { data, error } = await supabase().from("birthdays").select("*").order("created_at", { ascending: false });
     if (error) setErr(error.message);
     else setList((data ?? []).map(birthdayFromRow));
-  }, []);
+    if (isAdmin) {
+      const { data: o } = await supabase().rpc("birthday_owners");
+      setOwners(Object.fromEntries((o ?? []).map((r: { birthday_id: string; email: string | null }) => [r.birthday_id, r.email ?? ""])));
+    }
+  }, [isAdmin]);
+  const shown = list && (isAdmin && scope === "all" ? list : list.filter((b) => b.ownerId === userId));
   useEffect(() => { load(); }, [load]);
 
   const preview = slugPreview(date, first);
@@ -91,6 +104,12 @@ function Dashboard({ email }: { email: string }) {
 
   return (
     <div className="dash">
+      {welcome && (
+        <p className="welcome-banner" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
+          <span><strong>Email verified. Welcome{name ? `, ${name}` : ""}!</strong> Let’s make your first birthday page.</span>
+        </p>
+      )}
       <form
         className="panel create"
         onSubmit={async (e) => {
@@ -108,6 +127,7 @@ function Dashboard({ email }: { email: string }) {
           fireConfetti(r.left + r.width / 2, r.top + 40, 80);
           setFirst(""); setLast(""); setDate(""); setTheme(""); setThemeOptions({});
           setList((l) => [birthdayFromRow(data), ...(l ?? [])]);
+          if (isAdmin) setOwners((o) => ({ ...o, [data.id]: "" }));
         }}
       >
         <h2>New birthday page</h2>
@@ -142,12 +162,21 @@ function Dashboard({ email }: { email: string }) {
       </form>
 
       <section className="panel">
-        <h2>Birthday pages <em>{list?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
-        {list === null ? <p className="hint">Loading…</p> : list.length === 0 ? (
-          <p className="hint">No birthdays yet. Create the first one above.</p>
+        <div className="pages-head">
+          <h2>{isAdmin ? "Birthday pages" : "Your birthday pages"} <em>{shown?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
+          {isAdmin && (
+            <div className="scope-toggle" role="group" aria-label="Show">
+              <button type="button" aria-pressed={scope === "mine"} onClick={() => setScope("mine")}>My pages</button>
+              <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All pages · Admin</button>
+            </div>
+          )}
+        </div>
+        {isAdmin && scope === "all" && <p className="hint">As an admin you can open and edit any page. Each page shows its owner.</p>}
+        {shown === null ? <p className="hint">Loading…</p> : shown.length === 0 ? (
+          <p className="hint">No birthday pages yet. Pages you make appear here. Only you{isAdmin ? "" : " (and site admins)"} can change them; anyone with the link can leave a wish.</p>
         ) : (
           <ul className="bday-list">
-            {[...list]
+            {[...shown]
               .map((b) => ({ b, st: pageStatus(b) }))
               // Celebrating now first, then upcoming countdowns (soonest first), then memories (newest first).
               .sort((x, y) => PHASE_ORDER[x.st.phase] - PHASE_ORDER[y.st.phase]
@@ -163,6 +192,9 @@ function Dashboard({ email }: { email: string }) {
                     <strong>{b.firstName} {b.lastName}<em className={`status-pill ${st.cls}`}>{st.label}</em></strong>
                     <span>{st.phase === "countdown" ? `Turning ${age} on ${shortDate(b.celebrateOn)}` : `Turned ${age} · ${shortDate(b.celebrateOn)}`}</span>
                     <code>{url.replace(/^https?:\/\//, "")}</code>
+                    {isAdmin && scope === "all" && (
+                      <small className="owner">Owner: <b className={b.ownerId === userId ? "you" : ""}>{b.ownerId === userId ? "You" : owners[b.id] || "No owner"}</b></small>
+                    )}
                   </div>
                   <div className="bday-actions">
                     <button className="ghost-sm" onClick={() => { navigator.clipboard?.writeText(url); setCopied(b.id); setTimeout(() => setCopied(null), 1500); }}>
@@ -192,7 +224,6 @@ function Dashboard({ email }: { email: string }) {
         )}
       </section>
 
-      <p className="hint center">Signed in as {email} · <button className="link-btn inline" onClick={() => supabase().auth.signOut()}>Sign out</button></p>
     </div>
   );
 }

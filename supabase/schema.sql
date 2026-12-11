@@ -397,3 +397,164 @@ end $$;
 drop trigger if exists birthdays_theme_lock on public.birthdays;
 create trigger birthdays_theme_lock before update on public.birthdays
   for each row execute function public.birthdays_theme_lock();
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.11.0 · Accounts: anyone can sign up (verified email or Google) and manage only their own pages.
+-- Admins (public.admins) keep access to every page. Guests are unchanged: no account to leave a wish.
+-- Supabase itself refuses sign-in until the email is verified ("Confirm email" on), so every
+-- signed-in user here is verified.
+-- ─────────────────────────────────────────────────────────────
+alter table public.birthdays add column if not exists owner_id uuid references auth.users(id) on delete set null;
+create index if not exists birthdays_owner_idx on public.birthdays (owner_id);
+
+-- Pages made before accounts belong to the first admin who has signed up.
+update public.birthdays set owner_id = (
+  select u.id from auth.users u join public.admins a on lower(a.email) = lower(u.email)
+  order by u.created_at limit 1
+) where owner_id is null;
+
+-- May the signed-in user change this page? (owner or admin)
+create or replace function public.can_manage_birthday(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (
+    public.is_admin()
+    or exists (select 1 from public.birthdays where id = p_birthday_id and owner_id = auth.uid())
+  );
+$$;
+grant execute on function public.can_manage_birthday(uuid) to anon, authenticated;
+
+-- Same check for a storage path <birthday_id>/…
+create or replace function public.can_manage_media_path(p_name text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when split_part(p_name, '/', 1) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+              then public.can_manage_birthday(split_part(p_name, '/', 1)::uuid) else false end;
+$$;
+grant execute on function public.can_manage_media_path(text) to authenticated;
+
+-- The owner is always the person creating the page and can't be handed to someone else
+-- (admins may reassign). Non-admins can have up to 25 pages.
+create or replace function public.birthdays_owner_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- No signed-in user means the SQL editor or a migration: leave the owner as given.
+  if auth.uid() is null then return new; end if;
+  if tg_op = 'INSERT' then
+    if not public.is_admin() or new.owner_id is null then new.owner_id := auth.uid(); end if;
+    if not public.is_admin()
+       and (select count(*) from public.birthdays where owner_id = new.owner_id) >= 25 then
+      raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+    end if;
+  elsif new.owner_id is distinct from old.owner_id and not public.is_admin() then
+    new.owner_id := old.owner_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists birthdays_owner_guard on public.birthdays;
+create trigger birthdays_owner_guard before insert or update on public.birthdays
+  for each row execute function public.birthdays_owner_guard();
+
+-- Birthdays: owners and admins only (visitors read pages through get_birthday_page).
+drop policy if exists "birthdays admin all" on public.birthdays;
+drop policy if exists "birthdays owner select" on public.birthdays;
+drop policy if exists "birthdays owner insert" on public.birthdays;
+drop policy if exists "birthdays owner update" on public.birthdays;
+drop policy if exists "birthdays owner delete" on public.birthdays;
+create policy "birthdays owner select" on public.birthdays for select to authenticated
+  using (owner_id = (select auth.uid()) or (select public.is_admin()));
+create policy "birthdays owner insert" on public.birthdays for insert to authenticated
+  with check (owner_id = (select auth.uid()) or (select public.is_admin()));
+create policy "birthdays owner update" on public.birthdays for update to authenticated
+  using (owner_id = (select auth.uid()) or (select public.is_admin()))
+  with check (owner_id = (select auth.uid()) or (select public.is_admin()));
+create policy "birthdays owner delete" on public.birthdays for delete to authenticated
+  using (owner_id = (select auth.uid()) or (select public.is_admin()));
+
+-- Wishes + media: the page's owner (or an admin) manages them.
+do $$
+declare t text;
+begin
+  foreach t in array array['wishes','media'] loop
+    execute format('drop policy if exists "%1$s admin insert" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s admin update" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s admin delete" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s owner insert" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s owner update" on public.%1$I', t);
+    execute format('drop policy if exists "%1$s owner delete" on public.%1$I', t);
+    execute format('create policy "%1$s owner insert" on public.%1$I for insert to authenticated with check (public.can_manage_birthday(birthday_id))', t);
+    execute format('create policy "%1$s owner update" on public.%1$I for update to authenticated using (public.can_manage_birthday(birthday_id)) with check (public.can_manage_birthday(birthday_id))', t);
+    execute format('create policy "%1$s owner delete" on public.%1$I for delete to authenticated using (public.can_manage_birthday(birthday_id))', t);
+  end loop;
+end $$;
+
+-- Owners can read their page's sealed and hidden wishes, like admins.
+drop policy if exists "wishes public read" on public.wishes;
+create policy "wishes public read" on public.wishes for select to anon, authenticated
+  using ((not hidden and public.birthday_revealed(birthday_id)) or public.can_manage_birthday(birthday_id));
+
+-- The spam brake skips the page's owner and admins.
+create or replace function public.wishes_guest_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.can_manage_birthday(new.birthday_id) then return new; end if;
+  if (select count(*) from public.wishes
+      where birthday_id = new.birthday_id and created_at > now() - interval '10 minutes') >= 30 then
+    raise exception 'Lots of wishes are arriving right now. Please try again in a few minutes.';
+  end if;
+  if (select count(*) from public.wishes where birthday_id = new.birthday_id) >= 1000 then
+    raise exception 'This birthday has reached its wish limit.';
+  end if;
+  new.created_at := now();  -- guests can't backdate wishes
+  return new;
+end $$;
+
+-- Storage: files under <birthday_id>/… are managed by that page's owner (or an admin).
+drop policy if exists "birthday media admin insert" on storage.objects;
+drop policy if exists "birthday media admin update" on storage.objects;
+drop policy if exists "birthday media admin delete" on storage.objects;
+drop policy if exists "birthday media admin list" on storage.objects;
+drop policy if exists "birthday media owner insert" on storage.objects;
+drop policy if exists "birthday media owner update" on storage.objects;
+drop policy if exists "birthday media owner delete" on storage.objects;
+drop policy if exists "birthday media owner list" on storage.objects;
+create policy "birthday media owner insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'birthday-media' and public.can_manage_media_path(name));
+create policy "birthday media owner update" on storage.objects for update to authenticated
+  using (bucket_id = 'birthday-media' and public.can_manage_media_path(name));
+create policy "birthday media owner delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'birthday-media' and public.can_manage_media_path(name));
+create policy "birthday media owner list" on storage.objects for select to authenticated
+  using (bucket_id = 'birthday-media' and public.can_manage_media_path(name));
+
+-- Admins see who owns each page.
+create or replace function public.birthday_owners()
+returns table (birthday_id uuid, email text) language sql stable security definer set search_path = public as $$
+  select b.id, u.email::text from public.birthdays b left join auth.users u on u.id = b.owner_id
+  where public.is_admin();
+$$;
+revoke execute on function public.birthday_owners() from public, anon;
+grant execute on function public.birthday_owners() to authenticated;
+
+-- Visitors' page data never includes the owner.
+create or replace function public.get_birthday_page(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with b as (
+    select bd.*, (bd.celebrate_on::timestamp at time zone bd.timezone) as reveal_at
+    from public.birthdays bd where bd.slug = lower(p_slug)
+  )
+  select jsonb_build_object(
+    'birthday', to_jsonb(b) - 'reveal_at' - 'owner_id',
+    'reveal_at', b.reveal_at,
+    'closes_at', b.reveal_at + interval '48 hours',
+    'server_now', now(),
+    'phase', case when now() < b.reveal_at then 'countdown'
+                  when now() < b.reveal_at + interval '48 hours' then 'celebration'
+                  else 'memories' end,
+    'wish_count', (select count(*) from public.wishes w where w.birthday_id = b.id and not w.hidden)
+  ) from b;
+$$;
+-- The old get_birthday() (unused by the app) would return the owner; visitors use get_birthday_page.
+revoke execute on function public.get_birthday(text) from public, anon, authenticated;
+-- Trigger functions aren't API calls.
+revoke execute on function public.birthdays_owner_guard() from public, anon, authenticated;
+revoke execute on function public.wishes_guest_guard() from public, anon, authenticated;
+revoke execute on function public.can_manage_media_path(text) from public, anon;

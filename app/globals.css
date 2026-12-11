@@ -1470,3 +1470,59 @@ body.is-idle .cd-foot { opacity: 0; }
   .balloon { animation-duration: calc(var(--dur) * 3); }
   .flag, .star, .glow, .giant-age, .eyebrow span { animation: none; }
 }
+
+/* ───────────── Accounts (v0.11.0) ───────────── */
+.google-btn { background: #fff; color: #1f1f1f; border-color: transparent; min-height: 48px; }
+.google-btn:hover { background: #f1f1f1; }
+.auth-tabs { display: flex; padding: 4px; margin: 0 0 16px; border-radius: 999px; background: rgba(255, 246, 228, 0.07); }
+.auth-tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font-weight: 700; font-size: 0.88rem; }
+.auth-tabs button[aria-selected="true"] { background: var(--cream); color: #241a3a; }
+.auth-panel h2 { margin-bottom: 6px; }
+.field-hint { display: block; margin-top: 6px; font-weight: 500; font-size: 0.75rem; color: rgba(255, 246, 228, 0.55); }
+.auth-note { margin: 12px 0 0; font-size: 0.8rem; line-height: 1.5; color: rgba(255, 246, 228, 0.6); }
+.notice-ok { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(159, 227, 180, 0.12); color: #c9f2d5; font-size: 0.82rem; line-height: 1.5; }
+.auth-form .errors .link-btn.inline, .inbox .link-btn.inline { color: var(--gold-2); }
+.link-btn:disabled { opacity: 0.6; cursor: default; text-decoration: none; }
+.resend-note { font-size: 0.8rem; color: rgba(255, 246, 228, 0.75); }
+.inbox { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.inbox-art { width: 84px; height: 70px; }
+.panel .inbox h2 { justify-content: center; margin: 4px 0 0; }
+.inbox p { margin: 0; line-height: 1.55; }
+.inbox .add-btn.wide { display: block; text-align: center; text-decoration: none; }
+.inbox-resend { min-height: 40px; display: flex; align-items: center; }
+.inbox-help { width: 100%; padding: 12px 14px; border-radius: 12px; background: rgba(255, 246, 228, 0.05); text-align: left; font-size: 0.8rem; color: rgba(255, 246, 228, 0.7); }
+.account-chip {
+  position: fixed; z-index: 20; top: 18px; right: 18px;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 36px);
+  padding: 6px 6px 6px 6px; border-radius: 999px;
+  background: rgba(20, 15, 43, 0.78); border: 1px solid rgba(255, 246, 228, 0.15); backdrop-filter: blur(10px);
+}
+.account-avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #a77bff; color: #fff; font-weight: 800; }
+.account-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.account-who b { font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-who small { font-size: 0.7rem; color: rgba(255, 246, 228, 0.6); }
+.account-chip button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 246, 228, 0.25); background: transparent; font-size: 0.75rem; font-weight: 600; }
+.home .dash { padding-top: 96px; }
+.welcome-banner {
+  display: flex; align-items: center; gap: 12px; width: min(880px, 92vw); margin: 0 auto 18px; padding: 14px 18px;
+  border-radius: 16px; background: rgba(159, 227, 180, 0.1); border: 1px solid rgba(159, 227, 180, 0.4); line-height: 1.45;
+}
+.welcome-banner svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #9fe3b4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-banner span { color: rgba(255, 246, 228, 0.8); }
+.welcome-banner strong { color: var(--cream); }
+.pages-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.pages-head h2 { margin: 0; }
+.scope-toggle { display: flex; padding: 4px; border-radius: 999px; background: rgba(255, 246, 228, 0.07); }
+.scope-toggle button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 700; font-size: 0.8rem; }
+.scope-toggle button[aria-pressed="true"] { background: var(--cream); color: #241a3a; }
+.bday-main .owner { font-size: 0.78rem; color: rgba(255, 246, 228, 0.6); }
+.bday-main .owner b { color: var(--cream); font-weight: 600; }
+.bday-main .owner b.you { color: #9fe3b4; }
+@media (max-width: 640px) {
+  .account-chip { top: 10px; right: 10px; }
+  .account-who small { display: none; }
+  .home .dash { padding-top: 76px; }
+  .scope-toggle { width: 100%; }
+  .scope-toggle button { flex: 1; }
+}
+.editor a.add-btn.wide { display: block; text-align: center; text-decoration: none; color: #241a3a; background: #fff6e4; margin: 0 0 12px; }

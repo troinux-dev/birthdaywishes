@@ -6,8 +6,21 @@ export const SUPABASE_ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export const MEDIA_BUCKET = "birthday-media";
 
-/** Google login is built in but off until you set this to "true" (and enable Google in Supabase). */
-export const GOOGLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === "true";
+export type AuthSettings = { google: boolean; signUp: boolean };
+
+let settings: Promise<AuthSettings> | null = null;
+/**
+ * Which sign-in options are switched on, read from Supabase itself when the app loads.
+ * Turning Google on or off in Supabase shows or hides the button on any host: no build setting.
+ */
+export function authSettings(): Promise<AuthSettings> {
+  if (!isConfigured) return Promise.resolve({ google: false, signUp: false });
+  settings ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((j) => ({ google: j?.external?.google === true, signUp: j?.disable_signup !== true }))
+    .catch(() => { settings = null; return { google: false, signUp: true }; });
+  return settings;
+}
 
 export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
