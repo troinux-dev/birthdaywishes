@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MAX_FILE_MB, MAX_VIDEO_SECONDS, useBirthday } from "./BirthdayProvider";
-import { NewPasswordForm, SignInForm, useAuth } from "./AuthProvider";
+import { NewPasswordForm, SignInForm, useAuth, useCanManage } from "./AuthProvider";
 import { isConfigured as configured, supabase } from "@/lib/supabase";
 import { ageOn, REACTIONS, WISH_COLORS, type WishColor } from "@/lib/types";
 import { addDays, longDate, shortDate, splitDuration } from "@/lib/time";
@@ -10,8 +10,9 @@ import { shareUrl } from "@/lib/links";
 import ThemePicker from "./ThemePicker";
 
 export default function Editor() {
-  const { editorOpen, setEditorOpen } = useBirthday();
-  const { session, isAdmin, recovery } = useAuth();
+  const { editorOpen, setEditorOpen, birthday } = useBirthday();
+  const { session, recovery } = useAuth();
+  const canManage = useCanManage(birthday?.id);
 
   useEffect(() => { if (recovery) setEditorOpen(true); }, [recovery, setEditorOpen]);
 
@@ -28,8 +29,8 @@ export default function Editor() {
       <aside className={`editor ${editorOpen ? "open" : ""}`} aria-hidden={!editorOpen} inert={!editorOpen} aria-label="Customize">
         <header className="editor-head">
           <div>
-            <p className="kicker">{isAdmin ? "Customize" : "Admin"}</p>
-            <h2>{isAdmin ? "Make it theirs" : "Sign in to edit"}</h2>
+            <p className="kicker">{canManage ? "Customize" : "Your account"}</p>
+            <h2>{canManage ? "Make it theirs" : "Sign in to edit"}</h2>
           </div>
           <button className="x" onClick={() => setEditorOpen(false)} aria-label="Close">×</button>
         </header>
@@ -42,9 +43,10 @@ export default function Editor() {
           <section className="ed-section"><NewPasswordForm /></section>
         ) : !session ? (
           <section className="ed-section"><SignInForm /></section>
-        ) : !isAdmin ? (
+        ) : !canManage ? (
           <section className="ed-section">
-            <p className="hint">You’re signed in as <strong>{session.user.email}</strong>, but this email isn’t on the admin list yet. Add it to the <code>admins</code> table in Supabase.</p>
+            <p className="hint">You’re signed in as <strong>{session.user.email}</strong>. This page belongs to someone else, so only its owner can change it. You can still leave a wish.</p>
+            <a className="add-btn wide" href="/">Make your own birthday page</a>
             <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
           </section>
         ) : (
@@ -237,7 +239,7 @@ function AdminPanel() {
 
       <section className="ed-section quiet">
         <p className="hint">Shortcuts: <kbd>F</kbd> fullscreen · <kbd>E</kbd> customize · <kbd>←</kbd><kbd>→</kbd> previous / next · <kbd>Space</kbd> pause slideshow</p>
-        <p className="hint">Signed in as {session?.user.email} · <a href="/">All birthdays</a></p>
+        <p className="hint">Signed in as {session?.user.email} · <a href="/">Your birthday pages</a></p>
         <p className="hint version">Version {process.env.NEXT_PUBLIC_APP_VERSION}</p>
         <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
       </section>

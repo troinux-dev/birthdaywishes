@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.11.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.11.0) | [#21](https://github.com/troinux-dev/birthdaywishes/pull/21) | **Accounts**: anyone can sign up (verified email or Google) and manage only their own pages; admins see all with owners; host-independent Google switch |
 | [v0.10.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.4) | [#20](https://github.com/troinux-dev/birthdaywishes/pull/20) | **Bunting set C**: Baby's First, Teddy Picnic, Fairy Garden, Unicorn, Ballet, Mermaid (**20 of 44 themes**) |
 | [v0.10.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.3) | [#19](https://github.com/troinux-dev/birthdaywishes/pull/19) | **Bunting set B**: Whiskey Lounge, Braai, Sports Bar (team colours), Havana, Winelands, Golf (14 of 44 themes) |
 | [v0.10.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.2) | [#18](https://github.com/troinux-dev/birthdaywishes/pull/18) | **Bunting set A**: Garden Tea, Boho Picnic, Spa, Luau, Golden Jubilee, Generations, Shweshwe (8 of 44 themes) |
@@ -34,6 +35,43 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.11.0] - 2026-12-11 · Accounts: sign up, verify, own your pages · [PR #21](https://github.com/troinux-dev/birthdaywishes/pull/21)
+
+![Create account with Google or email, check your inbox, and your own pages (desktop and phone)](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.11.0/accounts.jpg)
+
+**Added**
+- **Anyone can create an account:**
+  - with name, email and password, followed by a verification email;
+  - or with **Continue with Google**, which needs no second email because Google has already verified the address.
+- **Check your inbox** screen: shows where the link went, an **Open Gmail** shortcut for Gmail addresses, a resend button with a 60-second wait, and a "Can't find it?" tip.
+- **Signing in before verifying** shows "Verify your email first" and a resend button. Wrong passwords and email rate limits get plain-language messages. An email that already has an account is sent to Sign in.
+- **Your own pages:**
+  - Each person sees and manages only the pages they made: create, edit, theme, photos, videos and wishes.
+  - Owners can read their page's sealed wishes, as admins can.
+  - Each account can have up to 25 pages.
+  - On someone else's page, the editor says it belongs to someone else and offers "Make your own birthday page".
+- **Admins** keep access to every page:
+  - a **My pages / All pages** switch;
+  - each page shows its **owner**.
+- Account chip with email, sign-in method and Sign out. "Email verified. Welcome!" banner after the link.
+- **Works on any host (Vercel today, Hostinger next):**
+  - The Google button turns itself on or off from the Supabase settings when the app loads. `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH` is gone.
+  - Verification and Google links return to whatever address the app runs on.
+- A branded verification email template in `supabase/templates/confirm-signup.html`.
+
+**Database** (`v0110_accounts`, applied live before merge):
+- `birthdays.owner_id`: existing pages now belong to the admin.
+- A trigger sets the owner to the creator. Only admins can reassign a page.
+- Row-level security on birthdays, wishes, media and storage: owner OR admin.
+- New functions:
+  - `can_manage_birthday()`;
+  - `birthday_owners()`, for admins only.
+- `get_birthday_page()` never returns the owner.
+
+**Why it matters:** Birthday Wishes is no longer admin-only. Anyone can make pages for the people they love, with a verified email or Google. The database (not just the screens) makes sure nobody can change a page that isn't theirs. Guests still leave wishes with no account, and nothing is tied to the hosting provider.
 
 ---
 
@@ -445,6 +483,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.11.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.4...v0.11.0
 [0.10.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.1...v0.10.2
