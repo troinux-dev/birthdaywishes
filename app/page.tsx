@@ -29,10 +29,12 @@ import LogoMark from "@/components/LogoMark";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** What the link will look like: this year's celebration date + first name + a code the server adds. */
 function slugPreview(date: string, first: string) {
-  const d = date.replaceAll("-", "");
-  const n = first.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
-  return d && n ? d + n : "";
+  if (!date) return "";
+  const d = nextBirthdayIso(date).replaceAll("-", "");
+  const n = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
+  return n ? `${d}-${n}-` : "";
 }
 
 export default function Home() {
@@ -182,7 +184,7 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
         </p>
         <div className="create-foot">
           <span className="slug-preview">
-            {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}</code></> : "The link is made from the date of birth + first name."}
+            {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}<span className="slug-code">k7q2z9</span></code> <small>(a unique code is added)</small></> : "The link is made from this year’s birthday date, the first name and a unique code."}
           </span>
           <button className="add-btn" disabled={busy || !first.trim() || !date || !theme}>{busy ? "Creating…" : theme ? "Create page" : "Choose a theme to create"}</button>
         </div>
