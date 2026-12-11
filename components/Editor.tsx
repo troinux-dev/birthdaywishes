@@ -153,6 +153,11 @@ function AdminPanel() {
                     onBlur={(e) => e.target.value !== m.caption && updateMedia(m.id, { caption: e.target.value })}
                     onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                   />
+                  {REACTIONS.some((r) => (m.reactions[r.kind] ?? 0) > 0) && (
+                    <small className="media-counts">
+                      {REACTIONS.filter((r) => (m.reactions[r.kind] ?? 0) > 0).map((r) => `${r.emoji} ${m.reactions[r.kind]}`).join("  ")}
+                    </small>
+                  )}
                   {m.kind === "image" && (
                     <label className="check">
                       <input type="checkbox" checked={m.inBalloons} onChange={(e) => updateMedia(m.id, { inBalloons: e.target.checked })} />

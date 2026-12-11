@@ -340,12 +340,14 @@ svg { display: block; }
 }
 .slide-media {
   position: relative;
-  display: grid; place-items: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(12px, 2.2vh, 24px);
   width: 100%; height: 100%;
-  padding: 11vh 6vw 13vh;
+  padding: 10vh 6vw 9vh;
 }
 .slide-media img, .slide-media video {
-  max-width: 88vw; max-height: 76vh;
+  min-height: 0;
+  max-width: 88vw; max-height: 62vh;
   object-fit: contain;
   border-radius: 14px;
   box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.8);
@@ -354,7 +356,7 @@ svg { display: block; }
 .slide-media video { animation: none; background: #000; }
 @keyframes kenburns { from { transform: scale(0.96); } to { transform: scale(1.02); } }
 .slide-caption {
-  position: absolute; left: 0; right: 0; bottom: 6vh;
+  position: relative;
   margin: 0;
   text-align: center;
   font-family: var(--hand);
@@ -936,12 +938,15 @@ body.is-idle .leave-wish { opacity: 0; pointer-events: none; }
   20% { opacity: 1; transform: translateY(-20px) scale(1.25); }
   100% { opacity: 0; transform: translateY(-140px) scale(1); }
 }
+.media-counts { display: block; margin: 0 0 2px 8px; font-size: 0.72rem; font-weight: 700; color: rgba(255, 246, 228, 0.7); }
 .wish-counts { display: block; margin-top: 6px !important; font-size: 0.72rem; font-weight: 700; color: rgba(36, 26, 58, 0.7) !important; }
 [data-theme="sky"] .reaction { background: #fff; color: var(--navy); border: 3px solid var(--navy); box-shadow: 4px 4px 0 var(--navy); font-family: var(--sans); font-weight: 900; }
 [data-theme="sky"] .reaction.on { background: #d6ebff; }
 @media (prefers-reduced-motion: reduce) { .reaction-burst { animation-duration: 0.01s; } }
 /* Phones: four pills in one row */
 @media (max-width: 640px) {
+  .slide-media { padding: 9vh 4vw 20vh; }
+  .slide-media img, .slide-media video { max-width: 92vw; max-height: 50vh; }
   .reactions { gap: 8px; flex-wrap: nowrap; }
   .reaction { min-height: 44px; padding: 0.4em 0.85em 0.4em 0.7em; font-size: 0.95rem; }
   .reaction-emoji { font-size: 1.3rem; }
@@ -966,6 +971,20 @@ body.is-idle .leave-wish { opacity: 0; pointer-events: none; }
 @media (pointer: coarse) {
   .swatch { width: 32px; height: 32px; }
   .del { width: 40px; height: 40px; }
+}
+
+/* Short screens (phones in landscape): keep media/cards and their reactions clear of the bottom controls */
+@media (max-height: 520px) {
+  .slide-media { padding: 12vh 12vw 24vh; gap: 8px; }
+  .slide-media img, .slide-media video { max-height: 44vh; }
+  .slide-caption { font-size: 1.2rem; }
+  .slide-wish-wrap { margin-bottom: 16vh; gap: 10px; }
+  .slide-wish { padding: 18px 28px; }
+  .slide-wish p { font-size: clamp(1.1rem, 4.2vh, 1.7rem); }
+  .slide-wish .quote { font-size: 5rem; }
+  .slide-wish footer { margin-top: 8px; }
+  .reaction { min-height: 38px; font-size: 0.85rem; padding: 0.3em 0.8em 0.3em 0.6em; }
+  .show-title { top: 2vh; font-size: 1rem; }
 }
 
 /* ════════════════════════════════════════════════════════════════

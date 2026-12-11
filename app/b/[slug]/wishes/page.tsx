@@ -109,8 +109,9 @@ export default function SlideshowPage() {
                   ? <img src={slide.m.url} alt={slide.m.caption} />
                   : <video src={slide.m.url} autoPlay playsInline controls={false}
                       onEnded={() => (count > 1 ? next() : undefined)} loop={count < 2} />}
+                {slide.m.caption && <p className="slide-caption">{slide.m.caption}</p>}
+                <ReactionBar target="media" item={slide.m} onReact={() => setTouched((t) => t + 1)} />
               </div>
-              {slide.m.caption && <p className="slide-caption">{slide.m.caption}</p>}
             </>
           ) : (
             <div className="slide-wish-wrap">
@@ -119,7 +120,7 @@ export default function SlideshowPage() {
                 <p>{slide.w.text}</p>
                 <footer>— {slide.w.from || "With love"}</footer>
               </div>
-              <ReactionBar wish={slide.w} onReact={() => setTouched((t) => t + 1)} />
+              <ReactionBar target="wish" item={slide.w} onReact={() => setTouched((t) => t + 1)} />
             </div>
           )}
         </div>

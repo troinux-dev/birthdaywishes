@@ -221,3 +221,25 @@ begin
 end $$;
 revoke all on function public.react_to_wish(uuid, text, int) from public;
 grant execute on function public.react_to_wish(uuid, text, int) to anon, authenticated;
+-- Reactions on photos and videos: same ❤️ 🥂 🥳 👏 as wishes, anyone with the link, no login.
+alter table public.media add column if not exists reactions jsonb not null default '{}'::jsonb;
+alter table public.media drop constraint if exists media_reactions_object;
+alter table public.media add constraint media_reactions_object check (jsonb_typeof(reactions) = 'object');
+
+-- Visitors can't update media rows; this changes one reaction count by +1 or -1 and nothing else.
+create or replace function public.react_to_media(p_media_id uuid, p_reaction text, p_delta int default 1)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare result jsonb;
+begin
+  if p_reaction not in ('heart', 'cheers', 'partying', 'clap') then raise exception 'Unknown reaction'; end if;
+  if p_delta not in (1, -1) then raise exception 'Reactions change by one at a time'; end if;
+  update public.media m
+     set reactions = jsonb_set(m.reactions, array[p_reaction],
+                               to_jsonb(greatest(0, coalesce((m.reactions ->> p_reaction)::int, 0) + p_delta)))
+   where m.id = p_media_id
+   returning m.reactions into result;
+  return result;
+end $$;
+revoke all on function public.react_to_media(uuid, text, int) from public;
+grant execute on function public.react_to_media(uuid, text, int) to anon, authenticated;

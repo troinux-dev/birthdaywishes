@@ -7,6 +7,8 @@ import { ageFor, birthdayFromRow, type Birthday, type MediaView, type ReactionKi
 
 export type { MediaView } from "@/lib/types";
 
+export type ReactTarget = "wish" | "media";
+
 export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
@@ -30,7 +32,7 @@ type Ctx = {
   addWish: (w: { from: string; text: string; color: WishColor }) => Promise<string | null>;
   removeWish: (id: string) => Promise<void>;
   setWishHidden: (id: string, hidden: boolean) => Promise<void>;
-  reactToWish: (id: string, kind: ReactionKind | null, previous: ReactionKind | null) => Promise<boolean>;
+  react: (target: ReactTarget, id: string, kind: ReactionKind | null, previous: ReactionKind | null) => Promise<boolean>;
   editorOpen: boolean;
   setEditorOpen: (open: boolean) => void;
 };
@@ -59,6 +61,8 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   const [error, setError] = useState<string | null>(null);
   const [birthday, setBirthday] = useState<Birthday | null>(null);
   const [media, setMedia] = useState<MediaView[]>([]);
+  const mediaRef = useRef<MediaView[]>([]);
+  mediaRef.current = media;
   const [wishes, setWishes] = useState<Wish[]>([]);
   const wishesRef = useRef<Wish[]>([]);
   wishesRef.current = wishes;
@@ -88,6 +92,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     })));
     setMedia((m.data ?? []).map((r) => ({
       id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, createdAt: r.created_at,
+      reactions: r.reactions ?? {},
       url: sb.storage.from(MEDIA_BUCKET).getPublicUrl(r.path).data.publicUrl,
     })));
     setStatus("ready");
@@ -199,28 +204,30 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   }, [refresh]);
 
   /**
-   * One reaction per visitor per wish. `previous` is the visitor's current reaction (if any):
-   * tapping the same emoji removes it, tapping another moves it there.
+   * One reaction per visitor per wish/photo/video. `previous` is the visitor's current reaction
+   * (if any): tapping the same emoji removes it, tapping another moves it there.
    * Optimistic: counts change on screen immediately, then take the server's numbers.
    */
-  const reactToWish = useCallback(async (id: string, kind: ReactionKind | null, previous: ReactionKind | null) => {
-    const apply = (w: Wish, k: ReactionKind, d: number): Wish =>
-      ({ ...w, reactions: { ...w.reactions, [k]: Math.max(0, (w.reactions[k] ?? 0) + d) } });
-    const optimistic = (w: Wish) => {
-      let x = w;
-      if (previous) x = apply(x, previous, -1);
-      if (kind) x = apply(x, kind, 1);
-      return x;
+  const react = useCallback(async (target: ReactTarget, id: string, kind: ReactionKind | null, previous: ReactionKind | null) => {
+    type R = { id: string; reactions: Partial<Record<ReactionKind, number>> };
+    const setList = (fn: (x: R) => R) => {
+      if (target === "wish") setWishes((ws) => ws.map((w) => (w.id === id ? (fn(w) as Wish) : w)));
+      else setMedia((ms) => ms.map((m) => (m.id === id ? (fn(m) as MediaView) : m)));
     };
-    const before = wishesRef.current.find((w) => w.id === id);
-    setWishes((ws) => ws.map((w) => (w.id === id ? optimistic(w) : w)));
+    const bump = (x: R, k: ReactionKind, d: number): R =>
+      ({ ...x, reactions: { ...x.reactions, [k]: Math.max(0, (x.reactions[k] ?? 0) + d) } });
+    const list: R[] = target === "wish" ? wishesRef.current : mediaRef.current;
+    const before = list.find((x) => x.id === id);
+    setList((x) => { let y = x; if (previous) y = bump(y, previous, -1); if (kind) y = bump(y, kind, 1); return y; });
 
     const call = (k: ReactionKind, d: 1 | -1) =>
-      supabase().rpc("react_to_wish", { p_wish_id: id, p_reaction: k, p_delta: d });
-    let latest: Wish["reactions"] | null = null;
+      target === "wish"
+        ? supabase().rpc("react_to_wish", { p_wish_id: id, p_reaction: k, p_delta: d })
+        : supabase().rpc("react_to_media", { p_media_id: id, p_reaction: k, p_delta: d });
+    let latest: R["reactions"] | null = null;
     if (previous) {
       const { data, error } = await call(previous, -1);
-      if (error || !data) { if (before) setWishes((ws) => ws.map((w) => (w.id === id ? before : w))); return false; }
+      if (error || !data) { if (before) setList(() => before); return false; }
       latest = data;
     }
     if (kind) {
@@ -228,7 +235,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       if (error || !data) { await refresh(); return false; }
       latest = data;
     }
-    if (latest) setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, reactions: latest! } : w)));
+    if (latest) setList((x) => ({ ...x, reactions: latest! }));
     return true;
   }, [refresh]);
 
@@ -255,7 +262,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     <BirthdayCtx.Provider
       value={{
         status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
-        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, reactToWish, editorOpen, setEditorOpen,
+        updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, react, editorOpen, setEditorOpen,
       }}
     >
       {children}
