@@ -644,6 +644,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 1px; 
 .wish-list .del { color: rgba(36, 26, 58, 0.5); }
 
 .quiet { padding-bottom: 40px; }
+.hint.version { margin-top: -6px; font-size: 0.72rem; letter-spacing: 0.04em; opacity: 0.6; }
 .reset {
   padding: 10px 16px;
   border-radius: 999px;

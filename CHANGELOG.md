@@ -1,0 +1,180 @@
+# Changelog
+
+All notable changes to **Birthday Wishes** are recorded here, one version per merged pull request.
+
+- **Versioning:** [Semantic Versioning](https://semver.org/) while the product is pre-1.0. A new feature PR bumps the minor version (`0.x.0`); a fix or housekeeping PR bumps the patch version (`0.x.y`).
+- **Tags:** each version is a git tag (`v0.3.0`) on the PR's merge commit, with a matching GitHub Release.
+- **Deploys:** `main` deploys automatically to production on Vercel: https://birthdaywishes-tan.vercel.app
+- **Database:** each version lists its Supabase change. These were applied to the live project before the code merged, and they're all in `supabase/schema.sql`.
+
+---
+
+## [0.8.1] - 2026-12-11 · Versioning & changelog
+
+**Changed**
+- Added this changelog. Every merged PR now has a version, a git tag and a GitHub Release, from `v0.0.0` to here.
+- `package.json` carries the current version. The Customize panel footer shows it (for example, "Version 0.8.1"), so you can see which release is live.
+- Added a pull request template, so every future PR includes its version bump and a changelog entry.
+- The README now opens with a screenshot of the app (`docs/images/themes-preview.jpg`) and a "Versions & changelog" section.
+
+**Database:** none.
+
+**Why it matters:** you can see what changed, when and why, and check which version a screen is running. You can point anyone to a release page instead of re-explaining features. It also sets the habit for every future change.
+
+---
+
+## [0.8.0] - 2026-12-11 · Reactions on photos and videos · [PR #8](https://github.com/troinux-dev/birthdaywishes/pull/8)
+
+**Added**
+- Every photo and video in the slideshow gets the same **❤️ 🥂 🥳 👏** reaction bar as wishes: one reaction per visitor, changeable, no login.
+- Customize → Photos & videos shows each item's reaction counts.
+
+**Changed**
+- Photo and video slides stack the media, its caption and its reactions, sized so the bar is always visible:
+  - phones: media up to 50% of the screen height
+  - phones in landscape: up to 44%
+  - TV and desktop: up to 62%
+
+**Fixed**
+- In phone landscape, the reaction bar no longer covers the bottom controls.
+
+**Database:** `media.reactions` (jsonb), plus `react_to_media()`. It accepts only the four emojis and changes a count by exactly ±1. Visitors still can't edit media.
+
+**Why it matters:** photos and videos are often the emotional high point of a birthday page. Letting guests react to them, not just to text, doubles the ways people take part. You can also see which memories landed best.
+
+---
+
+## [0.7.0] - 2026-12-11 · Four reactions, one per visitor + mobile pass · [PR #7](https://github.com/troinux-dev/birthdaywishes/pull/7)
+
+**Changed**
+- The reaction set is now **❤️ Love · 🥂 Cheers · 🥳 Party · 👏 Applause**.
+- **One reaction per visitor per wish:** tap another emoji to move it, or tap the same one to remove it. Each browser remembers its own choice.
+- Customize → Messages shows only the reactions a wish has actually received.
+
+**Improved (mobile)**
+- Every screen was audited at 360 px, 390 px, phone landscape and tablet sizes, and nothing spills off the side.
+- Bigger tap areas, with the same look:
+  - slideshow dots
+  - colour swatches
+  - text links
+  - Hide/Show, Copy and delete buttons
+
+**Database:** reaction counts moved into one `wishes.reactions` jsonb map, so the emoji set can change without new columns. `react_to_wish()` was updated to match.
+
+**Why it matters:** a single, clear choice keeps counts honest: one guest can't pile on every emoji. Most guests open the link on a phone, so making every button easy to hit removes friction exactly where they are.
+
+---
+
+## [0.6.0] - 2026-12-11 · Wish reactions · [PR #6](https://github.com/troinux-dev/birthdaywishes/pull/6)
+
+**Added**
+- Reaction buttons under every wish in the slideshow (first set: ❤️ 👏 🎂). Anyone with the link can tap them, without logging in.
+- Counts change on screen as soon as you tap, with a floating-emoji burst, and update live on every screen showing the page.
+- Reacting restarts the slide timer, so the wish stays put while someone is tapping.
+
+**Database:** reaction counters on `wishes`, plus `react_to_wish()`. It changes one counter by ±1 and never goes below zero. Visitors still can't edit wishes.
+
+**Why it matters:** turns the slideshow from something people watch into something they join in. It's a low-effort way for guests who won't write a message to still show love.
+
+---
+
+## [0.5.0] - 2026-12-10 · Guest wishes (no login) · [PR #5](https://github.com/troinux-dev/birthdaywishes/pull/5)
+
+**Added**
+- **Leave a wish** on the celebrate page and the slideshow. Anyone with the link writes a message, adds their name and picks a card colour, with no account needed. The new wish appears straight away and live on every screen.
+- An empty slideshow invites guests to be the first to leave a wish.
+- Customize → Messages has **Hide / Show** and **Delete** on every wish.
+
+**Safety**
+- Guests can post but can't edit, hide or delete anything.
+- Spam brake: at most 30 wishes per birthday per 10 minutes, and 1,000 in total.
+- Each browser has to wait 15 seconds between wishes.
+
+**Fixed (during review)**
+- The wish form now closes and jumps to the new wish after sending.
+- Styled the celebrate-page button.
+
+**Database:** `wishes.hidden`, a public insert policy (visible wishes only), and a guard trigger that applies the flood limits and blocks backdated wishes.
+
+**Why it matters:** this is the core value of the product. The birthday person's friends and family fill the page themselves, so you no longer have to collect and type every message. You keep control over what appears.
+
+---
+
+## [0.4.0] - 2026-12-10 · Production-ready hosting · [PR #4](https://github.com/troinux-dev/birthdaywishes/pull/4)
+
+**Changed**
+- The share-image fonts are bundled with the app (`assets/og-fonts/`), so link previews work on hosts that run Next.js as a "standalone" build, such as Hostinger.
+- If a font can't be loaded, the share image falls back to the default font instead of failing.
+- The README documents the exact hosting settings.
+
+**Database:** none.
+
+**Why it matters:** WhatsApp and social previews are how most guests first see the page. This makes sure they never break in production, whichever host serves the site.
+
+---
+
+## [0.3.0] - 2026-12-10 · Themes · [PR #3](https://github.com/troinux-dev/birthdaywishes/pull/3)
+
+**Added**
+- A per-birthday **theme picker** on the dashboard and in Customize. Changes apply instantly and save.
+  - **Midnight Gold:** night sky, gold lettering, candy balloons (the default)
+  - **Sky Sprint:** an original blue & white cartoon look, with clouds, speed lines and outlined comic lettering
+  - **Sunset Pop:** coral, peach and plum
+- Balloons, bunting, confetti, slideshow cards and the share image all follow the theme.
+
+**Database:** `birthdays.theme` (default `midnight`).
+
+**Why it matters:** each person gets a page that fits them, playful for a child's party or elegant for a milestone. That makes each page feel personal rather than templated.
+
+---
+
+## [0.2.0] - 2026-12-10 · Share previews, faster media, smarter dashboard · [PR #2](https://github.com/troinux-dev/birthdaywishes/pull/2)
+
+**Added**
+- **Share previews:** each birthday link shows "Happy Birthday, Name! 🎉" with a festive card image in WhatsApp and on social media. Birthday pages are kept out of search engines.
+- The dashboard sorts birthdays by next birthday, with **Today 🎉 / Tomorrow / In N days** badges.
+
+**Improved**
+- Photos are shrunk in the browser before upload: longest side 2,560 px, WebP or JPEG. In testing, 6.3 MB became about 690 KB.
+- HEIC photos get a clear error in browsers that can't read them.
+- The slideshow loads the next photo or video ahead of time.
+
+**Database:** none.
+
+**Why it matters:**
+- A rich preview gets far more taps than a bare link.
+- Smaller photos upload fast on mobile data and keep a TV slideshow smooth.
+- The dashboard shows whose birthday needs attention next.
+
+---
+
+## [0.1.0] - 2026-12-10 · MVP: a birthday page for every person · [PR #1](https://github.com/troinux-dev/birthdaywishes/pull/1)
+
+**Added**
+- **Admin dashboard** with email and password sign-in. Google sign-in is prepared but switched off. Only admins can create or edit birthdays.
+- **One site per birthday** at `/b/<yyyyMMdd><firstname>`, for example `/b/20151210justin`. The address is unique and never changes once created. Optional subdomains (`<slug>.<domain>`) are supported.
+- **Celebrate page:** "Happy Birthday [Name Surname]" and "Here's to [Age] years…", with the age worked out from the date of birth, plus balloons (some carrying uploaded photos), bunting and confetti. Built for fullscreen.
+- **Slideshow page:** fullscreen messages, photos and short videos (up to 60 s, 50 MB).
+- **Customize panel:** edit details, upload media, add messages.
+- Keyboard shortcuts, and controls that hide automatically for TV display.
+
+**Database:** `admins`, `birthdays` (with a trigger that builds each address), `wishes`, `media`, Row Level Security throughout, a `get_birthday()` lookup for visitors, a public-read storage bucket and realtime updates.
+
+**Why it matters:** this replaces a slideshow put together by hand with a shareable, good-looking birthday page that takes about a minute to set up. It runs on one hosted stack with no servers to manage.
+
+---
+
+## [0.0.0] - 2026-12-10 · Repository created
+
+- Empty repository (`README.md` only). This is the baseline the versions above build on.
+
+[0.8.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.0.0...v0.1.0
+[0.0.0]: https://github.com/troinux-dev/birthdaywishes/tree/v0.0.0
