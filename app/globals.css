@@ -1288,7 +1288,7 @@ body.is-idle .cd-foot { opacity: 0; }
   --t-line: color-mix(in srgb, var(--t-fg) 24%, transparent);
 }
 /* The admin panel, dock and dialogs keep the app's own look whatever the theme. */
-[data-tkind="library"] :is(.editor, .scrim, .dock, .show-nav, .preview-banner, .notice-card, .tp-sheet) {
+[data-tkind="library"] :is(.editor, .scrim, .dock, .show-nav, .preview-banner, .notice-card, .tp-sheet, .sheet-wrap, .start-own) {
   --ink: #140f2b; --cream: #fff6e4; --cream-dim: rgba(255, 246, 228, 0.72);
   --gold-1: #fff1c4; --gold-2: #f5cf7a; --gold-3: #d79a2b; --pink: #ff5d8f;
   --gold-text: linear-gradient(176deg, #fff1c4 8%, #f5cf7a 42%, #d79a2b 72%, #f5cf7a 100%);
@@ -1861,3 +1861,43 @@ body:has(.adm) { background: #000; }
   .adm-report-actions > * { flex: 1 1 45%; }
   .owner-notice { flex-direction: column; }
 }
+
+/* ═══ v0.15.0 · Sharing + "Start your own Wish Well" ═══ */
+.share-sheet { width: min(480px, 100%); }
+.share-text { min-height: 190px; font-size: 15px !important; line-height: 1.45; }
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-opt {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; box-sizing: border-box;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: #15141b; color: #fff;
+  font: 700 0.9rem var(--sans); text-align: left; text-decoration: none; cursor: pointer;
+}
+.share-opt:hover { background: #1d1c25; }
+.share-opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.share-opt small { font-weight: 500; font-size: 0.72rem; color: rgba(255, 255, 255, 0.6); }
+.share-opt svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.share-opt.primary { grid-column: 1 / -1; background: #9b6bff; border-color: #9b6bff; }
+.share-opt.primary small { color: rgba(255, 255, 255, 0.85); }
+.share-opt.wa svg { color: #25d366; }
+.share-opt.fb svg { color: #4d8dff; }
+.share-opt.ig svg { color: #ff6fae; }
+.share-opt:disabled { opacity: 0.6; }
+.share-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(79, 209, 176, 0.14); color: #b9f2e3; font-size: 0.84rem; line-height: 1.45; }
+@media (max-width: 380px) { .share-grid { grid-template-columns: 1fr; } }
+
+.start-own {
+  position: fixed; left: 22px; bottom: 26px; z-index: 29;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  background: rgba(255, 246, 228, 0.92); color: #1b1340; text-decoration: none;
+  font: 700 0.82rem var(--sans); box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.5s, transform 0.5s var(--ease-out);
+}
+.start-own:hover { background: #fff; transform: translateY(-1px); }
+body.is-idle .start-own { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) {
+  .start-own { left: 50%; transform: translateX(-50%); bottom: 76px; min-height: 36px; font-size: 0.78rem; padding: 0 14px; white-space: nowrap; }
+  .start-own:hover { transform: translateX(-50%); }
+}
+.share-sheet .share-opt { color: #fff; }
+/* Keep the countdown's footnote clear of the "Start your own" button. */
+@media (min-width: 641px) and (max-width: 1100px) { .cd-foot { bottom: 78px; } }
+@media (max-width: 640px) { .cd-foot { bottom: 122px; } }

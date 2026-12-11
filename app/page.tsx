@@ -26,6 +26,7 @@ import { shareUrl } from "@/lib/links";
 import ThemePicker from "@/components/ThemePicker";
 import { BRAND } from "@/lib/brand";
 import LogoMark from "@/components/LogoMark";
+import ShareSheet from "@/components/ShareSheet";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -115,6 +116,7 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<{ b: Birthday; phase: Phase } | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase().from("birthdays").select("*").order("created_at", { ascending: false });
@@ -209,6 +211,7 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
         {err && <p className="errors">{err}</p>}
       </form>
 
+      {sharing && <ShareSheet name={sharing.b.firstName} url={shareUrl(sharing.b.slug)} slug={sharing.b.slug} phase={sharing.phase} onClose={() => setSharing(null)} />}
       <section className="panel">
         <div className="pages-head">
           <h2>Your birthday pages <em>{shown?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
@@ -236,6 +239,7 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
                     {b.moderation === "hidden" && <HiddenNotice b={b} onDone={load} />}
                   </div>
                   <div className="bday-actions">
+                    <button className="ghost-sm" onClick={() => setSharing({ b, phase: st.phase })}>Share</button>
                     <button className="ghost-sm" onClick={() => { navigator.clipboard?.writeText(url); setCopied(b.id); setTimeout(() => setCopied(null), 1500); }}>
                       {copied === b.id ? "Copied" : "Copy link"}
                     </button>
