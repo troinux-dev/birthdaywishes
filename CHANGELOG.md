@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.10.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.1) | [#17](https://github.com/troinux-dev/birthdaywishes/pull/17) | **Bunting pilot**: Rosé & Gold Glamour gets swaying flag bunting in its own colours; groundwork to roll out in batches |
 | [v0.10.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.0) | [#16](https://github.com/troinux-dev/birthdaywishes/pull/16) | **Theme library live**: 44 themes in a dropdown with live preview, theme-matched balloons, details never change, live switching, locked in Memories |
 | [v0.9.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.5) | [#15](https://github.com/troinux-dev/birthdaywishes/pull/15) | **Theme library design**: 44 themes in 9 groups, theme-matched balloons, picker with live preview (images of every theme) |
 | [v0.9.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.9.4) | [#14](https://github.com/troinux-dev/birthdaywishes/pull/14) | Summary table at the top of this changelog; a **Changelog** check on every PR (version bump, entry and summary row) |
@@ -30,6 +31,21 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.10.1] - 2026-12-11 · Bunting pilot: Rosé & Gold Glamour · [PR #17](https://github.com/troinux-dev/birthdaywishes/pull/17)
+
+![Rosé & Gold Glamour with theme bunting: celebration and countdown, TV and phone](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.1/rose-gold-bunting.jpg)
+
+**Added**
+- **Theme bunting, piloted on Rosé & Gold Glamour.** The three swaying flag strands from the Classic themes, in gold, deep rose, pink and ivory. They replace the static band on the celebration and countdown pages; the slideshow stays clean, as with the Classic themes.
+- **Rollout in batches.** Bunting is switched on per theme or per group in `scripts/themes/data.py` (`BUNTING_PILOT`, `BUNTING_GROUPS`). Themes whose band is their signature keep it: Disco, Roaring Twenties, Black-Tie, Gaming, Construction, Race Car, Paris, Winter, Carnival, Movie Night, Art & Slime, Street Art and Neon Glow.
+- Flag colours come from each theme's palette, leaving out colours too close to its background; they can be set by hand (as for Rosé & Gold). The picker previews show the bunting too.
+
+**Database:** none.
+
+**Why it matters:** bunting is the most "party" part of the page. Trying it on one theme first lets us check it on a live page before rolling it out group by group.
 
 ---
 
@@ -368,6 +384,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.10.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.5...v0.10.0
 [0.9.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.3...v0.9.4

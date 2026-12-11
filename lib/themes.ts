@@ -36,6 +36,8 @@ export type Theme = {
   tagline: string;
   balloons: BalloonColor[];
   finish: BalloonFinish;
+  /** Library themes: the swaying flag bunting (in `flags`) instead of the static top band. */
+  bunting: boolean;
   balloonOutline?: string | null;
   flags: string[];
   confetti: string[];
@@ -92,7 +94,8 @@ function build(r: Raw): Theme {
     swatch: [...r.swatch], tagline: r.tagline,
     balloons: classic?.balloons ?? r.balloons.map((b) => ({ ...b })),
     finish: r.finish as BalloonFinish, balloonOutline: r.balloonOutline,
-    flags: classic?.flags ?? [...r.swatch.slice(1), ...r.balloons.map((b) => b.c)],
+    bunting: classic ? true : r.bunting,
+    flags: classic?.flags ?? [...r.flags],
     confetti: classic?.confetti ?? [...r.confetti],
     t,
     art: r.art ? { band: r.art.band, stickers: [...r.art.stickers] } : null,

@@ -65,6 +65,46 @@ def svg_file(path, w, h, body):
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{body}</svg>')
 
 
+def lum(h):
+    c = [int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def flag_colours(t):
+    """The theme's colours for its bunting: balloons first, then the palette, minus anything too close to the background."""
+    if t.get("flags"):
+        return t["flags"]
+    base = t["sw"][0]
+    cols = list(dict.fromkeys(c.upper() for c in t["bal"][0] + t["sw"][1:]))
+    good = [c for c in cols if contrast(c, base) >= 1.35]
+    return (good if len(good) >= 3 else sorted(cols, key=lambda c: -contrast(c, base))[:4]) or cols
+
+
+def bunting_svg(W, H, flags, stroke):
+    """Two swags of flags across the top, like components/Decor.tsx's Bunting, drawn at W x H."""
+    def quad(t, p0, p1, p2):
+        u = 1 - t
+        return (u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1])
+    sx, sy = W / 1000, H / 170
+    out = ""
+    strands = [((-20, 4), (260, 120), (520, 8), 11, 34), ((480, 8), (760, 120), (1020, 4), 11, 34)]
+    for si, (p0, p1, p2, n, fl) in enumerate(strands):
+        out += f'<path d="M{p0[0]*sx:.1f} {p0[1]*sy:.1f} Q{p1[0]*sx:.1f} {p1[1]*sy:.1f} {p2[0]*sx:.1f} {p2[1]*sy:.1f}" stroke="{stroke}" stroke-width="1" fill="none"/>'
+        for i in range(n):
+            t = (i + 0.5) / n; dt = 0.32 / n
+            a, b, m = quad(t - dt, p0, p1, p2), quad(t + dt, p0, p1, p2), quad(t, p0, p1, p2)
+            col = flags[(i + si * 2) % len(flags)]
+            out += (f'<polygon points="{a[0]*sx:.1f},{a[1]*sy:.1f} {b[0]*sx:.1f},{b[1]*sy:.1f} {m[0]*sx:.1f},{(m[1] + fl * 1.35)*sy:.1f}" fill="{col}"/>'
+                    f'<polygon points="{a[0]*sx:.1f},{a[1]*sy:.1f} {b[0]*sx:.1f},{b[1]*sy:.1f} {m[0]*sx:.1f},{(m[1] + fl * 0.45)*sy:.1f}" fill="#fff" opacity=".18"/>')
+    return out
+
+
 SLOTS = {"portrait": [(12, 64, 58), (162, 44, 84), (8, 372, 86), (152, 366, 92)],
          "landscape": [(10, 46, 74), (384, 30, 92), (14, 166, 86), (384, 160, 90)]}
 
@@ -76,8 +116,11 @@ for t in THEMES:
         if t.get("ground"):
             gh = int(H * 0.14)
             body += f'<rect x="0" y="{H - gh}" width="{W}" height="{gh}" fill="{t["ground"]}"/>'
-        b = band(t["band"][0], f"b{orient[0]}", bandH, t["band"][1]).replace(' style="position: absolute; top: 0; left: 0"', "").replace(' aria-hidden="true"', "")
-        body += b.replace('<svg width="100%"', f'<svg x="0" y="0" width="{W}"')
+        if t.get("bunting"):
+            body += bunting_svg(W, bandH * 2.1, flag_colours(t), t["fg"] + "66")
+        else:
+            b = band(t["band"][0], f"b{orient[0]}", bandH, t["band"][1]).replace(' style="position: absolute; top: 0; left: 0"', "").replace(' aria-hidden="true"', "")
+            body += b.replace('<svg width="100%"', f'<svg x="0" y="0" width="{W}"')
         for (x, y, sz), key in zip(SLOTS[orient], t["stickers"]):
             body += f'<svg x="{x}" y="{y}" width="{sz}" height="{sz}" viewBox="0 0 100 100">{sticker_inner(key, t)}</svg>'
         svg_file(os.path.join(PUB, "preview", f"{t['id']}-{orient[0]}.svg"), W, H, body)
@@ -166,6 +209,7 @@ for t in THEMES:
         "blurb": t["motif"], "fonts": t["fonts"], "swatch": t["sw"], "tagline": t["tag"],
         "balloons": [{"c": c, "l": mix(c, "#ffffff", 0.55), "d": mix(c, "#000000", 0.35)} for c in cols],
         "finish": fin, "balloonOutline": OUTLINE.get(t["id"]),
+        "bunting": bool(t.get("bunting")), "flags": flag_colours(t),
         "confetti": list(dict.fromkeys(cols + t["sw"][1:])),
         "t": {
             "base": t["sw"][0], "bg": t["bg"], "fg": t["fg"], "muted": t["muted"], "accent": t["hbc"], "eyebrow": t["eyebrow"],
