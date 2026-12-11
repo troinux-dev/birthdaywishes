@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.15.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.2) | [#34](https://github.com/troinux-dev/birthdaywishes/pull/34) | **Instagram story QR code**: story picture carries a QR code of the page link instead of a link sticker |
 | [v0.15.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.1) | [#33](https://github.com/troinux-dev/birthdaywishes/pull/33) | Start your own Wish Well: app logo on desktop, small text link on phones |
 | [v0.15.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.0) | [#32](https://github.com/troinux-dev/birthdaywishes/pull/32) | **Invite friends**: share template with the page link; WhatsApp, Facebook, Instagram story picture; ✨ Start your own Wish Well button |
 | [v0.14.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.14.0) | [#31](https://github.com/troinux-dev/birthdaywishes/pull/31) | **Admin dashboard**: report a page, moderation queue, privacy-safe analytics and a Finance tab (paid vs free); admins only see reported pages |
@@ -49,6 +50,18 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.15.2] - 2026-12-11 · Instagram story: QR code instead of a link · [PR #34](https://github.com/troinux-dev/birthdaywishes/pull/34)
+
+### Changed
+- The **Instagram story** picture now carries a **QR code** of the page link ("Scan to add your wish" or "Scan to open the page"), so there's no link sticker to add. Friends scan it to open the page.
+- The share sheet's Instagram option says "Story picture with a QR code" and no longer copies the link.
+- Balloons moved below the QR card so it stays clear.
+
+### Database
+- None. Adds the `qrcode` package.
+
+![Story pictures with QR codes](docs/images/v0.15.2/story-qr.jpg)
 
 ## [0.15.1] - 2026-12-11 · Start your own Wish Well: app logo, quiet link on phones · [PR #33](https://github.com/troinux-dev/birthdaywishes/pull/33)
 
@@ -734,6 +747,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.15.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.1...v0.14.0
