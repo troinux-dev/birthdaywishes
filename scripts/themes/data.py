@@ -222,10 +222,23 @@ THEMES.sort(key=lambda t: ORDER.index(t['group']))
 # The three swaying flag strands, in each theme's colours, replace the static band on most themes.
 # Rolled out in batches by group; these themes keep their signature band instead.
 BUNTING_GROUPS = set()          # whole groups switched on, batch by batch
-BUNTING_PILOT = {'rose-gold'}   # single themes trialled first
+BUNTING_PILOT = {'rose-gold',                                   # v0.10.1 pilot
+                 'garden-tea', 'boho-picnic', 'spa-retreat', 'luau',  # v0.10.2 set A: Ladies
+                 'golden-jubilee', 'generations', 'shweshwe'}        #               Milestones & elders
 KEEP_BAND = {'disco', 'roaring-twenties', 'black-tie-casino', 'gaming', 'construction', 'race-cars', 'paris', 'winter',
              'carnival', 'movie-night', 'art-slime', 'street-skate', 'neon-glow'}
-FLAGS = {'rose-gold': ['#D4AF5A', '#8E3B57', '#E8A0B4', '#C9A24B', '#FFF8F2']}  # hand-picked flag colours
+FLAGS = {  # hand-picked flag colours, where the automatic palette is too faint or too dark
+    'rose-gold': ['#D4AF5A', '#8E3B57', '#E8A0B4', '#C9A24B', '#FFF8F2'],
+    'boho-picnic': ['#C4704F', '#E3B58A', '#7D7A4F', '#A9573A'],
+    'spa-retreat': ['#9DB8A6', '#D9C7A3', '#6E8F7A', '#B9CDBF'],
+    'golden-jubilee': ['#D4AF5A', '#A8822F', '#F3D98A', '#3A2E14', '#C9A24B'],
+    'whiskey-lounge': ['#D08A2E', '#E8B867', '#F3E6D0', '#9A5A2A'],
+    'braai': ['#E2582B', '#6E9B45', '#FFC65C', '#2B2B2B'],
+    'golf': ['#FFFFFF', '#E4262C', '#F2E8C9', '#1E5E34'],
+    'babys-first': ['#C8D6FF', '#FFD6E8', '#FFE7A8', '#8A9AE0'],
+    'unicorn': ['#A0C4FF', '#FFB3C7', '#CAFFBF', '#C069C8'],
+    'ballet': ['#F7B8CC', '#E79AB5', '#C96B8E', '#FFFFFF'],
+}
 for t in THEMES:
     if t['id'] in FLAGS: t['flags'] = FLAGS[t['id']]
     t['bunting'] = (t['group'] in BUNTING_GROUPS or t['id'] in BUNTING_PILOT) and t['id'] not in KEEP_BAND

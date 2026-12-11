@@ -299,7 +299,7 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#F4B9C8",
    "#C8B6E2",
@@ -398,11 +398,12 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#C4704F",
    "#E3B58A",
-   "#7D7A4F"
+   "#7D7A4F",
+   "#A9573A"
   ],
   "confetti": [
    "#C4704F",
@@ -594,11 +595,12 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
-   "#B9CDBF",
    "#9DB8A6",
-   "#6E8F7A"
+   "#D9C7A3",
+   "#6E8F7A",
+   "#B9CDBF"
   ],
   "confetti": [
    "#B9CDBF",
@@ -884,7 +886,7 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#FF5A6E",
    "#FFB13B",
@@ -983,9 +985,9 @@ export const THEME_DATA = [
   "bunting": false,
   "flags": [
    "#D08A2E",
-   "#6B3A22",
    "#E8B867",
-   "#F3E6D0"
+   "#F3E6D0",
+   "#9A5A2A"
   ],
   "confetti": [
    "#D08A2E",
@@ -1180,6 +1182,7 @@ export const THEME_DATA = [
   "flags": [
    "#E2582B",
    "#6E9B45",
+   "#FFC65C",
    "#2B2B2B"
   ],
   "confetti": [
@@ -1568,8 +1571,9 @@ export const THEME_DATA = [
   "bunting": false,
   "flags": [
    "#FFFFFF",
+   "#E4262C",
    "#F2E8C9",
-   "#E4262C"
+   "#1E5E34"
   ],
   "confetti": [
    "#FFFFFF",
@@ -1661,12 +1665,13 @@ export const THEME_DATA = [
   ],
   "finish": "metallic",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#D4AF5A",
-   "#C9A24B",
    "#A8822F",
-   "#3A2E14"
+   "#F3D98A",
+   "#3A2E14",
+   "#C9A24B"
   ],
   "confetti": [
    "#D4AF5A",
@@ -1761,7 +1766,7 @@ export const THEME_DATA = [
   ],
   "finish": "pastel",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#E4A0B0",
    "#B9C9A6",
@@ -1862,7 +1867,7 @@ export const THEME_DATA = [
   ],
   "finish": "matte",
   "balloonOutline": null,
-  "bunting": false,
+  "bunting": true,
   "flags": [
    "#FFD23F",
    "#E4262C",
@@ -3220,7 +3225,8 @@ export const THEME_DATA = [
   "flags": [
    "#A0C4FF",
    "#FFB3C7",
-   "#CAFFBF"
+   "#CAFFBF",
+   "#C069C8"
   ],
   "confetti": [
    "#FFB3C7",
@@ -3315,7 +3321,8 @@ export const THEME_DATA = [
   "flags": [
    "#F7B8CC",
    "#E79AB5",
-   "#C96B8E"
+   "#C96B8E",
+   "#FFFFFF"
   ],
   "confetti": [
    "#F7B8CC",
@@ -4087,7 +4094,8 @@ export const THEME_DATA = [
   "flags": [
    "#C8D6FF",
    "#FFD6E8",
-   "#FFE7A8"
+   "#FFE7A8",
+   "#8A9AE0"
   ],
   "confetti": [
    "#C8D6FF",
