@@ -24,6 +24,18 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 function Inner({ status, error, children }: { status: string; error: string | null; children: React.ReactNode }) {
+  if (status === "hidden") {
+    return (
+      <main className="stage notice-page">
+        <Backdrop />
+        <div className="notice-card">
+          <p className="kicker">Wish Well</p>
+          <h1>This page isn’t available right now</h1>
+          <p>It’s being reviewed. Please check back later.</p>
+        </div>
+      </main>
+    );
+  }
   if (status === "not-found" || status === "error") {
     return (
       <main className="stage notice-page">
@@ -31,7 +43,7 @@ function Inner({ status, error, children }: { status: string; error: string | nu
         <div className="notice-card">
           <p className="kicker">{status === "not-found" ? "Hmm" : "Something went wrong"}</p>
           <h1>{status === "not-found" ? "We couldn’t find this birthday" : "Couldn’t load this page"}</h1>
-          <p>{status === "not-found" ? "Check the link you were sent. It looks like 19861210thandeka." : error}</p>
+          <p>{status === "not-found" ? "Check the link you were sent. It looks like 20261225-amara-k7q2z9." : error}</p>
         </div>
       </main>
     );
@@ -41,6 +53,7 @@ function Inner({ status, error, children }: { status: string; error: string | nu
     <>
       {children}
       <PreviewBanner />
+      <HiddenStrip />
       <Controls />
       <Editor />
     </>
@@ -55,6 +68,18 @@ function PreviewBanner() {
     <div className="preview-banner" role="status">
       <span>Preview of the reveal · guests still see the countdown</span>
       <button type="button" onClick={() => setPreviewReveal(false)}>Back to countdown</button>
+    </div>
+  );
+}
+
+/** The owner (or an admin acting on a report) opening a hidden page sees why visitors can't. */
+function HiddenStrip() {
+  const { birthday } = useBirthday();
+  if (birthday?.moderation !== "hidden") return null;
+  return (
+    <div className="preview-banner hidden-strip" role="status">
+      <span>Hidden from visitors while it’s reviewed{birthday.moderationNote ? ` · Admin note: “${birthday.moderationNote}”` : ""}</span>
+      <a href="/">Dashboard</a>
     </div>
   );
 }

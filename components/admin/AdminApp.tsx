@@ -1,0 +1,345 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import LogoMark from "@/components/LogoMark";
+import { MEDIA_BUCKET, supabase } from "@/lib/supabase";
+import { BRAND } from "@/lib/brand";
+import { themeById } from "@/lib/themes";
+import { BarChart, LineChart, bucketLabel, type Unit } from "./Charts";
+
+// Validated dark-mode pair (dataviz validator): Free blue, Paid gold. Pages purple.
+const C = { pages: "#9B6BFF", free: "#3D8EF5", paid: "#C48A12" };
+const PHASE: Record<string, { label: string; color: string }> = {
+  countdown: { label: "Countdown", color: "#4DA3FF" },
+  celebration: { label: "Celebration", color: "#9B6BFF" },
+  memories: { label: "Memories", color: "rgba(255,255,255,.45)" },
+};
+const REASON: Record<string, string> = {
+  wrong: "Wrong or outdated details", inappropriate: "Inappropriate content", privacy: "Privacy: please remove", other: "Something else",
+};
+const RANGES = [{ id: "30", days: 30, label: "30 days" }, { id: "90", days: 90, label: "90 days" },
+  { id: "365", days: 365, label: "12 months" }, { id: "all", days: null, label: "All time" }] as const;
+type Tab = "overview" | "finance" | "reports";
+
+type Row = { code: string; account?: string; created: string; phase: string; theme?: string; plan: string;
+  wishes: number; images: number; videos: number; reports?: number; hidden: boolean };
+type Analytics = {
+  unit: Unit;
+  totals: { pages: number; pages_new_bucket: number; accounts: number; free: number; paid: number; accounts_new_bucket: number; wishes: number; open_reports: number };
+  now: { countdown: number; celebration: number; memories: number; hidden: number };
+  pages_series: { t: string; n: number }[];
+  accounts_series: { t: string; free: number; paid: number }[];
+  rows: Row[];
+};
+type Finance = {
+  unit: Unit; revenue: null | number; accounts: number; paid_accounts: number; paid_new: number;
+  pages: { paid: number; free: number; paid_live: number; free_live: number };
+  series: { t: string; paid: number; free: number }[];
+  paying: { code: string; since: string | null; pages: number; live: number }[];
+  rows: Row[];
+};
+type Report = { reason: string; note: string; email: string; at: string };
+type Item = { id: string; slug: string; name: string; owner: string; moderation: "ok" | "hidden"; moderation_note: string | null;
+  review_requested_at: string | null; first_at: string; reports: Report[] };
+
+const fmt = (n: number) => n.toLocaleString();
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "0%");
+const unitWord = (u: Unit) => (u === "day" ? "today" : u === "week" ? "this week" : "this month");
+function ago(iso: string) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (m < 60) return `${Math.max(1, m)} min ago`;
+  if (m < 60 * 24) return `${Math.round(m / 60)} h ago`;
+  const d = Math.round(m / 1440);
+  return d === 1 ? "yesterday" : `${d} days ago`;
+}
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
+function Tile({ label, value, sub, color }: { label: string; value: string; sub: React.ReactNode; color?: string }) {
+  return (
+    <div className="adm-tile">
+      <span className="adm-tile-label">{color && <i style={{ background: color }} />}{label}</span>
+      <b>{value}</b>
+      <small>{sub}</small>
+    </div>
+  );
+}
+function Card({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+  return <section className="adm-card"><header><h3>{title}</h3><p>{sub}</p></header>{children}</section>;
+}
+const Phase = ({ p }: { p: string }) => (
+  <span className="adm-phase"><i style={{ background: PHASE[p]?.color }} />{PHASE[p]?.label ?? p}</span>
+);
+const Plan = ({ p }: { p: string }) => <span className={`adm-plan ${p}`}>{p === "paid" ? "Paid" : "Free"}</span>;
+
+export default function AdminApp() {
+  const { session, isAdmin, authReady } = useAuth();
+  const [tab, setTab] = useState<Tab>("overview");
+  const [range, setRange] = useState<(typeof RANGES)[number]["id"]>("365");
+  const [an, setAn] = useState<Analytics | null>(null);
+  const [fin, setFin] = useState<Finance | null>(null);
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "finance" || t === "reports" || t === "overview") setTab(t);
+  }, []);
+  const go = (t: Tab) => { setTab(t); window.history.replaceState(null, "", t === "overview" ? "/admin" : `/admin?tab=${t}`); };
+
+  const days = RANGES.find((r) => r.id === range)!.days;
+  const loadReports = useCallback(async () => {
+    const { data, error } = await supabase().rpc("admin_reports");
+    if (error) setErr(error.message); else setItems(data ?? []);
+  }, []);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let live = true;
+    setErr(null);
+    const sb = supabase();
+    const call = tab === "finance" ? sb.rpc("admin_finance", { p_days: days }) : sb.rpc("admin_analytics", { p_days: days });
+    call.then(({ data, error }) => {
+      if (!live) return;
+      if (error) setErr(error.message);
+      else if (tab === "finance") setFin(data); else setAn(data);
+    });
+    return () => { live = false; };
+  }, [isAdmin, tab, days]);
+  useEffect(() => { if (isAdmin) loadReports(); }, [isAdmin, loadReports]);
+
+  if (!authReady) return <main className="adm"><p className="adm-hint">Loading…</p></main>;
+  if (!session || !isAdmin) {
+    return (
+      <main className="adm adm-gate">
+        <LogoMark size={56} />
+        <h1>Admins only</h1>
+        <p>{session ? "This account isn’t an admin." : "Sign in with an admin account to continue."}</p>
+        <Link className="add-btn" href="/">Back to {BRAND.name}</Link>
+      </main>
+    );
+  }
+  const open = items?.length ?? 0;
+
+  return (
+    <main className="adm">
+      <header className="adm-top">
+        <Link href="/" className="adm-brand"><LogoMark size={36} /><span>{BRAND.name}</span><em>ADMIN</em></Link>
+        <span className="adm-who">{session.user.email} · <button type="button" onClick={() => supabase().auth.signOut()}>Sign out</button></span>
+      </header>
+      <div className="adm-bar">
+        <nav className="adm-tabs" aria-label="Admin sections">
+          {([["overview", "Overview"], ["finance", "Finance"], ["reports", `Reported pages${open ? ` · ${open}` : ""}`]] as const).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => go(id)}>{label}</button>
+          ))}
+          <Link href="/">My pages</Link>
+        </nav>
+        {tab !== "reports" && (
+          <div className="adm-range" role="group" aria-label="Time range">
+            {RANGES.map((r) => <button key={r.id} type="button" aria-pressed={range === r.id} onClick={() => setRange(r.id)}>{r.label}</button>)}
+          </div>
+        )}
+      </div>
+      {err && <p className="errors" role="alert">{err}</p>}
+      {tab === "overview" && <Overview a={an} rangeLabel={RANGES.find((r) => r.id === range)!.label} openReports={open} />}
+      {tab === "finance" && <FinanceTab f={fin} />}
+      {tab === "reports" && <Reports items={items} reload={loadReports} />}
+    </main>
+  );
+}
+
+function RowsTable({ rows, cols, empty }: { rows: Row[]; cols: ("created" | "phase" | "theme" | "plan" | "account" | "reports")[]; empty: string }) {
+  const [n, setN] = useState(25);
+  if (!rows.length) return <p className="adm-hint">{empty}</p>;
+  return (
+    <>
+      <div className="adm-table-wrap">
+        <table className="adm-table">
+          <thead><tr>
+            <th>Page ID</th>
+            {cols.includes("account") && <th>Account ID</th>}
+            {cols.includes("created") && <th>Created</th>}
+            {cols.includes("phase") && <th>Phase</th>}
+            {cols.includes("theme") && <th>Theme</th>}
+            {cols.includes("plan") && <th>Account</th>}
+            <th className="num">Wishes</th><th className="num">Images</th><th className="num">Videos</th>
+            {cols.includes("reports") && <th className="num">Reports</th>}
+          </tr></thead>
+          <tbody>
+            {rows.slice(0, n).map((r) => (
+              <tr key={r.code}>
+                <td><code>{r.code}</code>{r.hidden && <span className="adm-hidden">hidden</span>}</td>
+                {cols.includes("account") && <td><code>{r.account ?? "–"}</code></td>}
+                {cols.includes("created") && <td>{day(r.created)}</td>}
+                {cols.includes("phase") && <td><Phase p={r.phase} /></td>}
+                {cols.includes("theme") && <td>{(r.theme && themeById(r.theme)?.name) || r.theme}</td>}
+                {cols.includes("plan") && <td><Plan p={r.plan} /></td>}
+                <td className="num">{fmt(r.wishes)}</td><td className="num">{fmt(r.images)}</td><td className="num">{fmt(r.videos)}</td>
+                {cols.includes("reports") && <td className="num">{r.reports ? <span className="adm-open">{r.reports} open</span> : "–"}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > n && <button type="button" className="ghost-sm adm-more" onClick={() => setN(n + 50)}>Show more ({rows.length - n} left)</button>}
+    </>
+  );
+}
+
+function Overview({ a, rangeLabel, openReports }: { a: Analytics | null; rangeLabel: string; openReports: number }) {
+  if (!a) return <p className="adm-hint">Loading…</p>;
+  const t = a.totals;
+  return (
+    <>
+      <div className="adm-tiles">
+        <Tile label="Pages created" value={fmt(t.pages)} sub={`${rangeLabel} · +${fmt(t.pages_new_bucket)} ${unitWord(a.unit)}`} color={C.pages} />
+        <Tile label="User accounts" value={fmt(t.accounts)} sub={<><b>{fmt(t.free)}</b> free · <b>{fmt(t.paid)}</b> paid · +{fmt(t.accounts_new_bucket)} {unitWord(a.unit)}</>} color={C.free} />
+        <Tile label="Wishes left" value={fmt(t.wishes)} sub={rangeLabel} />
+        <Tile label="Open reports" value={fmt(openReports)} sub={openReports ? "needs review" : "nothing to review"} />
+      </div>
+      <h2 className="adm-kicker">Pages right now</h2>
+      <div className="adm-tiles three">
+        <Tile label="Live countdowns" value={fmt(a.now.countdown)} sub="collecting sealed wishes" color={PHASE.countdown.color} />
+        <Tile label="Live celebrations" value={fmt(a.now.celebration)} sub="in their 48-hour celebration" color={PHASE.celebration.color} />
+        <Tile label="Memories" value={fmt(a.now.memories)} sub={`wishes closed, view and react only${a.now.hidden ? ` · ${a.now.hidden} hidden` : ""}`} color={PHASE.memories.color} />
+      </div>
+      <div className="adm-cards">
+        <Card title={`Pages created per ${a.unit}`} sub={`New birthday pages, ${rangeLabel.toLowerCase()}`}>
+          <BarChart data={a.pages_series} unit={a.unit} color={C.pages} noun={["page", "pages"]} />
+        </Card>
+        <Card title="User accounts over time" sub={`Free and paid accounts, ${rangeLabel.toLowerCase()}`}>
+          <LineChart labels={a.accounts_series.map((s) => s.t)} unit={a.unit} noun="accounts"
+            series={[{ name: "Free", color: C.free, values: a.accounts_series.map((s) => s.free) },
+              { name: "Paid", color: C.paid, values: a.accounts_series.map((s) => s.paid) }]} />
+        </Card>
+      </div>
+      <section className="adm-card">
+        <header className="adm-row-head"><h3>Pages (privacy view)</h3><p>IDs are one-way codes. No names, links or photos are shown, and these rows can’t be opened.</p></header>
+        <RowsTable rows={a.rows} cols={["created", "phase", "theme", "plan", "reports"]} empty="No pages in this range." />
+      </section>
+    </>
+  );
+}
+
+function FinanceTab({ f }: { f: Finance | null }) {
+  const [plan, setPlan] = useState<"all" | "paid" | "free">("all");
+  if (!f) return <p className="adm-hint">Loading…</p>;
+  const total = f.pages.paid + f.pages.free;
+  const rows = plan === "all" ? f.rows : f.rows.filter((r) => r.plan === plan);
+  return (
+    <>
+      <div className="adm-tiles">
+        <Tile label="Revenue" value={f.revenue === null ? "–" : fmt(f.revenue)} sub="Subscriptions coming later" color={C.paid} />
+        <Tile label="Paid accounts" value={fmt(f.paid_accounts)} sub={`of ${fmt(f.accounts)} accounts · ${pct(f.paid_accounts, f.accounts)} pay`} color={C.paid} />
+        <Tile label="Pages on paid accounts" value={fmt(f.pages.paid)} sub={`${pct(f.pages.paid, total)} of all pages · ${fmt(f.pages.paid_live)} live now`} color={C.paid} />
+        <Tile label="Pages on free accounts" value={fmt(f.pages.free)} sub={`${pct(f.pages.free, total)} of all pages · ${fmt(f.pages.free_live)} live now`} color={C.free} />
+      </div>
+      <div className="adm-cards">
+        <Card title="Revenue" sub="Appears once subscriptions launch">
+          <div className="adm-empty-chart"><p>Every account is <b>Free</b> until its owner switches to <b>Paid</b>. Revenue per {f.unit} shows here when subscriptions launch.</p></div>
+        </Card>
+        <Card title="Pages created: paid vs free" sub="New pages by the owner’s plan">
+          <LineChart labels={f.series.map((s) => s.t)} unit={f.unit} noun="pages"
+            series={[{ name: "Free", color: C.free, values: f.series.map((s) => s.free) },
+              { name: "Paid", color: C.paid, values: f.series.map((s) => s.paid) }]} />
+        </Card>
+      </div>
+      <section className="adm-card">
+        <header className="adm-row-head"><h3>Paying accounts</h3><p>Accounts that make money, most pages first. Account IDs are one-way codes; no emails or names.</p></header>
+        {f.paying.length ? (
+          <div className="adm-table-wrap"><table className="adm-table">
+            <thead><tr><th>Account ID</th><th>Plan</th><th>Paying since</th><th className="num">Pages</th><th className="num">Live now</th></tr></thead>
+            <tbody>{f.paying.map((p) => (
+              <tr key={p.code}><td><code>{p.code}</code></td><td><Plan p="paid" /></td><td>{p.since ? day(p.since) : "–"}</td>
+                <td className="num">{fmt(p.pages)}</td><td className="num">{fmt(p.live)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        ) : <p className="adm-hint">No paid accounts yet. Everyone is on Free until subscriptions launch.</p>}
+      </section>
+      <section className="adm-card">
+        <header className="adm-row-head">
+          <h3>Pages by plan</h3>
+          <div className="adm-range sm" role="group" aria-label="Plan">
+            {(["all", "paid", "free"] as const).map((p) => <button key={p} type="button" aria-pressed={plan === p} onClick={() => setPlan(p)}>{p === "all" ? "All" : p === "paid" ? "Paid" : "Free"}</button>)}
+          </div>
+        </header>
+        <RowsTable rows={rows} cols={["account", "plan", "phase"]} empty={plan === "paid" ? "No pages on paid accounts yet." : "No pages yet."} />
+      </section>
+      <p className="adm-foot">Totals cover every page and account; the chart follows the time range. {bucketLabel(new Date().toISOString(), f.unit, true)} is still in progress.</p>
+    </>
+  );
+}
+
+function Reports({ items, reload }: { items: Item[] | null; reload: () => Promise<void> }) {
+  if (!items) return <p className="adm-hint">Loading…</p>;
+  return (
+    <section className="adm-card">
+      <header className="adm-row-head"><h3>Reported pages {items.length > 0 && <em className="adm-count">{items.length} open</em>}</h3>
+        <p>Only pages someone reported (or whose owner asked for a review) appear here. You can act on them until the report is closed.</p></header>
+      {items.length === 0 ? <p className="adm-hint">Nothing to review. Reported pages will show up here.</p> : (
+        <ul className="adm-reports">{items.map((it) => <ReportItem key={it.id} it={it} reload={reload} />)}</ul>
+      )}
+    </section>
+  );
+}
+
+function ReportItem({ it, reload }: { it: Item; reload: () => Promise<void> }) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const counts = it.reports.reduce<Record<string, number>>((m, r) => ({ ...m, [r.reason]: (m[r.reason] ?? 0) + 1 }), {});
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const review = it.moderation === "hidden" && it.review_requested_at && it.reports.length === 0;
+  const act = async (action: string) => {
+    if (action === "delete" && !confirm(`Delete ${it.name}’s page with all its wishes, photos and videos? The owner is told it was removed.`)) return;
+    setBusy(action); setErr(null);
+    const sb = supabase();
+    if (action === "delete") {
+      for (const sub of ["images", "videos"]) {
+        const { data } = await sb.storage.from(MEDIA_BUCKET).list(`${it.id}/${sub}`, { limit: 1000 });
+        if (data?.length) await sb.storage.from(MEDIA_BUCKET).remove(data.map((f) => `${it.id}/${sub}/${f.name}`));
+      }
+    }
+    const { error } = await sb.rpc("moderate_page", { p_birthday_id: it.id, p_action: action, p_note: note.trim() });
+    setBusy(null);
+    if (error) setErr(error.message); else await reload();
+  };
+  return (
+    <li className="adm-report">
+      <div className="adm-report-main">
+        <p className="adm-report-title">
+          <b>{it.name}</b>
+          {review ? <span className="adm-pill review">Owner asked for review</span> : top && <span className={`adm-pill ${top}`}>{REASON[top]}</span>}
+          {it.reports.length > 0 && <span className="adm-pill n">{it.reports.length} report{it.reports.length === 1 ? "" : "s"}</span>}
+          {it.moderation === "hidden" && <span className="adm-pill hid">Hidden</span>}
+        </p>
+        <p className="adm-report-meta"><code>/b/{it.slug}</code> · {review ? "review asked" : "first reported"} {ago(it.first_at)}{it.owner && <> · owner {it.owner}</>}</p>
+        {review && it.moderation_note && <p className="adm-quote">Your earlier note: “{it.moderation_note}”</p>}
+        {it.reports.filter((r) => r.note || r.email).slice(0, 5).map((r, i) => (
+          <p key={i} className="adm-quote">{r.note ? `“${r.note}”` : <i>No note</i>}{r.email && <> · <a href={`mailto:${r.email}`}>{r.email}</a></>} <small>{ago(r.at)}</small></p>
+        ))}
+        <label className="adm-note">Note to the owner (optional)
+          <input maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Please remove the third photo in the slideshow." />
+        </label>
+        {err && <p className="errors" role="alert">{err}</p>}
+      </div>
+      <div className="adm-report-actions">
+        <Link className="add-btn" href={`/b/${it.slug}`}>Open &amp; edit</Link>
+        {review ? (
+          <>
+            <button type="button" className="ghost-sm" disabled={!!busy} onClick={() => act("restore")}>{busy === "restore" ? "…" : "Make visible again"}</button>
+            <button type="button" className="ghost-sm" disabled={!!busy} onClick={() => act("keep_hidden")}>{busy === "keep_hidden" ? "…" : "Keep hidden"}</button>
+          </>
+        ) : (
+          <>
+            {it.moderation === "hidden"
+              ? <button type="button" className="ghost-sm" disabled={!!busy} onClick={() => act("restore")}>{busy === "restore" ? "…" : "Make visible again"}</button>
+              : <button type="button" className="ghost-sm" disabled={!!busy} onClick={() => act("hide")}>{busy === "hide" ? "Hiding…" : "Hide page"}</button>}
+            <button type="button" className="link-ok" disabled={!!busy} onClick={() => act("dismiss")}>{busy === "dismiss" ? "…" : "Dismiss"}</button>
+          </>
+        )}
+        <button type="button" className="link-del" disabled={!!busy} onClick={() => act("delete")}>{busy === "delete" ? "Deleting…" : "Delete page"}</button>
+      </div>
+    </li>
+  );
+}

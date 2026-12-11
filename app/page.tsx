@@ -105,8 +105,8 @@ export default function Home() {
 
 function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin: boolean; welcome: boolean; name: string }) {
   const [list, setList] = useState<Birthday[] | null>(null);
-  const [scope, setScope] = useState<"mine" | "all">("all");
-  const [owners, setOwners] = useState<Record<string, string>>({});
+  const [notices, setNotices] = useState<{ id: string; title: string; body: string; tone: string }[]>([]);
+  const [queue, setQueue] = useState(0);
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [date, setDate] = useState("");
@@ -120,12 +120,15 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
     const { data, error } = await supabase().from("birthdays").select("*").order("created_at", { ascending: false });
     if (error) setErr(error.message);
     else setList((data ?? []).map(birthdayFromRow));
+    const { data: n } = await supabase().from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });
+    setNotices(n ?? []);
     if (isAdmin) {
-      const { data: o } = await supabase().rpc("birthday_owners");
-      setOwners(Object.fromEntries((o ?? []).map((r: { birthday_id: string; email: string | null }) => [r.birthday_id, r.email ?? ""])));
+      const { data: q } = await supabase().rpc("admin_reports");
+      setQueue(Array.isArray(q) ? q.length : 0);
     }
   }, [isAdmin]);
-  const shown = list && (isAdmin && scope === "all" ? list : list.filter((b) => b.ownerId === userId));
+  // Only your own pages here, admins included; reported pages are on /admin.
+  const shown = list && list.filter((b) => b.ownerId === userId);
   useEffect(() => { load(); }, [load]);
 
   const preview = slugPreview(date, first);
@@ -140,6 +143,22 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
           <span><strong>Email verified. Welcome{name ? `, ${name}` : ""}!</strong> Let’s make your first birthday page.</span>
         </p>
       )}
+      {isAdmin && (
+        <Link href={queue ? "/admin?tab=reports" : "/admin"} className="panel admin-link">
+          <span><b>Admin</b>{queue ? <em className="adm-count">{queue} to review</em> : null}</span>
+          <small>{queue ? "Reported pages need a look. " : ""}Usage analytics, finance and reported pages.</small>
+          <i aria-hidden>→</i>
+        </Link>
+      )}
+      {notices.map((n) => (
+        <div key={n.id} className={`owner-notice ${n.tone}`} role="status">
+          <div><b>{n.title}</b><p>{n.body}</p></div>
+          <button type="button" className="ghost-sm" onClick={async () => {
+            await supabase().rpc("dismiss_notice", { p_id: n.id });
+            setNotices((all) => all.filter((x) => x.id !== n.id));
+          }}>OK</button>
+        </div>
+      ))}
       <form
         className="panel create"
         onSubmit={async (e) => {
@@ -157,7 +176,6 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
           fireConfetti(r.left + r.width / 2, r.top + 40, 80);
           setFirst(""); setLast(""); setDate(""); setTheme(""); setThemeOptions({});
           setList((l) => [birthdayFromRow(data), ...(l ?? [])]);
-          if (isAdmin) setOwners((o) => ({ ...o, [data.id]: "" }));
         }}
       >
         <h2>New birthday page</h2>
@@ -193,17 +211,10 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
 
       <section className="panel">
         <div className="pages-head">
-          <h2>{isAdmin ? "Birthday pages" : "Your birthday pages"} <em>{shown?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
-          {isAdmin && (
-            <div className="scope-toggle" role="group" aria-label="Show">
-              <button type="button" aria-pressed={scope === "mine"} onClick={() => setScope("mine")}>My pages</button>
-              <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All pages · Admin</button>
-            </div>
-          )}
+          <h2>Your birthday pages <em>{shown?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
         </div>
-        {isAdmin && scope === "all" && <p className="hint">As an admin you can open and edit any page. Each page shows its owner.</p>}
         {shown === null ? <p className="hint">Loading…</p> : shown.length === 0 ? (
-          <p className="hint">No birthday pages yet. Pages you make appear here. Only you{isAdmin ? "" : " (and site admins)"} can change them; anyone with the link can leave a wish.</p>
+          <p className="hint">No birthday pages yet. Pages you make appear here. Only you can change them (an admin only steps in if someone reports a page); anyone with the link can leave a wish.</p>
         ) : (
           <ul className="bday-list">
             {[...shown]
@@ -222,9 +233,7 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
                     <strong>{b.firstName} {b.lastName}<em className={`status-pill ${st.cls}`}>{st.label}</em></strong>
                     <span>{st.phase === "countdown" ? `Turning ${age} on ${shortDate(b.celebrateOn)}` : `Turned ${age} · ${shortDate(b.celebrateOn)}`}</span>
                     <code>{url.replace(/^https?:\/\//, "")}</code>
-                    {isAdmin && scope === "all" && (
-                      <small className="owner">Owner: <b className={b.ownerId === userId ? "you" : ""}>{b.ownerId === userId ? "You" : owners[b.id] || "No owner"}</b></small>
-                    )}
+                    {b.moderation === "hidden" && <HiddenNotice b={b} onDone={load} />}
                   </div>
                   <div className="bday-actions">
                     <button className="ghost-sm" onClick={() => { navigator.clipboard?.writeText(url); setCopied(b.id); setTimeout(() => setCopied(null), 1500); }}>
@@ -254,6 +263,28 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
         )}
       </section>
 
+    </div>
+  );
+}
+
+/** On the owner's dashboard: why a page is hidden, and a way to ask for a review once it's fixed. */
+function HiddenNotice({ b, onDone }: { b: Birthday; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const reason = { wrong: "wrong or outdated details", inappropriate: "inappropriate content", privacy: "a privacy request" }[b.moderationReason ?? ""] ?? "another reason";
+  return (
+    <div className="hidden-notice" role="status">
+      <p><b>Hidden while we review it.</b> Reported for <b>{reason}</b>.{b.moderationNote && <> Admin note: “{b.moderationNote.replace(/[.\s]+$/, "")}.”</>}{" "}
+        {b.reviewRequestedAt ? "You asked for a review; an admin will take a look." : "Fix it, then ask for a review."}</p>
+      {!b.reviewRequestedAt && (
+        <button type="button" className="ghost-sm" disabled={busy} onClick={async () => {
+          setBusy(true); setErr(null);
+          const { error } = await supabase().rpc("request_review", { p_birthday_id: b.id });
+          setBusy(false);
+          if (error) setErr(error.message); else onDone();
+        }}>{busy ? "Sending…" : "I’ve fixed it: ask for review"}</button>
+      )}
+      {err && <p className="errors">{err}</p>}
     </div>
   );
 }

@@ -601,3 +601,429 @@ begin
   return new;
 end $$;
 revoke execute on function public.birthdays_set_slug() from public, anon, authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.14.0 · Reports & moderation, plans, admin analytics & finance.
+-- • Admins no longer see every page. They can open and act on a page only while it has an
+--   open report, or while its owner has asked for a review of a hidden page.
+-- • Anyone with a page link can report it (report_page): 1 per visitor per page per day,
+--   at most 20 open reports per page. Reports live in a table the API can't read.
+-- • Hidden pages: visitors see "not available", can't add wishes, and can't read its wishes
+--   or media. The owner sees why and can ask for a review.
+-- • Plans: every account is Free until its owner switches to Paid (subscriptions come later).
+-- • Analytics and Finance: admin-only functions that return one-way codes (pg_…, ac_…),
+--   never names, links, emails or photos.
+-- ─────────────────────────────────────────────────────────────
+alter table public.birthdays add column if not exists moderation text not null default 'ok';
+alter table public.birthdays drop constraint if exists birthdays_moderation_check;
+alter table public.birthdays add constraint birthdays_moderation_check check (moderation in ('ok', 'hidden'));
+alter table public.birthdays add column if not exists moderation_reason text;
+alter table public.birthdays add column if not exists moderation_note text;
+alter table public.birthdays add column if not exists review_requested_at timestamptz;
+
+create table if not exists public.page_reports (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  reason text not null check (reason in ('wrong', 'inappropriate', 'privacy', 'other')),
+  note text not null default '' check (char_length(note) <= 1000),
+  email text not null default '' check (char_length(email) <= 200),
+  visitor text not null,                 -- one-way code of the visitor's browser key
+  created_at timestamptz not null default now(),
+  closed_at timestamptz,
+  outcome text check (outcome in ('dismissed', 'hidden', 'deleted', 'restored'))
+);
+create index if not exists page_reports_open_idx on public.page_reports (birthday_id) where closed_at is null;
+create index if not exists page_reports_visitor_idx on public.page_reports (birthday_id, visitor, created_at);
+alter table public.page_reports enable row level security;   -- no policies: only the functions below
+revoke all on table public.page_reports from anon, authenticated;
+
+-- Account plans. No row means Free. Only the database (later: subscriptions) sets Paid.
+create table if not exists public.account_plans (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  plan text not null default 'free' check (plan in ('free', 'paid')),
+  paid_since timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.account_plans enable row level security;
+revoke insert, update, delete on table public.account_plans from anon, authenticated;
+drop policy if exists "plans own read" on public.account_plans;
+create policy "plans own read" on public.account_plans for select to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Messages to page owners (page hidden, restored or removed).
+create table if not exists public.owner_notices (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  body text not null default '',
+  tone text not null default 'info' check (tone in ('info', 'warn', 'good')),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists owner_notices_owner_idx on public.owner_notices (owner_id, created_at desc);
+alter table public.owner_notices enable row level security;
+revoke insert, update, delete on table public.owner_notices from anon, authenticated;
+drop policy if exists "notices own read" on public.owner_notices;
+create policy "notices own read" on public.owner_notices for select to authenticated
+  using (owner_id = (select auth.uid()) and read_at is null);
+
+-- Is the page visible to the public?
+create or replace function public.birthday_public(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select moderation = 'ok' from public.birthdays where id = p_birthday_id), false);
+$$;
+grant execute on function public.birthday_public(uuid) to anon, authenticated;
+
+-- May an admin act on this page right now? Only while it's reported or awaiting review.
+create or replace function public.admin_on(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_admin() and (
+    exists (select 1 from public.page_reports where birthday_id = p_birthday_id and closed_at is null)
+    or exists (select 1 from public.birthdays where id = p_birthday_id and moderation = 'hidden' and review_requested_at is not null)
+  );
+$$;
+revoke execute on function public.admin_on(uuid) from public, anon;
+grant execute on function public.admin_on(uuid) to authenticated;
+
+create or replace function public.can_manage_birthday(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (
+    exists (select 1 from public.birthdays where id = p_birthday_id and owner_id = auth.uid())
+    or public.admin_on(p_birthday_id)
+  );
+$$;
+
+-- Birthdays: owners see and change their own; admins only pages they're acting on.
+drop policy if exists "birthdays owner select" on public.birthdays;
+drop policy if exists "birthdays owner insert" on public.birthdays;
+drop policy if exists "birthdays owner update" on public.birthdays;
+drop policy if exists "birthdays owner delete" on public.birthdays;
+create policy "birthdays owner select" on public.birthdays for select to authenticated
+  using (owner_id = (select auth.uid()) or public.admin_on(id));
+create policy "birthdays owner insert" on public.birthdays for insert to authenticated
+  with check (owner_id = (select auth.uid()));
+create policy "birthdays owner update" on public.birthdays for update to authenticated
+  using (owner_id = (select auth.uid()) or public.admin_on(id))
+  with check (owner_id = (select auth.uid()) or public.admin_on(id));
+create policy "birthdays owner delete" on public.birthdays for delete to authenticated
+  using (owner_id = (select auth.uid()) or public.admin_on(id));
+
+-- The creator always owns a page; nobody can hand it over through the API.
+-- Moderation fields change only through moderate_page / request_review.
+create or replace function public.birthdays_owner_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;   -- SQL editor or migration
+  if tg_op = 'INSERT' then
+    new.owner_id := auth.uid();
+    new.moderation := 'ok'; new.moderation_reason := null; new.moderation_note := null; new.review_requested_at := null;
+    if not public.is_admin()
+       and (select count(*) from public.birthdays where owner_id = new.owner_id) >= 25 then
+      raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+    end if;
+  else
+    new.owner_id := old.owner_id;
+    if coalesce(current_setting('wishwell.moderating', true), '') <> 'on' then
+      new.moderation := old.moderation; new.moderation_reason := old.moderation_reason;
+      new.moderation_note := old.moderation_note; new.review_requested_at := old.review_requested_at;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.birthdays_owner_guard() from public, anon, authenticated;
+
+-- Hidden pages: no public wishes, media or new guest wishes.
+drop policy if exists "wishes public read" on public.wishes;
+create policy "wishes public read" on public.wishes for select to anon, authenticated
+  using ((not hidden and public.birthday_revealed(birthday_id) and public.birthday_public(birthday_id))
+         or public.can_manage_birthday(birthday_id));
+drop policy if exists "wishes guest insert" on public.wishes;
+create policy "wishes guest insert" on public.wishes for insert to anon, authenticated
+  with check (not hidden and public.birthday_open_for_wishes(birthday_id) and public.birthday_public(birthday_id));
+drop policy if exists "media public read" on public.media;
+create policy "media public read" on public.media for select to anon, authenticated
+  using (public.birthday_public(birthday_id) or public.can_manage_birthday(birthday_id));
+
+-- Owners see only their own page owners' emails; admins see owners of pages they're acting on.
+create or replace function public.birthday_owners()
+returns table (birthday_id uuid, email text) language sql stable security definer set search_path = public as $$
+  select b.id, u.email::text from public.birthdays b left join auth.users u on u.id = b.owner_id
+  where public.admin_on(b.id);
+$$;
+
+-- Visitors' page data: hidden pages say so and nothing else (owners and acting admins see it all).
+create or replace function public.get_birthday_page(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with b as (
+    select bd.*, (bd.celebrate_on::timestamp at time zone bd.timezone) as reveal_at
+    from public.birthdays bd where bd.slug = lower(p_slug)
+  )
+  select case when b.moderation = 'hidden' and not public.can_manage_birthday(b.id)
+    then jsonb_build_object('hidden', true)
+    else jsonb_build_object(
+      'birthday', to_jsonb(b) - 'reveal_at' - 'owner_id' - 'moderation_note' - 'review_requested_at',
+      'reveal_at', b.reveal_at,
+      'closes_at', b.reveal_at + interval '48 hours',
+      'server_now', now(),
+      'phase', case when now() < b.reveal_at then 'countdown'
+                    when now() < b.reveal_at + interval '48 hours' then 'celebration'
+                    else 'memories' end,
+      'wish_count', (select count(*) from public.wishes w where w.birthday_id = b.id and not w.hidden)
+    ) end
+  from b;
+$$;
+
+-- Report a page. Returns 'ok', 'limit' (already reported today, or the page has 20 open reports).
+create or replace function public.report_page(p_slug text, p_reason text, p_note text default '', p_email text default '', p_visitor text default '')
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare bid uuid; v text;
+begin
+  select id into bid from public.birthdays where slug = lower(p_slug);
+  if bid is null then raise exception 'Page not found' using errcode = 'P0002'; end if;
+  if p_reason not in ('wrong', 'inappropriate', 'privacy', 'other') then
+    raise exception 'Choose a reason' using errcode = '22023';
+  end if;
+  if char_length(coalesce(p_visitor, '')) < 16 or char_length(p_visitor) > 100 then
+    raise exception 'Missing visitor key' using errcode = '22023';
+  end if;
+  if coalesce(p_email, '') <> '' and p_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'That email doesn’t look right' using errcode = '22023';
+  end if;
+  v := encode(sha256(convert_to('wishwell-visitor:' || p_visitor, 'UTF8')), 'hex');
+  if exists (select 1 from public.page_reports where birthday_id = bid and visitor = v and created_at > now() - interval '1 day')
+     or (select count(*) from public.page_reports where birthday_id = bid and closed_at is null) >= 20 then
+    return 'limit';
+  end if;
+  insert into public.page_reports (birthday_id, reason, note, email, visitor)
+  values (bid, p_reason, left(trim(coalesce(p_note, '')), 1000), left(trim(coalesce(p_email, '')), 200), v);
+  return 'ok';
+end $$;
+revoke execute on function public.report_page(text, text, text, text, text) from public;
+grant execute on function public.report_page(text, text, text, text, text) to anon, authenticated;
+
+-- "a…@gmail.com"
+create or replace function public.mask_email(e text)
+returns text language sql immutable set search_path = public as $$
+  select case when coalesce(e, '') = '' then '' else left(e, 1) || '…@' || split_part(e, '@', 2) end;
+$$;
+
+-- The admin's queue: open reports and review requests.
+create or replace function public.admin_reports()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x->>'first_at' desc), '[]'::jsonb) from (
+    select jsonb_build_object(
+      'id', b.id, 'slug', b.slug,
+      'name', b.first_name || case when b.last_name <> '' then ' ' || left(b.last_name, 1) || '.' else '' end,
+      'owner', public.mask_email(u.email::text),
+      'moderation', b.moderation, 'moderation_note', b.moderation_note,
+      'review_requested_at', b.review_requested_at,
+      'first_at', coalesce((select min(created_at) from public.page_reports r where r.birthday_id = b.id and r.closed_at is null), b.review_requested_at),
+      'reports', coalesce((select jsonb_agg(jsonb_build_object('reason', r.reason, 'note', r.note, 'email', r.email, 'at', r.created_at) order by r.created_at desc)
+                  from public.page_reports r where r.birthday_id = b.id and r.closed_at is null), '[]'::jsonb)
+    ) as x
+    from public.birthdays b left join auth.users u on u.id = b.owner_id
+    where public.is_admin() and (
+      exists (select 1 from public.page_reports r where r.birthday_id = b.id and r.closed_at is null)
+      or (b.moderation = 'hidden' and b.review_requested_at is not null))
+  ) q;
+$$;
+revoke execute on function public.admin_reports() from public, anon;
+grant execute on function public.admin_reports() to authenticated;
+
+-- Admin actions: dismiss · hide · restore · keep_hidden · delete. Each closes the open reports.
+create or replace function public.moderate_page(p_birthday_id uuid, p_action text, p_note text default '')
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare b public.birthdays; top_reason text; note text := rtrim(left(trim(coalesce(p_note, '')), 500), '. ');
+  label text;
+begin
+  if not public.admin_on(p_birthday_id) then raise exception 'Not allowed' using errcode = '42501'; end if;
+  select * into b from public.birthdays where id = p_birthday_id;
+  select reason into top_reason from public.page_reports where birthday_id = b.id and closed_at is null
+    group by reason order by count(*) desc, max(created_at) desc limit 1;
+  label := case coalesce(top_reason, b.moderation_reason) when 'wrong' then 'wrong or outdated details'
+    when 'inappropriate' then 'inappropriate content' when 'privacy' then 'a privacy request' else 'another reason' end;
+  perform set_config('wishwell.moderating', 'on', true);
+  if p_action = 'dismiss' then
+    update public.page_reports set closed_at = now(), outcome = 'dismissed' where birthday_id = b.id and closed_at is null;
+  elsif p_action = 'hide' then
+    update public.birthdays set moderation = 'hidden', moderation_reason = coalesce(top_reason, 'other'),
+      moderation_note = nullif(note, ''), review_requested_at = null where id = b.id;
+    update public.page_reports set closed_at = now(), outcome = 'hidden' where birthday_id = b.id and closed_at is null;
+    if b.owner_id is not null then
+      insert into public.owner_notices (owner_id, title, body, tone) values (b.owner_id,
+        b.first_name || '’s page is hidden while we review it',
+        'It was reported for ' || label || '.' || case when note <> '' then ' Admin note: “' || note || '.”' else '' end
+          || ' Fix it, then ask for a review from your dashboard.', 'warn');
+    end if;
+  elsif p_action = 'restore' then
+    update public.birthdays set moderation = 'ok', moderation_reason = null, moderation_note = null, review_requested_at = null where id = b.id;
+    update public.page_reports set closed_at = now(), outcome = 'restored' where birthday_id = b.id and closed_at is null;
+    if b.owner_id is not null then
+      insert into public.owner_notices (owner_id, title, body, tone) values (b.owner_id,
+        b.first_name || '’s page is visible again', 'Thanks for the fix. Visitors can open the page and leave wishes again.', 'good');
+    end if;
+  elsif p_action = 'keep_hidden' then
+    update public.birthdays set review_requested_at = null, moderation_note = coalesce(nullif(note, ''), moderation_note) where id = b.id;
+    if b.owner_id is not null then
+      insert into public.owner_notices (owner_id, title, body, tone) values (b.owner_id,
+        b.first_name || '’s page is still hidden',
+        'We reviewed it and it still needs a change.' || case when note <> '' then ' Admin note: “' || note || '.”' else '' end
+          || ' Fix it, then ask for a review again.', 'warn');
+    end if;
+  elsif p_action = 'delete' then
+    if b.owner_id is not null then
+      insert into public.owner_notices (owner_id, title, body, tone) values (b.owner_id,
+        b.first_name || '’s page was removed',
+        'It was reported for ' || label || ' and removed after review.' || case when note <> '' then ' Admin note: “' || note || '.”' else '' end, 'warn');
+    end if;
+    update public.page_reports set closed_at = now(), outcome = 'deleted' where birthday_id = b.id and closed_at is null;
+    delete from public.birthdays where id = b.id;
+  else
+    raise exception 'Unknown action' using errcode = '22023';
+  end if;
+  return p_action;
+end $$;
+revoke execute on function public.moderate_page(uuid, text, text) from public, anon;
+grant execute on function public.moderate_page(uuid, text, text) to authenticated;
+
+-- The owner of a hidden page asks for a review.
+create or replace function public.request_review(p_birthday_id uuid)
+returns text language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform set_config('wishwell.moderating', 'on', true);
+  update public.birthdays set review_requested_at = now()
+   where id = p_birthday_id and owner_id = auth.uid() and moderation = 'hidden';
+  if not found then raise exception 'Not allowed' using errcode = '42501'; end if;
+  return 'ok';
+end $$;
+revoke execute on function public.request_review(uuid) from public, anon;
+grant execute on function public.request_review(uuid) to authenticated;
+
+create or replace function public.dismiss_notice(p_id uuid)
+returns void language sql volatile security definer set search_path = public as $$
+  update public.owner_notices set read_at = now() where id = p_id and owner_id = auth.uid();
+$$;
+revoke execute on function public.dismiss_notice(uuid) from public, anon;
+grant execute on function public.dismiss_notice(uuid) to authenticated;
+
+-- One-way codes for the admin views.
+create or replace function public.anon_code(p_prefix text, p_id uuid)
+returns text language sql immutable set search_path = public as $$
+  select p_prefix || '_' || left(encode(sha256(convert_to('wishwell-' || p_prefix || ':' || p_id::text, 'UTF8')), 'hex'), 8);
+$$;
+revoke execute on function public.anon_code(text, uuid) from public, anon, authenticated;
+
+-- Every page with what the admin views need (no names, links or owners).
+create or replace function public.admin_page_facts()
+returns table (id uuid, code text, account text, plan text, created_at timestamptz, phase text, theme text,
+               wishes bigint, images bigint, videos bigint, open_reports bigint, hidden boolean)
+language sql stable security definer set search_path = public as $$
+  select b.id, public.anon_code('pg', b.id), case when b.owner_id is null then null else public.anon_code('ac', b.owner_id) end,
+    coalesce(p.plan, 'free'), b.created_at,
+    case when now() < r.at then 'countdown' when now() < r.at + interval '48 hours' then 'celebration' else 'memories' end,
+    b.theme,
+    (select count(*) from public.wishes w where w.birthday_id = b.id),
+    (select count(*) from public.media m where m.birthday_id = b.id and m.kind = 'image'),
+    (select count(*) from public.media m where m.birthday_id = b.id and m.kind = 'video'),
+    (select count(*) from public.page_reports x where x.birthday_id = b.id and x.closed_at is null),
+    b.moderation = 'hidden'
+  from public.birthdays b
+  cross join lateral (select (b.celebrate_on::timestamp at time zone b.timezone) as at) r
+  left join public.account_plans p on p.user_id = b.owner_id;
+$$;
+revoke execute on function public.admin_page_facts() from public, anon, authenticated;
+
+-- Time buckets for a range: 30 days → days, 90 days → weeks, otherwise months.
+create or replace function public.admin_buckets(p_days int)
+returns table (bucket timestamptz, unit text) language sql stable set search_path = public as $$
+  with u as (select case when p_days <= 31 then 'day' when p_days <= 93 then 'week' else 'month' end as unit),
+  s as (select coalesce(least(now() - make_interval(days => p_days), now()), now()) as start)
+  select g, u.unit from u, s,
+    generate_series(date_trunc(u.unit, s.start), date_trunc(u.unit, now()), ('1 ' || u.unit)::interval) g;
+$$;
+revoke execute on function public.admin_buckets(int) from public, anon, authenticated;
+
+-- Overview tab. p_days null = all time.
+create or replace function public.admin_analytics(p_days int default 365)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare since timestamptz; days int; res jsonb;
+begin
+  if not public.is_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
+  since := case when p_days is null then (select least(coalesce(min(created_at), now()), now()) from auth.users) else now() - make_interval(days => p_days) end;
+  days := greatest(1, ceil(extract(epoch from now() - since) / 86400)::int);
+  with f as (select * from public.admin_page_facts()),
+  acc as (select u.id, u.created_at, coalesce(p.plan, 'free') plan, coalesce(p.paid_since, u.created_at) paid_at
+          from auth.users u left join public.account_plans p on p.user_id = u.id),
+  bk as (select * from public.admin_buckets(days))
+  select jsonb_build_object(
+    'unit', (select unit from bk limit 1),
+    'totals', jsonb_build_object(
+      'pages', (select count(*) from f where created_at >= since),
+      'pages_new_bucket', (select count(*) from f where created_at >= (select max(bucket) from bk)),
+      'accounts', (select count(*) from acc),
+      'free', (select count(*) from acc where plan = 'free'),
+      'paid', (select count(*) from acc where plan = 'paid'),
+      'accounts_new_bucket', (select count(*) from acc where created_at >= (select max(bucket) from bk)),
+      'wishes', (select count(*) from public.wishes where created_at >= since),
+      'open_reports', (select count(distinct birthday_id) from public.page_reports where closed_at is null)
+        + (select count(*) from public.birthdays where moderation = 'hidden' and review_requested_at is not null
+           and not exists (select 1 from public.page_reports r where r.birthday_id = birthdays.id and r.closed_at is null))),
+    'now', jsonb_build_object(
+      'countdown', (select count(*) from f where phase = 'countdown' and not hidden),
+      'celebration', (select count(*) from f where phase = 'celebration' and not hidden),
+      'memories', (select count(*) from f where phase = 'memories' and not hidden),
+      'hidden', (select count(*) from f where hidden)),
+    'pages_series', (select jsonb_agg(jsonb_build_object('t', bucket,
+        'n', (select count(*) from f where date_trunc(bk.unit, f.created_at) = bk.bucket)) order by bucket) from bk),
+    'accounts_series', (select jsonb_agg(jsonb_build_object('t', bucket,
+        'free', (select count(*) from acc where acc.created_at < bk.bucket + ('1 ' || bk.unit)::interval)
+              - (select count(*) from acc where plan = 'paid' and paid_at < bk.bucket + ('1 ' || bk.unit)::interval),
+        'paid', (select count(*) from acc where plan = 'paid' and paid_at < bk.bucket + ('1 ' || bk.unit)::interval)) order by bucket) from bk),
+    'rows', coalesce((select jsonb_agg(jsonb_build_object('code', code, 'created', created_at, 'phase', phase, 'theme', theme,
+        'plan', plan, 'wishes', wishes, 'images', images, 'videos', videos, 'reports', open_reports, 'hidden', hidden) order by created_at desc)
+        from (select * from f where created_at >= since order by created_at desc limit 200) r), '[]'::jsonb)
+  ) into res;
+  return res;
+end $$;
+revoke execute on function public.admin_analytics(int) from public, anon;
+grant execute on function public.admin_analytics(int) to authenticated;
+
+-- Finance tab: pages and accounts by plan. Revenue comes with subscriptions (later).
+create or replace function public.admin_finance(p_days int default 365)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare since timestamptz; days int; res jsonb;
+begin
+  if not public.is_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
+  since := case when p_days is null then (select least(coalesce(min(created_at), now()), now()) from auth.users) else now() - make_interval(days => p_days) end;
+  days := greatest(1, ceil(extract(epoch from now() - since) / 86400)::int);
+  with f as (select * from public.admin_page_facts()),
+  acc as (select u.id, u.created_at, coalesce(p.plan, 'free') plan, p.paid_since
+          from auth.users u left join public.account_plans p on p.user_id = u.id),
+  bk as (select * from public.admin_buckets(days))
+  select jsonb_build_object(
+    'unit', (select unit from bk limit 1),
+    'revenue', null,
+    'accounts', (select count(*) from acc),
+    'paid_accounts', (select count(*) from acc where plan = 'paid'),
+    'paid_new', (select count(*) from acc where plan = 'paid' and paid_since >= since),
+    'pages', jsonb_build_object(
+      'paid', (select count(*) from f where plan = 'paid'),
+      'free', (select count(*) from f where plan = 'free'),
+      'paid_live', (select count(*) from f where plan = 'paid' and phase <> 'memories' and not hidden),
+      'free_live', (select count(*) from f where plan = 'free' and phase <> 'memories' and not hidden)),
+    'series', (select jsonb_agg(jsonb_build_object('t', bucket,
+        'paid', (select count(*) from f where plan = 'paid' and date_trunc(bk.unit, f.created_at) = bk.bucket),
+        'free', (select count(*) from f where plan = 'free' and date_trunc(bk.unit, f.created_at) = bk.bucket)) order by bucket) from bk),
+    'paying', coalesce((select jsonb_agg(x order by (x->>'pages')::int desc, x->>'since') from (
+        select jsonb_build_object('code', public.anon_code('ac', a.id), 'since', a.paid_since,
+          'pages', (select count(*) from public.birthdays b where b.owner_id = a.id),
+          'live', (select count(*) from f join public.birthdays b on b.id = f.id where b.owner_id = a.id and f.phase <> 'memories' and not f.hidden)) x
+        from acc a where a.plan = 'paid' limit 200) q), '[]'::jsonb),
+    'rows', coalesce((select jsonb_agg(jsonb_build_object('code', code, 'account', account, 'plan', plan, 'created', created_at,
+        'phase', phase, 'wishes', wishes, 'images', images, 'videos', videos, 'hidden', hidden) order by created_at desc)
+        from (select * from f order by (plan = 'paid') desc, created_at desc limit 300) r), '[]'::jsonb)
+  ) into res;
+  return res;
+end $$;
+revoke execute on function public.admin_finance(int) from public, anon;
+grant execute on function public.admin_finance(int) to authenticated;

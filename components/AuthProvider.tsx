@@ -43,17 +43,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Can the signed-in person change this page? Its owner and admins can; the database checks the same. */
+/** Can the signed-in person change this page? Its owner can; admins only while it's reported. The database decides. */
 export function useCanManage(birthdayId: string | undefined) {
-  const { session, isAdmin } = useAuth();
-  const [owner, setOwner] = useState(false);
+  const { session } = useAuth();
+  const [ok, setOk] = useState(false);
   useEffect(() => {
     let live = true;
-    if (!session || !birthdayId || isAdmin) { setOwner(false); return; }
-    supabase().rpc("can_manage_birthday", { p_birthday_id: birthdayId }).then(({ data }) => live && setOwner(data === true));
+    if (!session || !birthdayId) { setOk(false); return; }
+    supabase().rpc("can_manage_birthday", { p_birthday_id: birthdayId }).then(({ data }) => live && setOk(data === true));
     return () => { live = false; };
-  }, [session, birthdayId, isAdmin]);
-  return isAdmin || owner;
+  }, [session, birthdayId]);
+  return ok;
 }
 
 export function useAuthSettings() {

@@ -13,6 +13,11 @@ export type Birthday = {
   celebrateOn: string; // yyyy-mm-dd: the day the page is revealed (defaults to the next birthday)
   timezone: string; // IANA zone of the admin who created the page; phases change at its midnight
   ownerId?: string; // the account that manages the page (only on the dashboard; visitors never get it)
+  /** "hidden" after an admin hid it following a report (v0.14.0). */
+  moderation: "ok" | "hidden";
+  moderationReason?: string;
+  moderationNote?: string;
+  reviewRequestedAt?: string;
 };
 
 export type Wish = {
@@ -53,6 +58,8 @@ export function birthdayFromRow(r: any): Birthday {
     id: r.id, slug: r.slug, firstName: r.first_name, lastName: r.last_name,
     birthDate: r.birth_date, ownerId: r.owner_id ?? undefined, tagline: r.tagline, theme: r.theme ?? "midnight", themeOptions: r.theme_options ?? {},
     celebrateOn: r.celebrate_on ?? r.birth_date, timezone: r.timezone ?? "Africa/Johannesburg",
+    moderation: r.moderation === "hidden" ? "hidden" : "ok", moderationReason: r.moderation_reason ?? undefined,
+    moderationNote: r.moderation_note ?? undefined, reviewRequestedAt: r.review_requested_at ?? undefined,
   };
 }
 

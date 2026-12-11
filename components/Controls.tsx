@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useBirthday } from "./BirthdayProvider";
 import { useCanManage } from "./AuthProvider";
 import { ROOT_DOMAIN, useBasePath } from "@/lib/links";
+import ReportSheet from "./ReportSheet";
 
 
 function toggleFullscreen() {
@@ -23,6 +24,8 @@ export default function Controls() {
   const PAGES = useMemo(() => (counting ? [base || "/"] : [base || "/", `${base}/wishes`]), [base, counting]);
   const [idle, setIdle] = useState(false);
   const [isFs, setIsFs] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [report, setReport] = useState(false);
   const idx = path.endsWith("/wishes") ? 1 : 0;
 
   // Hide controls + cursor after 3s without movement, for a clean fullscreen display.
@@ -60,6 +63,8 @@ export default function Controls() {
   }, [idx, router, editorOpen, setEditorOpen, PAGES]);
 
   return (
+    <>
+    {report && <ReportSheet slug={slug} onClose={() => setReport(false)} />}
     <nav className="dock" aria-label="Site controls">
       <div className="dock-pages">
         {PAGES.map((p, i) => (
@@ -92,6 +97,21 @@ export default function Controls() {
           <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" /></svg>
         )}
       </button>
+      {!isAdmin && (
+        <div className="dock-more">
+          <button className="dock-btn icon" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+          </button>
+          {menu && (
+            <div className="dock-menu" role="menu">
+              <button role="menuitem" onClick={() => { setMenu(false); setReport(true); }}>
+                <svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" /></svg>Report this page
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </nav>
+    </>
   );
 }
