@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+
+/** Simple, readable page for the privacy policy and terms (needed for Google brand verification too). */
+export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
+  return (
+    <main className="legal">
+      <header className="legal-head">
+        <Link href="/" className="brand-mark"><img src="/brand/wishwell-logo.svg" alt="" width={36} height={36} /><span>{BRAND.name}</span></Link>
+      </header>
+      <article className="legal-body">
+        <h1>{title}</h1>
+        <p className="legal-updated">Last updated {updated}</p>
+        {children}
+        <p className="legal-contact">
+          Questions? {BRAND.contact ? <>Email <a href={`mailto:${BRAND.contact}`}>{BRAND.contact}</a>.</> : "Contact us through the app."}
+        </p>
+      </article>
+      <footer className="site-foot">
+        <Link href="/">Home</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
+      </footer>
+    </main>
+  );
+}

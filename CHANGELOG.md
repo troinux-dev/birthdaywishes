@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Birthday Wishes** are recorded here, one version per merged pull request.
+All notable changes to **Wish Well** (formerly Birthday Wishes) are recorded here, one version per merged pull request.
 
 - **Versioning:** [Semantic Versioning](https://semver.org/) while the product is pre-1.0. A new feature PR bumps the minor version (`0.x.0`); a fix or housekeeping PR bumps the patch version (`0.x.y`).
 - **Tags & releases:** generated automatically. When a PR that bumps `package.json` merges to `main`, the **Release** GitHub Action tags the merge commit (for example `v0.9.4`) and publishes a GitHub Release with that version's entry below as the notes.
@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.0) | [#22](https://github.com/troinux-dev/birthdaywishes/pull/22) | **Wish Well**: new name and logo (purple, gold, blue), share image, Privacy and Terms pages for Google brand verification |
 | [v0.11.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.11.0) | [#21](https://github.com/troinux-dev/birthdaywishes/pull/21) | **Accounts**: anyone can sign up (verified email or Google) and manage only their own pages; admins see all with owners; host-independent Google switch |
 | [v0.10.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.4) | [#20](https://github.com/troinux-dev/birthdaywishes/pull/20) | **Bunting set C**: Baby's First, Teddy Picnic, Fairy Garden, Unicorn, Ballet, Mermaid (**20 of 44 themes**) |
 | [v0.10.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.3) | [#19](https://github.com/troinux-dev/birthdaywishes/pull/19) | **Bunting set B**: Whiskey Lounge, Braai, Sports Bar (team colours), Havana, Winelands, Golf (14 of 44 themes) |
@@ -35,6 +36,33 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.0] - 2026-12-11 · Wish Well: new name, logo, privacy and terms · [PR #22](https://github.com/troinux-dev/birthdaywishes/pull/22)
+
+![Wish Well: home page on desktop and phone, the privacy policy, and the new share image](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.12.0/wish-well.jpg)
+
+**Added**
+- **New name: Wish Well.** Guests drop wishes in, they stay sealed, and they come out on the big day.
+  - Tagline: *Make someone's whole day.*
+  - Browser tab titles read "… · Wish Well".
+  - The name, tagline and contact live in one place: `lib/brand.ts`.
+- **New logo:** a star falling into a well, drawn as a line mark on black. The star is gold, the well purple and the ripple blue.
+  - It's used as the browser-tab icon (`app/icon.svg`), the iPhone home-screen icon and the home page header.
+  - The files are in `public/brand/`, including the 120 px square for Google's Branding page.
+- **New share image** for the home page (Wish Well on black). Birthday pages keep their own themed share images.
+- **Privacy Policy** (`/privacy`) and **Terms of Use** (`/terms`) in plain language:
+  - linked from the home footer, and from sign-up ("By creating an account you agree to…");
+  - the contact email comes from `NEXT_PUBLIC_CONTACT_EMAIL`.
+- Share links use the address the app is served from, so they keep working after the move to Hostinger.
+- The verification email template is renamed, with the logo loaded from the app's own address.
+
+**Database:** none.
+
+**Why it matters:**
+- The app now has a distinct, memorable brand that matches what it does.
+- Google's brand verification needs a privacy policy, terms and a logo. Once verified on your own domain, the Google sign-in screen will say "Wish Well" instead of the Supabase address.
 
 ---
 
@@ -483,6 +511,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.4...v0.11.0
 [0.10.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.2...v0.10.3
