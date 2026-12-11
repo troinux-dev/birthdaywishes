@@ -3,6 +3,15 @@
 - [ ] `package.json` version bumped to `vX.Y.Z`
 - [ ] `CHANGELOG.md` entry added: features, database change (or "none"), and **why it matters**
 
+## Visuals (required)
+<!--
+Reviewers must be able to SEE the change. The "PR visuals" check fails without one of these:
+- UI change → the design artboards from the design canvas, exported to docs/design/vX.Y.Z/ and embedded here.
+  Add screenshots of the built screens too (phone and desktop) when they exist.
+- No UI (CI, database, tooling, docs) → an end-to-end diagram of the process, as a ```mermaid block.
+Embed committed images with: ![what it shows](https://github.com/troinux-dev/birthdaywishes/blob/<branch>/docs/design/vX.Y.Z/<file>?raw=true)
+-->
+
 ## What
 
 ## Database

@@ -116,6 +116,28 @@ Every merged pull request is a version. It's tagged `vX.Y.Z`, has a GitHub Relea
 [`CHANGELOG.md`](CHANGELOG.md) covering its features and why they matter. A new feature bumps the minor version,
 and a fix or housekeeping change bumps the patch version. The version in `package.json` is shown in the Customize panel.
 
+### How a change reaches production
+
+Every pull request description needs **visuals**: the design artboards for UI work (exported to `docs/design/vX.Y.Z/`), or an end-to-end diagram when there's no UI. The **PR visuals** check fails without them. Tags and releases are created by the **Release** GitHub Action; nobody makes them by hand.
+
+```mermaid
+flowchart LR
+    A["Branch<br/>(feature or devops)"] --> B["Pull request<br/>version bump · CHANGELOG entry · visuals"]
+    B --> C1["Check: PR visuals"]
+    B --> C2["Check: Vercel preview build"]
+    C1 --> D["Self-review comment"]
+    C2 --> D
+    D --> E["Squash-merge to main"]
+    E --> F["Vercel deploys production"]
+    E --> G["Release action<br/>reads package.json version"]
+    G --> H{"Release for<br/>vX.Y.Z exists?"}
+    H -- "No" --> I["Tag the merge commit vX.Y.Z<br/>+ GitHub Release with the CHANGELOG entry"]
+    H -- "Yes, entry edited" --> J["Refresh the release notes"]
+    H -- "Yes, unchanged" --> K["Skip"]
+    M["Manual run: Run workflow → backfill"] -.-> L["Every older CHANGELOG version<br/>released at its own merge commit"]
+```
+
+
 ## Layout
 
 ```

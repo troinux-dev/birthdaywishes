@@ -9,6 +9,25 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
+## [0.9.3] - 2026-12-11 · Visuals required on every PR
+
+**Added**
+- **Visuals rule for pull requests.** The PR template has a required **Visuals** section:
+  - for UI work, the design artboards from the design canvas, exported to `docs/design/vX.Y.Z/`, plus screenshots of the built screens;
+  - when there's no UI, an end-to-end diagram as a Mermaid block.
+- **PR visuals check** (`.github/workflows/pr-visuals.yml`). It fails any PR whose description has no embedded image or Mermaid diagram. It reads the description as data only and needs no permissions.
+- **Design exports for v0.9.0** in `docs/design/v0.9.0/`: the user story, desktop countdown, phone screens, admin and lifecycle. They're linked from the v0.9.0 entry, embedded in PR #10, and in its release notes.
+- README: "How a change reaches production", with a diagram of the PR → checks → merge → deploy → release flow.
+
+**Changed**
+- PRs #11 and #12 now include the release-flow diagram in their descriptions.
+
+**Database:** none.
+
+**Why it matters:** reviewers see what a change looks like, or how it flows, before they approve it. The check makes that a rule rather than a habit, and the design history now lives in the repository next to the code.
+
+---
+
 ## [0.9.2] - 2026-12-11 · Screenshots in the changelog & synced release notes · [PR #12](https://github.com/troinux-dev/birthdaywishes/pull/12)
 
 **Changed**
@@ -41,6 +60,8 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 ![v0.9.0 on a phone: countdown, wish sealed, last-day clock (Sky Sprint), Memories celebrate page, Memories slideshow](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/images/v0.9.0-countdown-phones.jpg)
 
 <sub>On a phone, left to right: the **countdown**, the **Wish sealed!** confirmation, the **last-day clock** (Sky Sprint theme), the **Memories** celebrate page and the **Memories** slideshow with reactions.</sub>
+
+**Design:** [user story](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.9.0/0-user-story.jpg) · [desktop countdown](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.9.0/1-countdown-desktop.jpg) · [phone screens](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.9.0/2-phone-screens.jpg) · [admin](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.9.0/3-admin.jpg) · [lifecycle](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/design/v0.9.0/4-lifecycle.jpg)
 
 **Added**
 - **Countdown pages.** Set up a page in the same way: name, surname, birthdate. Before the celebration day, the link opens a countdown instead of the party:
@@ -229,6 +250,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.9.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.8.1...v0.9.0

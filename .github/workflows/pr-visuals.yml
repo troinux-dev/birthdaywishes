@@ -1,0 +1,26 @@
+name: PR visuals
+
+# Every PR must show reviewers the change: design images (UI work) or an end-to-end diagram (no UI).
+# Passes when the PR description embeds an image (![…](…) or <img>) or contains a ```mermaid diagram.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  visuals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR description for design images or a diagram
+        env:
+          BODY: ${{ github.event.pull_request.body }}   # passed as data, never run as code
+        run: |
+          # Ignore <!-- comments --> so the template's own instructions don't count as visuals
+          visible="$(perl -0pe 's/<!--.*?-->//gs' <<<"$BODY")"
+          if grep -qE '!\[[^]]*\]\([^)]+\)|<img[[:space:]][^>]*src=|```mermaid' <<<"$visible"; then
+            echo "Visuals found in the PR description."
+          else
+            echo "::error title=No visuals in the PR description::Add the design images (UI changes) or a \`\`\`mermaid end-to-end diagram (no UI). See the Visuals section of the PR template."
+            exit 1
+          fi
