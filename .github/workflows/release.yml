@@ -1,0 +1,34 @@
+name: Release
+
+# Every PR merged to main bumps package.json and adds a CHANGELOG.md entry (see the PR template).
+# This tags the merge commit as vX.Y.Z and publishes a GitHub Release with that entry as the notes.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]   # only runs when the version can have changed
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: Also release older CHANGELOG versions that have no release yet
+        type: boolean
+        default: false
+
+permissions:
+  contents: write           # create tags and releases
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # full history, to find the merge commit of each backfilled version
+
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release.sh ${{ inputs.backfill && '--backfill' || '' }}
