@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.13.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.1) | [#30](https://github.com/troinux-dev/birthdaywishes/pull/30) | **Fix**: new users could not create pages (slug permission error); link clash check now covers all pages |
 | [v0.13.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.13.0) | [#29](https://github.com/troinux-dev/birthdaywishes/pull/29) | **New page links** 20261225-amara-k7q2z9: celebration date + name + unique code; old links still work |
 | [v0.12.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.6) | [#28](https://github.com/troinux-dev/birthdaywishes/pull/28) | **Main address wishwellhq.vercel.app**: old address forwards; main address separate from birthday subdomains |
 | [v0.12.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.5) | [#27](https://github.com/troinux-dev/birthdaywishes/pull/27) | **Main domain setting**: set NEXT_PUBLIC_ROOT_DOMAIN and old addresses forward to it; auth and share links follow |
@@ -45,6 +46,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.13.1] - 2026-12-11 · New users can create pages again · [PR #30](https://github.com/troinux-dev/birthdaywishes/pull/30)
+
+### Fixed
+- Creating a page as a new signed-in user failed with `permission denied for function slug_code`. The link maker (`birthdays_set_slug` trigger) ran with the user's permissions, and v0.13.0 had blocked users from calling `slug_code` directly.
+- The link maker's duplicate check could only see the user's own pages (row-level security), so it could miss a clash with another account's link. It now checks every page.
+
+### Database
+- `birthdays_set_slug()` is now `security definer` with `search_path = public`. Execute stays revoked from `public`, `anon` and `authenticated`, so only the trigger can run it. Applied live as `v0131_slug_trigger_definer`.
+
+### Why it matters
+- Sign-up is the way in for new people. Every new account was blocked at its first page.
+
+![Slug fix](docs/images/v0.13.1-slug-fix.png)
 
 ## [0.13.0] - 2026-12-11 · Unique page links with a yearly pattern · [PR #29](https://github.com/troinux-dev/birthdaywishes/pull/29)
 
@@ -642,6 +657,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.13.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.6...v0.13.0
 [0.12.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.5...v0.12.6
 [0.12.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.4...v0.12.5
