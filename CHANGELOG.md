@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.2) | [#38](https://github.com/troinux-dev/birthdaywishes/pull/38) | **Story QR fix**: QR built to spec (quiet zone, whole-pixel modules, black, 640 px) so phone cameras read it |
 | [v0.16.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.1) | [#37](https://github.com/troinux-dev/birthdaywishes/pull/37) | **Admin scroll fix**: lists no longer cut off; metric cards pinned at the top while tables scroll |
 | [v0.16.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.0) | [#36](https://github.com/troinux-dev/birthdaywishes/pull/36) | **Admin Accounts tab**: every account with all its pages; Overview lists every page (codes only) |
 | [v0.15.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.3) | [#35](https://github.com/troinux-dev/birthdaywishes/pull/35) | **Shorter invite**: fits a WhatsApp status (6 lines, under 700 characters) with a fit counter |
@@ -53,6 +54,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.2] - 2026-12-11 · Story QR code scans reliably · [PR #38](https://github.com/troinux-dev/birthdaywishes/pull/38)
+
+### Fixed
+- The QR code on the Instagram story picture was hard for phone cameras to read. Its address was right, but the code broke the QR standard: a 2-square margin, squares a fraction of a pixel wide with faint seams between them, and a small size. It's rebuilt to the standard:
+  - **4-square quiet zone** (white margin).
+  - **Whole-pixel squares**, drawn as merged runs, so there are no seams.
+  - **Pure black on white**, and **640 px** wide (was 330).
+- Shrink-and-blur test with zxing, the decoder family phone scanners use: the old code stopped reading at 1/5 size; the new one still reads at 1/8–1/9 size, and passes 16–21 of 24 hard cases (was 7).
+
+### Database
+- None.
+
+![Before and after](docs/images/v0.16.2/story-qr-before-after.jpg)
 
 ## [0.16.1] - 2026-12-11 · Admin: page scrolls, metric cards pinned · [PR #37](https://github.com/troinux-dev/birthdaywishes/pull/37)
 
@@ -806,6 +821,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.3...v0.16.0
 [0.15.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.2...v0.15.3
