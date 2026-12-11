@@ -8,9 +8,18 @@ import { useBasePath } from "@/lib/links";
 import WishComposer from "@/components/WishComposer";
 import { fireCannons } from "@/components/Confetti";
 import { Backdrop, Balloons, Bunting } from "@/components/Decor";
+import CountdownView from "@/components/Countdown";
+import { longDate } from "@/lib/time";
 
 export default function CelebratePage() {
-  const { ready, settings, media, slug } = useBirthday();
+  const { phase } = useBirthday();
+  // AC2: before the celebration day the page is a countdown; AC3/AC4: then the celebration.
+  return phase === "countdown" ? <CountdownView /> : <Celebration />;
+}
+
+function Celebration() {
+  const { ready, settings, media, slug, phase, birthday } = useBirthday();
+  const memories = phase === "memories";
   const base = useBasePath(slug);
   const router = useRouter();
   const [composing, setComposing] = useState(false);
@@ -39,7 +48,9 @@ export default function CelebratePage() {
       <Bunting />
 
       <section className="hero">
-        <p className="eyebrow"><span>✦</span> Today we celebrate <span>✦</span></p>
+        <p className="eyebrow">
+          <span>✦</span> {memories && birthday ? `Memories · ${longDate(birthday.celebrateOn, true)}` : "Today we celebrate"} <span>✦</span>
+        </p>
         <h1 className="hb" aria-label="Happy Birthday">
           {["Happy", "Birthday"].map((word, w) => (
             <span key={w} className="word">
@@ -69,8 +80,14 @@ export default function CelebratePage() {
             Start the slideshow
             <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
           </Link>
-          <button className="ghost hero-wish" onClick={() => setComposing(true)}>✍️ Leave a wish</button>
+          {!memories && <button className="ghost hero-wish" onClick={() => setComposing(true)}>✍️ Leave a wish</button>}
         </div>
+        {memories && (
+          <p className="closed-note">
+            <svg viewBox="0 0 24 24" aria-hidden><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            Wishes are closed. You can still react to every wish, photo and video in the slideshow.
+          </p>
+        )}
       </section>
 
       <p className="pop-hint">tap a balloon to pop it</p>

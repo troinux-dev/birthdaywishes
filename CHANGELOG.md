@@ -9,6 +9,36 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
+## [0.9.0] - 2026-12-11 · Countdown, sealed wishes & memories
+
+**Added**
+- **Countdown pages.** Set up a page in the same way: name, surname, birthdate. Before the celebration day, the link opens a countdown instead of the party:
+  - the person's name and the age they're turning;
+  - days, hours and minutes left, which becomes a live hh:mm:ss clock on the last day;
+  - the admin's photos in the balloons;
+  - a **Leave a wish** button.
+- **Sealed wishes.** Wishes sent during the countdown stay hidden from everyone except admins until the day. The guest gets a "Wish sealed!" confirmation showing their own wish and a share button. The countdown shows how many wishes are sealed.
+- **Reveal.** At midnight on the celebration day, the countdown is replaced by the usual celebrate page, slideshow and Add a wish. A page that's open at that moment switches by itself and fires the confetti.
+- **Memories.** 48 hours after the reveal, wishes close and the page is marked as Memories:
+  - visitors can still view and react to everything, but can't add wishes;
+  - admins can still edit photos, videos and wishes.
+- **Time zone.** Each page counts down to midnight in the time zone of the admin who created it. The time zone is detected from their browser and shown in Customize.
+- **Customize → 02 Countdown & reveal.** The celebration day (defaults to the next birthday; editable), the page's current status, and a **Preview the reveal** toggle so admins can check the celebration page before the day.
+- **Dashboard badges.** Each page shows Collecting, Celebrating or Memories, with time left. Pages are sorted: celebrating now, then the soonest countdowns, then memories.
+- Link previews and share titles match the phase. During the countdown: "Leave a birthday wish for Amara 🎂" and "13 days to go".
+
+**Database:** migration `v090_countdown_celebration_memories`:
+- `birthdays` gains `timezone` and `celebrate_on`. Existing pages are backfilled to this year's birthday, or the next one if it has passed.
+- The rules use the server clock, so a visitor can't change the outcome by changing their device clock:
+  - guests can read wishes only once the page is revealed;
+  - guests can add wishes only until it closes;
+  - reactions work only after the reveal.
+- New `get_birthday_page(slug)` returns the page, its phase, its reveal and close times, the server time and the wish count.
+
+**Why it matters:** you can share the link weeks ahead. Everyone's wishes arrive as one surprise on the day, the page doesn't spoil itself, and after the party it becomes a keepsake that stays tidy.
+
+---
+
 ## [0.8.1] - 2026-12-11 · Versioning & changelog
 
 **Changed**

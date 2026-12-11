@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { MAX_FILE_MB, MAX_VIDEO_SECONDS, useBirthday } from "./BirthdayProvider";
 import { NewPasswordForm, SignInForm, useAuth } from "./AuthProvider";
 import { isConfigured as configured, supabase } from "@/lib/supabase";
-import { ageFor, REACTIONS, WISH_COLORS, type WishColor } from "@/lib/types";
+import { ageOn, REACTIONS, WISH_COLORS, type WishColor } from "@/lib/types";
+import { addDays, longDate, shortDate, splitDuration } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
 import ThemePicker from "./ThemePicker";
 
@@ -95,7 +96,7 @@ function AdminPanel() {
         <label>Date of birth
           <input type="date" value={birthday.birthDate} max={new Date().toISOString().slice(0, 10)}
             onChange={(e) => e.target.value && updateBirthday({ birthDate: e.target.value })} />
-          <small>Turning <strong>{ageFor(birthday.birthDate)}</strong>. The age is worked out from the date.</small>
+          <small>Turning <strong>{ageOn(birthday.birthDate, birthday.celebrateOn)}</strong> on the celebration day. The age is worked out from the date.</small>
         </label>
         <label>Tagline
           <input value={birthday.tagline} maxLength={160} onChange={(e) => updateBirthday({ tagline: e.target.value })} />
@@ -112,13 +113,15 @@ function AdminPanel() {
         </div>
       </section>
 
+      <CountdownSettings />
+
       <section className="ed-section">
-        <h3><span>02</span> Theme</h3>
+        <h3><span>03</span> Theme</h3>
         <ThemePicker value={birthday.theme} onChange={(theme) => updateBirthday({ theme })} />
       </section>
 
       <section className="ed-section">
-        <h3><span>03</span> Photos &amp; videos <em>{media.length}</em></h3>
+        <h3><span>04</span> Photos &amp; videos <em>{media.length}</em></h3>
         <div
           className={`drop ${drag ? "drag" : ""}`}
           onClick={() => fileRef.current?.click()}
@@ -173,7 +176,7 @@ function AdminPanel() {
       </section>
 
       <section className="ed-section">
-        <h3><span>04</span> Messages <em>{wishes.length}</em></h3>
+        <h3><span>05</span> Messages <em>{wishes.length}</em></h3>
         <p className="hint">Anyone with the link can leave a wish from the birthday page. Hide or delete any message here.</p>
         <form
           className="msg-form"
@@ -228,5 +231,50 @@ function AdminPanel() {
         <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
       </section>
     </>
+  );
+}
+
+/** AC1–AC4 controls: when the page reveals, its time zone, status, and a preview for admins. */
+function CountdownSettings() {
+  const { birthday, updateBirthday, truePhase, previewReveal, setPreviewReveal, revealAt, closesAt, serverNow, wishCount } = useBirthday();
+  if (!birthday) return null;
+  const now = serverNow();
+  const left = splitDuration((truePhase === "countdown" ? revealAt : closesAt) - now);
+  const inText = left.days > 0 ? `${left.days} day${left.days === 1 ? "" : "s"}` : `${left.hours} h ${left.minutes} min`;
+  const status =
+    truePhase === "countdown" ? { cls: "st-countdown", label: "Collecting wishes", detail: `opens in ${inText}`, note: "Guests see the countdown, not the wishes" }
+    : truePhase === "celebration" ? { cls: "st-celebration", label: "Celebrating", detail: `wishes close in ${inText}`, note: "Everything is open: wishes, slideshow, reactions" }
+    : { cls: "st-memories", label: "Memories", detail: "wishes closed", note: "Guests can view and react; you can still add, hide or delete" };
+
+  return (
+    <section className="ed-section">
+      <h3><span>02</span> Countdown &amp; reveal</h3>
+      <label>Celebration day
+        <input type="date" value={birthday.celebrateOn}
+          onChange={(e) => e.target.value && updateBirthday({ celebrateOn: e.target.value })} />
+        <small>
+          Set from the date of birth (next birthday). Change it to celebrate on a party day instead.
+          Wishes open {shortDate(birthday.celebrateOn)} 00:00 and close {shortDate(addDays(birthday.celebrateOn, 2))} 00:00.
+        </small>
+      </label>
+      <p className="tz-note">
+        <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        <span>Times follow <strong>{birthday.timezone}</strong>, the time zone of the admin who created this page.</span>
+      </p>
+      <div className={`status-box ${status.cls}`}>
+        <span>
+          <strong>{status.label}</strong> · {status.detail}
+          <br /><small>{status.note}{truePhase === "countdown" ? ` · ${wishCount} sealed` : ""}</small>
+        </span>
+        {truePhase === "countdown" && (
+          <button type="button" className={`preview-btn ${previewReveal ? "on" : ""}`} onClick={() => setPreviewReveal(!previewReveal)}>
+            {previewReveal ? "Back to countdown" : "Preview the reveal"}
+          </button>
+        )}
+      </div>
+      {previewReveal && truePhase === "countdown" && (
+        <p className="hint">You&apos;re previewing what guests will see on {longDate(birthday.celebrateOn)}. Guests still see the countdown.</p>
+      )}
+    </section>
   );
 }

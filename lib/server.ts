@@ -2,7 +2,10 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import type { ImageResponse } from "next/og";
 import { join } from "node:path";
-import { ageFor, birthdayFromRow, type Birthday } from "./types";
+import { ageOn, birthdayFromRow, type Birthday } from "./types";
+import type { Phase } from "./time";
+
+export type PageInfo = Birthday & { phase: Phase; revealAt: number; daysLeft: number };
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY =
@@ -11,11 +14,11 @@ const KEY =
 const SLUG = /^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Server-side lookup for metadata / share images. Never throws: returns null on any problem. */
-export async function fetchBirthday(slug: string): Promise<Birthday | null> {
+export async function fetchBirthday(slug: string): Promise<PageInfo | null> {
   const s = decodeURIComponent(slug).toLowerCase();
   if (!URL_ || !KEY || !SLUG.test(s)) return null;
   try {
-    const res = await fetch(`${URL_}/rest/v1/rpc/get_birthday`, {
+    const res = await fetch(`${URL_}/rest/v1/rpc/get_birthday_page`, {
       method: "POST",
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_slug: s }),
@@ -23,22 +26,32 @@ export async function fetchBirthday(slug: string): Promise<Birthday | null> {
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
-    const rows = await res.json();
-    const row = Array.isArray(rows) ? rows[0] : rows;
-    return row ? birthdayFromRow(row) : null;
+    const page = await res.json();
+    if (!page?.birthday) return null;
+    const revealAt = Date.parse(page.reveal_at);
+    const daysLeft = Math.max(0, Math.ceil((revealAt - Date.parse(page.server_now)) / 86_400_000));
+    return { ...birthdayFromRow(page.birthday), phase: page.phase, revealAt, daysLeft };
   } catch {
     return null;
   }
 }
 
-export function shareTitle(b: Birthday | null) {
-  return b ? `Happy Birthday, ${b.firstName}! 🎉` : "Happy Birthday! 🎉";
+export function shareTitle(b: PageInfo | null) {
+  if (!b) return "Happy Birthday! 🎉";
+  if (b.phase === "countdown") return `Leave a birthday wish for ${b.firstName} 🎂`;
+  return `Happy Birthday, ${b.firstName}! 🎉`;
 }
 
-export function shareDescription(b: Birthday | null) {
+export function shareDescription(b: PageInfo | null) {
   if (!b) return "A birthday celebration with messages, photos and videos.";
-  const age = ageFor(b.birthDate);
-  return `Celebrating ${[b.firstName, b.lastName].filter(Boolean).join(" ")}${age ? ` turning ${age}` : ""}. Open for balloons, messages, photos and videos.`;
+  const name = [b.firstName, b.lastName].filter(Boolean).join(" ");
+  const age = ageOn(b.birthDate, b.celebrateOn);
+  if (b.phase === "countdown") {
+    const when = b.daysLeft <= 1 ? "tomorrow" : `in ${b.daysLeft} days`;
+    return `${name} turns ${age} ${when}. Add your wish now: it stays sealed until the big day.`;
+  }
+  if (b.phase === "memories") return `Memories from ${name}'s ${age}th birthday: messages, photos and videos.`;
+  return `Celebrating ${name}${age ? ` turning ${age}` : ""}. Open for balloons, messages, photos and videos.`;
 }
 
 // Fonts live in /assets/og-fonts (traced into standalone builds via next.config.ts).

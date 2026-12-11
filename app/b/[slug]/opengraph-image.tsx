@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { fetchBirthday, ogFonts } from "@/lib/server";
-import { ageFor } from "@/lib/types";
+import { ageOn } from "@/lib/types";
 import { themeById } from "@/lib/themes";
 
 export const alt = "Happy Birthday";
@@ -20,7 +20,8 @@ const BALLOONS = [
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const b = await fetchBirthday(slug);
-  const age = b ? ageFor(b.birthDate) : 0;
+  const age = b ? ageOn(b.birthDate, b.celebrateOn) : 0;
+  const counting = b?.phase === "countdown";
   const name = b ? `${b.firstName} ${b.lastName}`.trim() : "";
   const t = themeById(b?.theme);
   const cartoon = t.og.font === "cartoon";
@@ -57,7 +58,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         ))}
 
         <div style={{ display: "flex", fontFamily: "DM Sans", fontSize: 24, letterSpacing: 10, color: cartoon ? "#ffffff" : t.og.accent, textTransform: "uppercase" }}>
-          Today we celebrate
+          {counting ? (b!.daysLeft <= 1 ? "Tomorrow we celebrate" : `${b!.daysLeft} days to go`) : b?.phase === "memories" ? "Birthday memories" : "Today we celebrate"}
         </div>
         <div style={{
           display: "flex", lineHeight: 1, marginTop: 14, color: t.og.title, textShadow: t.og.titleShadow,

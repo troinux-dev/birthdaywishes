@@ -988,6 +988,181 @@ body.is-idle .leave-wish { opacity: 0; pointer-events: none; }
   .show-title { top: 2vh; font-size: 1rem; }
 }
 
+/* ───────────── v0.9.0: countdown · sealed wishes · memories ───────────── */
+.countdown .cd {
+  position: relative; z-index: 2;
+  height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 14vh 6vw 10vh;
+  box-sizing: border-box;
+  opacity: 0; transition: opacity 0.4s;
+}
+.countdown.is-ready .cd { opacity: 1; }
+.cd-name {
+  margin: 1.6vh 0 0;
+  font-family: var(--serif); font-weight: 600;
+  font-variation-settings: "opsz" 144, "SOFT" 60;
+  font-size: clamp(2.6rem, 7vw, 6.4rem); line-height: 1.02; letter-spacing: -0.01em;
+  color: var(--cream);
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+  animation: rise-in 0.9s var(--ease-out) 0.2s both;
+}
+.cd-name em { font-style: italic; font-weight: 800; color: var(--gold-2); }
+.cd-when { margin: 1.8vh 0 0; font-size: clamp(1rem, 1.6vw, 1.45rem); color: var(--cream-dim); animation: rise-in 0.9s var(--ease-out) 0.35s both; }
+.cd-when strong { color: var(--cream); }
+.cd-tiles { display: flex; gap: clamp(10px, 1.4vw, 20px); margin-top: 4.4vh; animation: rise-in 0.9s var(--ease-out) 0.5s both; }
+.cd-tile {
+  width: clamp(92px, 10.5vw, 160px);
+  padding: clamp(14px, 2.2vh, 24px) 0 clamp(10px, 1.8vh, 18px);
+  border-radius: 22px;
+  background: rgba(255, 246, 228, 0.07);
+  border: 1px solid rgba(255, 246, 228, 0.16);
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.7);
+}
+.cd-tile b { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1; color: var(--cream); font-variant-numeric: tabular-nums; }
+.cd-tile.lead b { color: var(--gold-2); }
+.cd-tile span { display: block; margin-top: 10px; font-size: clamp(0.7rem, 0.9vw, 0.85rem); letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; color: var(--cream-dim); }
+.cd-clock {
+  margin-top: 4.4vh; padding: 18px 26px 14px;
+  border-radius: 22px;
+  background: rgba(255, 246, 228, 0.07); border: 1px solid rgba(245, 207, 122, 0.35);
+  animation: rise-in 0.9s var(--ease-out) 0.5s both;
+}
+.cd-clock b { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(3rem, 7vw, 6rem); line-height: 1; letter-spacing: 0.02em; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.cd-clock span { display: flex; justify-content: space-between; margin-top: 8px; padding: 0 6%; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; color: var(--cream-dim); }
+.cd-clock i { font-style: normal; }
+.cd .cd-cta { margin-top: 4.6vh; animation: rise-in 0.9s var(--ease-out) 0.65s both; min-height: 52px; }
+.cd-cta svg { width: 1.15em; height: 1.15em; }
+.cd-sealed {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 2.6vh 0 0; padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  background: rgba(20, 15, 43, 0.55); border: 1px solid rgba(245, 207, 122, 0.28);
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  animation: rise-in 0.9s var(--ease-out) 0.8s both;
+}
+.cd-sealed svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cd-sealed strong { color: var(--gold-2); }
+.cd-foot { position: absolute; left: 0; right: 0; bottom: 3.4vh; z-index: 2; margin: 0; padding: 0 20px; text-align: center; font-size: 0.85rem; color: rgba(255, 246, 228, 0.5); transition: opacity 0.5s; }
+body.is-idle .cd-foot { opacity: 0; }
+
+[data-theme="sky"] .cd-name { font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; -webkit-text-stroke: 0.035em var(--navy); paint-order: stroke fill; text-shadow: 0.06em 0.07em 0 var(--navy); }
+[data-theme="sky"] .cd-name em { font-style: normal; font-weight: 400; color: #d6ebff; }
+[data-theme="sky"] .cd-when { font-weight: 800; color: #fff; text-shadow: 0 2px 0 var(--navy), 0 0 14px rgba(11, 42, 122, 0.55); }
+[data-theme="sky"] .cd-tile { background: #fff; border: 3px solid var(--navy); box-shadow: 5px 5px 0 var(--navy); }
+[data-theme="sky"] .cd-tile + .cd-tile { background: #d6ebff; }
+[data-theme="sky"] .cd-tile b, [data-theme="sky"] .cd-tile.lead b, [data-theme="sky"] .cd-tile span { color: var(--navy); }
+[data-theme="sky"] .cd-tile b { font-weight: 400; }
+[data-theme="sky"] .cd-clock { background: #fff; border: 3px solid var(--navy); box-shadow: 6px 6px 0 var(--navy); }
+[data-theme="sky"] .cd-clock b, [data-theme="sky"] .cd-clock span { color: var(--navy); font-weight: 400; }
+[data-theme="sky"] .cd-clock span { font-family: var(--sans); font-weight: 900; }
+[data-theme="sky"] .cd-sealed { background: rgba(11, 42, 122, 0.5); border-color: rgba(255, 255, 255, 0.4); font-weight: 800; }
+[data-theme="sky"] .cd-sealed strong, [data-theme="sky"] .cd-sealed svg { color: #fff; stroke: #fff; }
+[data-theme="sky"] .cd-foot { color: rgba(255, 255, 255, 0.8); font-weight: 700; }
+
+/* Sealed-wish confirmation (inside the wish form's scrim) */
+.sealed-card {
+  position: relative;
+  width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box;
+  padding: 30px 24px 22px;
+  border-radius: 26px;
+  background: #fffaf0; color: #241a3a;
+  font-family: "DM Sans Variable", system-ui, sans-serif;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+  animation: card-in 0.5s var(--ease-spring) both;
+}
+.sealed-env { width: 112px; height: 88px; }
+.sealed-env rect { fill: #ffe3ec; stroke: #241a3a; stroke-width: 4; }
+.sealed-env .flap { fill: none; stroke: #241a3a; stroke-width: 4; stroke-linejoin: round; }
+.sealed-env circle { fill: var(--pink); stroke: #241a3a; stroke-width: 4; }
+.sealed-env .heart { fill: #fff; }
+.sealed-card h2 { margin: 14px 0 0; font-family: var(--serif); font-size: 2rem; font-weight: 700; line-height: 1.05; }
+.sealed-card > p { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; color: #4a3f63; }
+.sealed-card > p strong { color: #241a3a; }
+.sealed-preview { width: 100%; margin-top: 16px; padding: 14px 16px; border-radius: 16px; text-align: left; box-sizing: border-box; border: 2px dashed rgba(36, 26, 58, 0.25); }
+.sealed-preview p { margin: 0; font-family: var(--hand); font-size: 1.45rem; line-height: 1.15; color: #241a3a; overflow-wrap: anywhere; }
+.sealed-preview small { display: block; margin-top: 8px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(36, 26, 58, 0.6); }
+.sealed-card .sealed-count { font-weight: 600; color: #241a3a; }
+.sealed-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 18px; }
+.sealed-actions .cta { margin: 0; justify-content: center; animation: none; width: 100%; }
+.sealed-share { min-height: 48px; border-radius: 999px; border: 2px solid #241a3a; background: transparent; color: #241a3a; font-weight: 700; font-size: 0.95rem; }
+[data-theme="sky"] .sealed-card { background: #fff; color: var(--navy); border: 4px solid var(--navy); box-shadow: 10px 10px 0 var(--navy); }
+[data-theme="sky"] .sealed-card h2 { font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+[data-theme="sky"] .sealed-env rect { fill: #d6ebff; stroke: var(--navy); }
+[data-theme="sky"] .sealed-env .flap, [data-theme="sky"] .sealed-env circle { stroke: var(--navy); }
+[data-theme="sky"] .sealed-env circle { fill: #2a78ff; }
+
+/* Memories */
+.closed-note {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 2.4vh 0 0; padding: 11px 16px;
+  border-radius: 16px;
+  background: rgba(255, 246, 228, 0.07); border: 1px dashed rgba(255, 246, 228, 0.3);
+  font-size: clamp(0.85rem, 1vw, 0.98rem); color: rgba(255, 246, 228, 0.88);
+  pointer-events: auto;
+  animation: rise-in 1s var(--ease-out) 1.9s both;
+}
+.closed-note svg, .leave-wish.closed svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.leave-wish.closed { margin: 0; background: rgba(20, 15, 43, 0.7); color: var(--cream); border: 1px dashed rgba(255, 246, 228, 0.35); font-weight: 700; cursor: default; box-shadow: none; }
+.memories-badge { display: inline-block; margin-right: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(245, 207, 122, 0.18); border: 1px solid rgba(245, 207, 122, 0.45); color: var(--gold-2); font-family: "DM Sans Variable", sans-serif; font-size: 0.7em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; vertical-align: 0.15em; }
+[data-theme="sky"] .closed-note, [data-theme="sky"] .leave-wish.closed { background: rgba(11, 42, 122, 0.55); color: #fff; border-color: rgba(255, 255, 255, 0.5); font-weight: 800; }
+[data-theme="sky"] .closed-note svg, [data-theme="sky"] .leave-wish.closed svg { stroke: #fff; }
+[data-theme="sky"] .memories-badge { background: #fff; color: var(--navy); border-color: var(--navy); text-shadow: none; }
+
+/* Admin: status pills, countdown settings, preview banner */
+.status-pill { margin-left: 10px; padding: 2px 9px; border-radius: 99px; font-style: normal; font-size: 0.7rem; font-weight: 700; vertical-align: 2px; white-space: nowrap; }
+.status-pill.st-countdown { background: #5aa7ff; color: #071a44; }
+.status-pill.st-celebration { background: var(--pink); color: #fff; }
+.status-pill.st-memories { background: #f5cf7a; color: #4a2600; }
+.bday-date.past { background: rgba(255, 246, 228, 0.12); color: var(--cream); }
+.create-hint { margin: -4px 0 14px; font-size: 0.82rem; line-height: 1.5; color: rgba(255, 246, 228, 0.6); }
+.create-hint strong { color: var(--cream); }
+.tz-note { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 246, 228, 0.05); font-size: 0.8rem; line-height: 1.4; color: rgba(255, 246, 228, 0.75); }
+.tz-note svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; }
+.tz-note strong { color: var(--cream); }
+.status-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; font-size: 0.88rem; line-height: 1.4; }
+.status-box small { margin: 0 !important; color: rgba(255, 246, 228, 0.65) !important; }
+.status-box.st-countdown { background: rgba(90, 167, 255, 0.12); border: 1px solid rgba(90, 167, 255, 0.4); }
+.status-box.st-celebration { background: rgba(255, 93, 143, 0.12); border: 1px solid rgba(255, 93, 143, 0.4); }
+.status-box.st-memories { background: rgba(245, 207, 122, 0.1); border: 1px solid rgba(245, 207, 122, 0.4); }
+.preview-btn { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 0.82rem; }
+.preview-btn.on { background: transparent; color: var(--cream); border: 1px solid rgba(255, 246, 228, 0.4); }
+.status-box + .hint { margin-top: 10px; }
+.preview-banner {
+  position: fixed; top: 12px; left: 50%; z-index: 35;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px); box-sizing: border-box;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: #5aa7ff; color: #071a44;
+  font-family: "DM Sans Variable", sans-serif; font-size: 0.85rem; font-weight: 700;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+}
+.preview-banner button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #071a44; color: #fff; font-weight: 700; font-size: 0.8rem; }
+
+@media (max-width: 640px) {
+  .countdown .cd { padding: 12vh 18px 14vh; }
+  .cd-tiles { gap: 8px; }
+  .cd-tile { width: 30vw; max-width: 112px; border-radius: 18px; }
+  .cd .cd-cta { width: 100%; justify-content: center; }
+  .cd-sealed { border-radius: 16px; text-align: left; }
+  .cd-foot { bottom: 84px; font-size: 0.78rem; }
+}
+@media (max-height: 520px) {
+  .countdown .cd { padding: 9vh 8vw 16vh; }
+  .cd-name { font-size: clamp(1.8rem, 9vh, 3rem); }
+  .cd-tiles, .cd-clock { margin-top: 2.6vh; }
+  .cd-tile { padding: 8px 0 6px; width: 96px; }
+  .cd-tile b { font-size: 2.2rem; }
+  .cd .cd-cta { margin-top: 2.8vh; min-height: 44px; }
+  .cd-sealed { margin-top: 1.6vh; }
+  .cd-foot { display: none; }
+}
+
 /* ════════════════════════════════════════════════════════════════
    THEMES — set on <html data-theme="…"> by BirthdayShell
    ════════════════════════════════════════════════════════════════ */

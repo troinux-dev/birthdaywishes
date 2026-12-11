@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useBasePath } from "@/lib/links";
 import { useBirthday, type MediaView } from "@/components/BirthdayProvider";
 import { Backdrop } from "@/components/Decor";
 import WishComposer from "@/components/WishComposer";
@@ -12,7 +14,15 @@ const SLIDE_MS = 7000; // how long a photo or message stays up
 type Slide = { type: "media"; m: MediaView } | { type: "wish"; w: Wish };
 
 export default function SlideshowPage() {
-  const { ready, settings, media, wishes } = useBirthday();
+  const { ready, settings, media, wishes, phase, slug } = useBirthday();
+  const memories = phase === "memories";
+  const base = useBasePath(slug);
+  const router = useRouter();
+
+  // Sealed until the celebration day: the slideshow waits for the reveal (AC2.2).
+  useEffect(() => {
+    if (phase === "countdown") router.replace(base || "/");
+  }, [phase, router, base]);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [composing, setComposing] = useState(false);
@@ -87,7 +97,14 @@ export default function SlideshowPage() {
     <main className={`stage show ${ready ? "is-ready" : ""}`}>
       <Backdrop />
 
-      {ready && count === 0 && (
+      {ready && count === 0 && memories && (
+        <div className="show-empty">
+          <strong>No memories yet</strong>
+          <span>Wishes for {settings.firstName || "this birthday"} are closed.</span>
+        </div>
+      )}
+
+      {ready && count === 0 && !memories && (
         <button className="show-empty" onClick={() => setComposing(true)}>
           <strong>Be the first to leave a wish</strong>
           <span>Tap here to write a birthday message for {settings.firstName || "the birthday star"}. It appears on this screen straight away.</span>
@@ -131,13 +148,20 @@ export default function SlideshowPage() {
       )}
 
       <header className="show-title">
+        {memories && <span className="memories-badge">Memories</span>}
         Happy Birthday, <em>{settings.firstName}</em>
       </header>
 
-      {ready && (
+      {ready && !memories && (
         <button className="leave-wish" onClick={() => setComposing(true)}>
           <span aria-hidden>✍️</span> Leave a wish
         </button>
+      )}
+      {ready && memories && (
+        <p className="leave-wish closed" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+          Wishes closed · react below
+        </p>
       )}
 
       {composing && <WishComposer onClose={() => setComposing(false)} onSent={() => setJumpToNewest(true)} />}
