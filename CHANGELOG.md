@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.10.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.4) | [#20](https://github.com/troinux-dev/birthdaywishes/pull/20) | **Bunting set C**: Baby's First, Teddy Picnic, Fairy Garden, Unicorn, Ballet, Mermaid (**20 of 44 themes**) |
 | [v0.10.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.3) | [#19](https://github.com/troinux-dev/birthdaywishes/pull/19) | **Bunting set B**: Whiskey Lounge, Braai, Sports Bar (team colours), Havana, Winelands, Golf (14 of 44 themes) |
 | [v0.10.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.2) | [#18](https://github.com/troinux-dev/birthdaywishes/pull/18) | **Bunting set A**: Garden Tea, Boho Picnic, Spa, Luau, Golden Jubilee, Generations, Shweshwe (8 of 44 themes) |
 | [v0.10.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.1) | [#17](https://github.com/troinux-dev/birthdaywishes/pull/17) | **Bunting pilot**: Rosé & Gold Glamour gets swaying flag bunting in its own colours; groundwork to roll out in batches |
@@ -33,6 +34,27 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.10.4] - 2026-12-11 · Bunting set C: Little ones & Girls (20 themes) · [PR #20](https://github.com/troinux-dev/birthdaywishes/pull/20)
+
+![Set C with bunting: Baby's First, Teddy Bear Picnic, Fairy Garden, Unicorn, Ballet, Mermaid (TV and phone)](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.10.4/bunting-set-c.jpg)
+
+**Added**
+- **Theme bunting on 6 more themes:**
+  - Little ones: Baby's First (soft blue, pink, butter and periwinkle), Teddy Bear Picnic (berry, leaf, honey, teddy brown);
+  - Girls: Enchanted Fairy Garden (pink, lilac, fairy-light gold), Unicorn & Rainbows (pastel rainbow plus orchid), Ballet & Tutus (blush to rose, with white), Under the Sea (aqua, shell pink, ocean blue, violet).
+- **20 of 44 themes now have bunting**, the target for this rollout:
+  - Rosé & Gold (pilot);
+  - Set A: Ladies and Milestones;
+  - Set B: Gentlemen;
+  - Set C: Little ones and Girls.
+- Still to come: Pop Star, Superheroes, Dinosaurs, Space, Pirates, Safari, Farm and Camping. Thirteen themes keep their signature top decoration (Disco's tinsel, Gaming's pixels, the circus tent, and others).
+
+**Database:** none.
+
+**Why it matters:** half the library, across every audience from first birthdays to golden jubilees, now has the festive flag bunting in its own colours. It was rolled out in small, checked sets, each live and reversible on its own.
 
 ---
 
@@ -423,6 +445,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.10.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.0...v0.10.1
