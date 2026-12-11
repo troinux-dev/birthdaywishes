@@ -15,7 +15,8 @@ const SLUG = /^[0-9]{8}-?[a-z0-9]+(-[a-z0-9]+)*$/; // 20261225-amara-k7q2z9 (and
 
 /** Server-side lookup for metadata / share images. Never throws: returns null on any problem. */
 export async function fetchBirthday(slug: string): Promise<PageInfo | null> {
-  const s = decodeURIComponent(slug).toLowerCase();
+  let s = "";
+  try { s = decodeURIComponent(slug).toLowerCase(); } catch { return null; } // a broken link like /b/%%%
   if (!URL_ || !KEY || !SLUG.test(s)) return null;
   try {
     const res = await fetch(`${URL_}/rest/v1/rpc/get_birthday_page`, {

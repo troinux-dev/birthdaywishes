@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.6) | [#42](https://github.com/troinux-dev/birthdaywishes/pull/42) | **Not-found everywhere**: every broken or mangled link shows “Couldn’t find this Wish Well page” (no default 404 or 500) |
 | [v0.16.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.5) | [#41](https://github.com/troinux-dev/birthdaywishes/pull/41) | Not-found page: “Couldn’t find this Wish Well page. Try the link again or [Start your own Wish Well]” |
 | [v0.16.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.4) | [#40](https://github.com/troinux-dev/birthdaywishes/pull/40) | Not-found page: Try the link again or Start your own Wish Well (no example link) |
 | [v0.16.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.3) | [#39](https://github.com/troinux-dev/birthdaywishes/pull/39) | Start your own Wish Well hidden while any pop-up is open (phones) |
@@ -57,6 +58,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.6] - 2026-12-12 · Wish Well not-found page for every broken link · [PR #42](https://github.com/troinux-dev/birthdaywishes/pull/42)
+
+### Fixed
+- Only unknown birthday links (`/b/<link>`) showed the Wish Well not-found page. Any other wrong address (for example `/abc`, `/b`, `/b/<link>/extra`, `/privacy/nope`) showed the framework's plain "This page could not be found". **Every** unknown address now shows **"Couldn’t find this Wish Well page"**, with "Try the link again or" and the **Start your own Wish Well** button, and a proper 404 status.
+- Mangled links that can't be decoded (for example `/b/%%%`, from a broken copy and paste) gave a server error (500). They now show the same not-found page.
+
+### Changed
+- The not-found page is one shared component (`NotFoundNotice`), used by birthday pages and the site-wide `not-found` page.
+
+### Database
+- None.
+
+![Not-found page everywhere](docs/images/v0.16.6/not-found-everywhere.jpg)
 
 ## [0.16.5] - 2026-12-12 · Not-found wording: "Couldn't find this Wish Well page" · [PR #41](https://github.com/troinux-dev/birthdaywishes/pull/41)
 
@@ -854,6 +869,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.4...v0.16.5
 [0.16.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.3...v0.16.4
 [0.16.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.2...v0.16.3

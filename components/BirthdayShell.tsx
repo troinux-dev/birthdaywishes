@@ -4,8 +4,7 @@ import { BirthdayProvider, useBirthday } from "./BirthdayProvider";
 import Controls from "./Controls";
 import Editor from "./Editor";
 import { Backdrop } from "./Decor";
-import LogoMark from "./LogoMark";
-import { siteOrigin } from "@/lib/site";
+import NotFoundNotice from "./NotFoundNotice";
 import { ThemeProvider } from "./ThemeContext";
 
 export default function BirthdayShell({ slug, children }: { slug: string; children: React.ReactNode }) {
@@ -38,26 +37,7 @@ function Inner({ status, error, children }: { status: string; error: string | nu
       </main>
     );
   }
-  if (status === "not-found" || status === "error") {
-    return (
-      <main className="stage notice-page">
-        <Backdrop />
-        <div className="notice-card">
-          <p className="kicker">{status === "not-found" ? "Hmm" : "Something went wrong"}</p>
-          <h1>{status === "not-found" ? "Couldn’t find this Wish Well page" : "Couldn’t load this page"}</h1>
-          {status === "error" && <p>{error}</p>}
-          <p className="notice-try">
-            <button type="button" className="notice-retry" onClick={() => window.location.reload()}>Try the link again</button> or
-          </p>
-          <div className="notice-actions">
-            <a className="notice-start" href={`${siteOrigin()}/?start=1`}>
-              <span className="start-own-logo" aria-hidden><LogoMark size={26} /></span>Start your own Wish Well
-            </a>
-          </div>
-        </div>
-      </main>
-    );
-  }
+  if (status === "not-found" || status === "error") return <NotFoundNotice error={status === "error" ? error ?? "" : null} />;
 
   return (
     <>

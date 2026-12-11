@@ -26,5 +26,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
 export default async function BirthdayLayout({ params, children }: Props) {
   const { slug } = await params;
-  return <BirthdayShell slug={decodeURIComponent(slug).toLowerCase()}>{children}</BirthdayShell>;
+  let clean = slug.toLowerCase();
+  try { clean = decodeURIComponent(slug).toLowerCase(); } catch { /* broken link: shows the not-found page */ }
+  return <BirthdayShell slug={clean}>{children}</BirthdayShell>;
 }
