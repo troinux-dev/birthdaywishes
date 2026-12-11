@@ -9,7 +9,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
-## [0.9.0] - 2026-12-11 · Countdown, sealed wishes & memories
+## [0.9.0] - 2026-12-11 · Countdown, sealed wishes & memories · [PR #10](https://github.com/troinux-dev/birthdaywishes/pull/10)
 
 **Added**
 - **Countdown pages.** Set up a page in the same way: name, surname, birthdate. Before the celebration day, the link opens a countdown instead of the party:
