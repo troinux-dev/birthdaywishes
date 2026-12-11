@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthProvider";
 import LogoMark from "@/components/LogoMark";
 import { MEDIA_BUCKET, supabase } from "@/lib/supabase";
@@ -57,6 +58,13 @@ function ago(iso: string) {
 }
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
+/** The metric cards render into the pinned strip at the top of the admin page. */
+const PinSlot = createContext<HTMLElement | null>(null);
+function Pinned({ children }: { children: React.ReactNode }) {
+  const el = useContext(PinSlot);
+  return el ? createPortal(<div className="adm-tiles pinned">{children}</div>, el) : null;
+}
+
 function Tile({ label, value, sub, color }: { label: string; value: string; sub: React.ReactNode; color?: string }) {
   return (
     <div className="adm-tile">
@@ -82,6 +90,7 @@ export default function AdminApp() {
   const [fin, setFin] = useState<Finance | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
@@ -124,9 +133,11 @@ export default function AdminApp() {
 
   return (
     <main className="adm">
+      <PinSlot.Provider value={slot}>
+      <div className="adm-pin">
       <header className="adm-top">
         <Link href="/" className="adm-brand"><LogoMark size={36} /><span>{BRAND.name}</span><em>ADMIN</em></Link>
-        <span className="adm-who">{session.user.email} · <button type="button" onClick={() => supabase().auth.signOut()}>Sign out</button></span>
+        <span className="adm-who"><span className="adm-email">{session.user.email} · </span><button type="button" onClick={() => supabase().auth.signOut()}>Sign out</button></span>
       </header>
       <div className="adm-bar">
         <nav className="adm-tabs" aria-label="Admin sections">
@@ -141,11 +152,14 @@ export default function AdminApp() {
           </div>
         )}
       </div>
+      <div ref={setSlot} className="adm-pin-tiles" />
+      </div>
       {err && <p className="errors" role="alert">{err}</p>}
       {tab === "overview" && <Overview a={an} rangeLabel={RANGES.find((r) => r.id === range)!.label} openReports={open} />}
       {tab === "accounts" && <Accounts />}
       {tab === "finance" && <FinanceTab f={fin} />}
       {tab === "reports" && <Reports items={items} reload={loadReports} />}
+      </PinSlot.Provider>
     </main>
   );
 }
@@ -193,18 +207,15 @@ function Overview({ a, rangeLabel, openReports }: { a: Analytics | null; rangeLa
   const t = a.totals;
   return (
     <>
-      <div className="adm-tiles">
+      <Pinned>
         <Tile label="Pages created" value={fmt(t.pages)} sub={`${rangeLabel} · +${fmt(t.pages_new_bucket)} ${unitWord(a.unit)}`} color={C.pages} />
         <Tile label="User accounts" value={fmt(t.accounts)} sub={<><b>{fmt(t.free)}</b> free · <b>{fmt(t.paid)}</b> paid · +{fmt(t.accounts_new_bucket)} {unitWord(a.unit)}</>} color={C.free} />
         <Tile label="Wishes left" value={fmt(t.wishes)} sub={rangeLabel} />
         <Tile label="Open reports" value={fmt(openReports)} sub={openReports ? "needs review" : "nothing to review"} />
-      </div>
-      <h2 className="adm-kicker">Pages right now</h2>
-      <div className="adm-tiles three">
-        <Tile label="Live countdowns" value={fmt(a.now.countdown)} sub="collecting sealed wishes" color={PHASE.countdown.color} />
-        <Tile label="Live celebrations" value={fmt(a.now.celebration)} sub="in their 48-hour celebration" color={PHASE.celebration.color} />
-        <Tile label="Memories" value={fmt(a.now.memories)} sub={`wishes closed, view and react only${a.now.hidden ? ` · ${a.now.hidden} hidden` : ""}`} color={PHASE.memories.color} />
-      </div>
+        <Tile label="Live countdowns" value={fmt(a.now.countdown)} sub="right now · collecting wishes" color={PHASE.countdown.color} />
+        <Tile label="Live celebrations" value={fmt(a.now.celebration)} sub="right now · 48-hour window" color={PHASE.celebration.color} />
+        <Tile label="Memories" value={fmt(a.now.memories)} sub={`wishes closed${a.now.hidden ? ` · ${a.now.hidden} hidden` : ""}`} color={PHASE.memories.color} />
+      </Pinned>
       <div className="adm-cards">
         <Card title={`Pages created per ${a.unit}`} sub={`New birthday pages, ${rangeLabel.toLowerCase()}`}>
           <BarChart data={a.pages_series} unit={a.unit} color={C.pages} noun={["page", "pages"]} />
@@ -230,12 +241,12 @@ function FinanceTab({ f }: { f: Finance | null }) {
   const rows = plan === "all" ? f.rows : f.rows.filter((r) => r.plan === plan);
   return (
     <>
-      <div className="adm-tiles">
+      <Pinned>
         <Tile label="Revenue" value={f.revenue === null ? "–" : fmt(f.revenue)} sub="Subscriptions coming later" color={C.paid} />
         <Tile label="Paid accounts" value={fmt(f.paid_accounts)} sub={`of ${fmt(f.accounts)} accounts · ${pct(f.paid_accounts, f.accounts)} pay`} color={C.paid} />
         <Tile label="Pages on paid accounts" value={fmt(f.pages.paid)} sub={`${pct(f.pages.paid, total)} of all pages · ${fmt(f.pages.paid_live)} live now`} color={C.paid} />
         <Tile label="Pages on free accounts" value={fmt(f.pages.free)} sub={`${pct(f.pages.free, total)} of all pages · ${fmt(f.pages.free_live)} live now`} color={C.free} />
-      </div>
+      </Pinned>
       <div className="adm-cards">
         <Card title="Revenue" sub="Appears once subscriptions launch">
           <div className="adm-empty-chart"><p>Every account is <b>Free</b> until its owner switches to <b>Paid</b>. Revenue per {f.unit} shows here when subscriptions launch.</p></div>
@@ -369,12 +380,12 @@ function Accounts() {
   const isOpen = (c: string) => open[c] ?? allOpen;
   return (
     <>
-      <div className="adm-tiles">
+      <Pinned>
         <Tile label="Accounts" value={fmt(list.filter((a) => a.code !== "no_account").length)} sub={<><b>{fmt(list.filter((a) => a.plan === "free" && a.code !== "no_account").length)}</b> free · <b>{fmt(list.filter((a) => a.plan === "paid").length)}</b> paid</>} color={C.free} />
         <Tile label="Pages" value={fmt(pages)} sub={`${fmt(live)} live now`} color={C.pages} />
         <Tile label="Accounts with pages" value={fmt(list.filter((a) => a.pages.length && a.code !== "no_account").length)} sub={`${fmt(list.filter((a) => !a.pages.length).length)} haven’t made a page yet`} />
         <Tile label="Verified" value={fmt(list.filter((a) => a.verified).length)} sub={`${fmt(list.filter((a) => a.via === "google").length)} with Google`} />
-      </div>
+      </Pinned>
       <section className="adm-card">
         <header className="adm-row-head">
           <h3>All accounts <em className="adm-total">{fmt(shown.length)}</em></h3>

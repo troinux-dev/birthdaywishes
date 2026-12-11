@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.1) | [#37](https://github.com/troinux-dev/birthdaywishes/pull/37) | **Admin scroll fix**: lists no longer cut off; metric cards pinned at the top while tables scroll |
 | [v0.16.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.0) | [#36](https://github.com/troinux-dev/birthdaywishes/pull/36) | **Admin Accounts tab**: every account with all its pages; Overview lists every page (codes only) |
 | [v0.15.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.3) | [#35](https://github.com/troinux-dev/birthdaywishes/pull/35) | **Shorter invite**: fits a WhatsApp status (6 lines, under 700 characters) with a fit counter |
 | [v0.15.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.15.2) | [#34](https://github.com/troinux-dev/birthdaywishes/pull/34) | **Instagram story QR code**: story picture carries a QR code of the page link instead of a link sticker |
@@ -52,6 +53,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.1] - 2026-12-11 · Admin: page scrolls, metric cards pinned · [PR #37](https://github.com/troinux-dev/birthdaywishes/pull/37)
+
+### Fixed
+- The admin page couldn't scroll (the app blocks page scrolling for the fullscreen birthday pages), so long lists were cut off: **All pages** said 4 but showed 1. The admin page now scrolls on its own.
+
+### Changed
+- **Pinned metric cards:** the header, tabs, time range and metric cards stay at the top while charts and tables scroll underneath.
+  - Overview pins all seven cards in one row: pages created, accounts, wishes, open reports, live countdowns, live celebrations, memories.
+  - Accounts and Finance pin their own four cards.
+- **Phones:** the cards become one swipeable row, and the header is one line with Sign out, so the pinned strip stays short.
+
+### Database
+- None.
+
+![Admin scrolls with pinned metrics](docs/images/v0.16.1/admin-scroll.jpg)
 
 ## [0.16.0] - 2026-12-11 · Admin: every account and every page · [PR #36](https://github.com/troinux-dev/birthdaywishes/pull/36)
 
@@ -789,6 +806,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.3...v0.16.0
 [0.15.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.2...v0.15.3
 [0.15.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.15.1...v0.15.2
