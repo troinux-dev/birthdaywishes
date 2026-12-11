@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-/** Your main domain, e.g. "birthdaywishes.co.za". Leave empty to use /b/<slug> links only. */
-export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").toLowerCase().replace(/^www\./, "");
+import { ROOT_DOMAIN } from "./site";
+export { ROOT_DOMAIN };
 
 /** The link you share for a birthday. */
 export function shareUrl(slug: string): string {

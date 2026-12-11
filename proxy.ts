@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { OLD_HOSTS, SITE_URL } from "./lib/site";
 
 // 19861210thandeka.yourdomain.com/        → /b/19861210thandeka
 // 19861210thandeka.yourdomain.com/wishes  → /b/19861210thandeka/wishes
@@ -8,6 +9,12 @@ const SLUG = /^[0-9]{8}[a-z0-9]+(-[a-z0-9]+)*$/;
 export function proxy(request: NextRequest) {
   const raw = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const host = raw.split(",")[0].trim().split(":")[0].toLowerCase();
+  // Once the main domain is set, old addresses (e.g. the Vercel one) forward to it, keeping the path.
+  if (SITE_URL && OLD_HOSTS.includes(host)) {
+    const { pathname, search } = request.nextUrl;
+    return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);
+  }
+
   const sub = host.split(".")[0];
   const isSubdomain = host.split(".").length >= (host.endsWith("localhost") ? 2 : 3);
 

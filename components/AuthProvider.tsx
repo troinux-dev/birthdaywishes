@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { Session } from "@supabase/supabase-js";
 import { authSettings, isConfigured, supabase, type AuthSettings } from "@/lib/supabase";
 import GoogleButton from "./GoogleButton";
+import { siteOrigin } from "@/lib/site";
 
 type Ctx = { session: Session | null; isAdmin: boolean; authReady: boolean; recovery: boolean; clearRecovery: () => void };
 const AuthCtx = createContext<Ctx>({ session: null, isAdmin: false, authReady: false, recovery: false, clearRecovery: () => {} });
@@ -62,7 +63,7 @@ export function useAuthSettings() {
 }
 
 /** Where verification and Google links come back to: whatever address the app is running on. */
-const home = (q = "") => `${window.location.origin}/${q}`;
+const home = (q = "") => `${siteOrigin()}/${q}`;
 
 const GOOGLE_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z" /></svg>
