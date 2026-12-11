@@ -1,6 +1,10 @@
 # Birthday Wishes
 
-A fullscreen birthday site for each person, built with Next.js and Supabase and hosted on Hostinger.
+A fullscreen birthday site for each person, built with Next.js and Supabase and running on Vercel: https://birthdaywishes-tan.vercel.app
+
+![Birthday Wishes: Sky Sprint celebrate page and slideshow (top), Sunset Pop celebrate page and the Customize panel with the theme picker (bottom)](docs/images/themes-preview.jpg)
+
+<sub>Top: **Sky Sprint** theme, the celebrate page and a wish in the slideshow. Bottom: **Sunset Pop** celebrate page, and the **Customize** panel with the theme picker.</sub>
 
 Each birthday gets its own link, made from the **date of birth (yyyyMMdd) + first name**:
 
@@ -40,7 +44,7 @@ The publishable key in `.env.production` is public by design, and Row Level Secu
 
 ## Hostinger (Node.js web app)
 
-Live at **https://birthdaywishes.bonhanegroup.com**, deployed from `main` of this repo.
+Production currently runs on **Vercel** (https://birthdaywishes-tan.vercel.app), deployed automatically from `main`. The Hostinger setup below is kept for reference.
 
 | Setting | Value |
 |---|---|
@@ -95,6 +99,12 @@ npm run dev
 
 1. In Supabase, go to **Authentication → Sign In / Providers → Google**, enable it and add the OAuth client ID and secret.
 2. Set `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH=true` and redeploy. Google users still need their email in `public.admins`.
+
+## Versions & changelog
+
+Every merged pull request is a version. It's tagged `vX.Y.Z`, has a GitHub Release, and gets an entry in
+[`CHANGELOG.md`](CHANGELOG.md) covering its features and why they matter. A new feature bumps the minor version,
+and a fix or housekeeping change bumps the patch version. The version in `package.json` is shown in the Customize panel.
 
 ## Layout
 

@@ -224,6 +224,7 @@ function AdminPanel() {
       <section className="ed-section quiet">
         <p className="hint">Shortcuts: <kbd>F</kbd> fullscreen · <kbd>E</kbd> customize · <kbd>←</kbd><kbd>→</kbd> previous / next · <kbd>Space</kbd> pause slideshow</p>
         <p className="hint">Signed in as {session?.user.email} · <a href="/">All birthdays</a></p>
+        <p className="hint version">Version {process.env.NEXT_PUBLIC_APP_VERSION}</p>
         <button className="reset" onClick={() => supabase().auth.signOut()}>Sign out</button>
       </section>
     </>
