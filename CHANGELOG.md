@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.5) | [#27](https://github.com/troinux-dev/birthdaywishes/pull/27) | **Main domain setting**: set NEXT_PUBLIC_ROOT_DOMAIN and old addresses forward to it; auth and share links follow |
 | [v0.12.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.4) | [#26](https://github.com/troinux-dev/birthdaywishes/pull/26) | **Google popup sign-in**: Google's screen shows the site, not the Supabase address; falls back to redirect |
 | [v0.12.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.3) | [#25](https://github.com/troinux-dev/birthdaywishes/pull/25) | **Logo launch**: the star spins, blasts off like a rocket and lands back in the well on page load |
 | [v0.12.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.2) | [#24](https://github.com/troinux-dev/birthdaywishes/pull/24) | **Branded sign-in**: Wish Well look; email fields hidden behind “Continue with email” |
@@ -40,6 +41,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.5] - 2026-12-11 · One setting for the main domain · [PR #27](https://github.com/troinux-dev/birthdaywishes/pull/27)
+
+**Added**
+- **The main domain is now one setting.** Set `NEXT_PUBLIC_ROOT_DOMAIN` in `.env.production`, and:
+  - visits to the old addresses in `NEXT_PUBLIC_OLD_HOSTS` (already `birthdaywishes-tan.vercel.app`) forward to the same page on the main domain, so Google's sign-in screen shows the main domain;
+  - verification, password-reset and Google links come back to the main domain;
+  - share images and links use it, and birthday links become `<slug>.<domain>`.
+- Until it's set, nothing changes: the app keeps using whatever address it's opened on.
+- The addresses all live in one place, `lib/site.ts`.
+
+**Database:** none.
+
+**Why it matters:** moving to Hostinger and your own domain is a one-line settings change, and Google will show your domain instead of the Vercel address.
 
 ---
 
@@ -585,6 +602,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.4...v0.12.5
 [0.12.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.1...v0.12.2

@@ -10,6 +10,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import Confetti from "@/components/Confetti";
 import { BRAND } from "@/lib/brand";
+import { SITE_URL } from "@/lib/site";
 
 /** Share links use whatever address the app is served from (Vercel today, Hostinger next). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000").split(",")[0].trim();
   const proto = (h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")).split(",")[0].trim();
   return {
-  metadataBase: new URL(`${proto}://${host}`),
+  metadataBase: new URL(SITE_URL || `${proto}://${host}`),
   title: { default: `${BRAND.name} · ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
   description: BRAND.description,
   applicationName: BRAND.name,

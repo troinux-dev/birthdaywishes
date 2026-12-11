@@ -112,6 +112,21 @@ npm run dev
 # http://19961210amara.localhost:3000         → same, via subdomain
 ```
 
+## Main domain (moving hosts)
+
+The app's address is a setting, not code. In `.env.production`:
+
+- `NEXT_PUBLIC_ROOT_DOMAIN`: your main domain, without `https` or `www` (e.g. `wellwish.app`). Leave it empty until the domain is connected.
+- `NEXT_PUBLIC_OLD_HOSTS`: addresses to forward to the main domain once it's set (already `birthdaywishes-tan.vercel.app`).
+
+When the main domain is set:
+- the old addresses forward to it, keeping the path, with a 308 redirect;
+- sign-in, verification and share links use it;
+- birthday links become `<slug>.<domain>`, which needs a wildcard DNS record;
+- Google's sign-in screen shows it, because the Google popup runs on the page's own address.
+
+Also add the domain in Supabase (**URL Configuration**: Site URL and `https://<domain>/**`) and in Google Cloud (**Authorized JavaScript origins**).
+
 ## Google sign-in
 
 1. In Google Cloud Console, create a **Web application** OAuth client with the redirect URI `https://viwuuyrcbmnqbzfysjgq.supabase.co/auth/v1/callback` and the app's address under authorized JavaScript origins.
