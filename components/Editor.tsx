@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MAX_FILE_MB, MAX_VIDEO_SECONDS, useBirthday } from "./BirthdayProvider";
 import { NewPasswordForm, SignInForm, useAuth } from "./AuthProvider";
 import { isConfigured as configured, supabase } from "@/lib/supabase";
-import { ageFor, WISH_COLORS, type WishColor } from "@/lib/types";
+import { ageFor, REACTIONS, WISH_COLORS, type WishColor } from "@/lib/types";
 import { shareUrl } from "@/lib/links";
 import ThemePicker from "./ThemePicker";
 
@@ -197,7 +197,11 @@ function AdminPanel() {
               <div>
                 <strong>{w.from || "Anonymous"}{w.hidden && <em className="hidden-badge">Hidden</em>}</strong>
                 <span>{w.text}</span>
-                <small className="wish-counts">❤️ {w.hearts} · 👏 {w.claps} · 🎂 {w.cakes}</small>
+                {REACTIONS.some((r) => (w.reactions[r.kind] ?? 0) > 0) && (
+                  <small className="wish-counts">
+                    {REACTIONS.filter((r) => (w.reactions[r.kind] ?? 0) > 0).map((r) => `${r.emoji} ${w.reactions[r.kind]}`).join("  ")}
+                  </small>
+                )}
               </div>
               <div className="wish-actions">
                 <button

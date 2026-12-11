@@ -4,61 +4,62 @@ import { useEffect, useState } from "react";
 import { useBirthday } from "./BirthdayProvider";
 import { REACTIONS, type ReactionKind, type Wish } from "@/lib/types";
 
-// Which reactions this browser has given, so a second tap takes it back.
-const KEY = "bw:reactions";
-type Given = Record<string, ReactionKind[]>;
-const load = (): Given => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
-const save = (g: Given) => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch { /* private mode */ } };
+// The one reaction this browser gave each wish, so it can be moved or taken back.
+const KEY = "bw:reaction";
+type Mine = Record<string, ReactionKind>;
+const load = (): Mine => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+const save = (m: Mine) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* private mode */ } };
 
 type Burst = { id: number; emoji: string; x: number };
 
-/** ❤️ 👏 🎂 under a wish. Anyone can react; counts update live on every screen. */
+/**
+ * ❤️ 🥂 🥳 👏 under a wish. Each visitor picks at most one: tapping another emoji
+ * moves their reaction, tapping the same one removes it. Counts update live on every screen.
+ */
 export default function ReactionBar({ wish, onReact }: { wish: Wish; onReact?: () => void }) {
   const { reactToWish } = useBirthday();
-  const [given, setGiven] = useState<ReactionKind[]>([]);
-  const [busy, setBusy] = useState<ReactionKind | null>(null);
+  const [mine, setMine] = useState<ReactionKind | null>(null);
+  const [busy, setBusy] = useState(false);
   const [bursts, setBursts] = useState<Burst[]>([]);
 
-  useEffect(() => { setGiven(load()[wish.id] ?? []); }, [wish.id]);
+  useEffect(() => { setMine(load()[wish.id] ?? null); }, [wish.id]);
 
-  const toggle = async (kind: ReactionKind, emoji: string, el: HTMLElement) => {
+  const tap = async (kind: ReactionKind, emoji: string, el: HTMLElement) => {
     if (busy) return;
-    const had = given.includes(kind);
-    const nextGiven = had ? given.filter((k) => k !== kind) : [...given, kind];
-    setGiven(nextGiven);
-    if (!had) {
+    const previous = mine; // may be a kind from an older emoji set; it is still removed correctly
+    const next = previous === kind ? null : kind;
+    setMine(next);
+    if (next) {
       const id = Date.now() + Math.random();
       const x = el.offsetLeft + el.offsetWidth / 2;
       setBursts((b) => [...b, { id, emoji, x }]);
       setTimeout(() => setBursts((b) => b.filter((p) => p.id !== id)), 1100);
     }
     onReact?.();
-    setBusy(kind);
-    const ok = await reactToWish(wish.id, kind, had ? -1 : 1);
-    setBusy(null);
-    if (ok) {
-      const all = load();
-      if (nextGiven.length) all[wish.id] = nextGiven; else delete all[wish.id];
-      save(all);
-    } else {
-      setGiven(given); // roll back
-    }
+    setBusy(true);
+    const ok = await reactToWish(wish.id, next, previous);
+    setBusy(false);
+    if (!ok) { setMine(previous); return; }
+    const all = load();
+    if (next) all[wish.id] = next; else delete all[wish.id];
+    save(all);
   };
 
   return (
-    <div className="reactions" role="group" aria-label="React to this wish">
+    <div className="reactions" role="radiogroup" aria-label="React to this wish (pick one)">
       {REACTIONS.map((r) => {
-        const count = wish[r.field];
-        const on = given.includes(r.kind);
+        const count = wish.reactions[r.kind] ?? 0;
+        const on = mine === r.kind;
         return (
           <button
             key={r.kind}
             type="button"
+            role="radio"
             className={`reaction ${on ? "on" : ""}`}
-            aria-pressed={on}
+            aria-checked={on}
             aria-label={`${r.label}: ${count}`}
-            title={on ? `Remove your ${r.label.toLowerCase()}` : r.label}
-            onClick={(e) => toggle(r.kind, r.emoji, e.currentTarget)}
+            title={on ? "Tap again to remove your reaction" : r.label}
+            onClick={(e) => tap(r.kind, r.emoji, e.currentTarget)}
           >
             <span className="reaction-emoji" aria-hidden>{r.emoji}</span>
             <span className="reaction-count">{count}</span>
