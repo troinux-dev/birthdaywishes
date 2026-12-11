@@ -1990,3 +1990,13 @@ body:has(.modal-scrim, .sheet-wrap, .scrim.show, .dock-menu) .start-own { opacit
 .notice-start:hover { background: #fff; }
 .notice-start svg { display: block; border-radius: 8px; }
 @media (max-width: 480px) { .notice-actions { flex-direction: column; align-items: stretch; } }
+/* v0.16.5 · "Try the link again" is a text link; Start your own is the button. */
+.notice-try { margin: 6px 0 0; }
+.notice-card .notice-retry {
+  display: inline; min-height: 0; padding: 8px 2px; border: 0; border-radius: 0; background: none;
+  color: #fff6e4; font: 600 1rem "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 246, 228, 0.5);
+}
+.notice-card .notice-retry:hover { background: none; text-decoration-color: #fff6e4; }
+.notice-actions { margin-top: 10px; }
+@media (max-width: 480px) { .notice-actions { flex-direction: row; justify-content: center; } }

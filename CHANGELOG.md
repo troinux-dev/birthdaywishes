@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.5) | [#41](https://github.com/troinux-dev/birthdaywishes/pull/41) | Not-found page: “Couldn’t find this Wish Well page. Try the link again or [Start your own Wish Well]” |
 | [v0.16.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.4) | [#40](https://github.com/troinux-dev/birthdaywishes/pull/40) | Not-found page: Try the link again or Start your own Wish Well (no example link) |
 | [v0.16.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.3) | [#39](https://github.com/troinux-dev/birthdaywishes/pull/39) | Start your own Wish Well hidden while any pop-up is open (phones) |
 | [v0.16.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.2) | [#38](https://github.com/troinux-dev/birthdaywishes/pull/38) | **Story QR fix**: QR built to spec (quiet zone, whole-pixel modules, black, 640 px) so phone cameras read it |
@@ -56,6 +57,16 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.5] - 2026-12-12 · Not-found wording: "Couldn't find this Wish Well page" · [PR #41](https://github.com/troinux-dev/birthdaywishes/pull/41)
+
+### Changed
+- Not-found page now reads **"Couldn’t find this Wish Well page"**, then "Try the link again or", with **Start your own Wish Well** as the only button. "Try the link again" is an underlined text link that reloads the page.
+
+### Database
+- None.
+
+![Not-found page](docs/images/v0.16.5/not-found.jpg)
 
 ## [0.16.4] - 2026-12-12 · Not-found page: try again or start your own · [PR #40](https://github.com/troinux-dev/birthdaywishes/pull/40)
 
@@ -843,6 +854,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.4...v0.16.5
 [0.16.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.3...v0.16.4
 [0.16.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.1...v0.16.2
