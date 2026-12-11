@@ -1669,3 +1669,6 @@ body.is-idle .cd-foot { opacity: 0; }
   .logo-mark.is-launching .lm-trails, .logo-mark.is-launching .lm-ripple { animation: none; }
 }
 .ab-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
+/* Google's own button (an iframe it draws); keep the space steady while it loads */
+.gsi-box { display: flex; justify-content: center; width: 100%; min-height: 44px; color-scheme: light; }
+.gsi-box.is-loading { border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
