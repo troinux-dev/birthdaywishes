@@ -25,6 +25,7 @@ const PHASE_ORDER: Record<Phase, number> = { celebration: 0, countdown: 1, memor
 import { shareUrl } from "@/lib/links";
 import ThemePicker from "@/components/ThemePicker";
 import { BRAND } from "@/lib/brand";
+import LogoMark from "@/components/LogoMark";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -51,7 +52,7 @@ export default function Home() {
         <div className="ab-scroll">
           <div className="ab-grid">
             <section className="ab-intro">
-              <p className="ab-logo"><img src="/brand/wishwell-logo.svg" alt="" width={56} height={56} /><span>{BRAND.name}</span></p>
+              <p className="ab-logo"><LogoMark size={56} animate /><span>{BRAND.name}</span></p>
               <h1>Make someone’s <span>whole day.</span></h1>
               <p className="ab-sub">Birthday pages that friends and family fill with wishes, photos and videos. Wishes stay sealed until the big day.</p>
               <ul className="ab-points">
