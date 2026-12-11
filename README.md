@@ -1,8 +1,12 @@
-# Birthday Wishes
+<img src="public/brand/wishwell-logo.svg" alt="" width="72" height="72">
+
+# Wish Well
+
+*Make someone’s whole day.* (Formerly “Birthday Wishes”; the repository keeps its old name.)
 
 A fullscreen birthday site for each person, built with Next.js and Supabase and running on Vercel: https://birthdaywishes-tan.vercel.app
 
-![Birthday Wishes: Sky Sprint celebrate page and slideshow (top), Sunset Pop celebrate page and the Customize panel with the theme picker (bottom)](docs/images/themes-preview.jpg)
+![Wish Well: Sky Sprint celebrate page and slideshow (top), Sunset Pop celebrate page and the Customize panel with the theme picker (bottom)](docs/images/themes-preview.jpg)
 
 <sub>Top: **Sky Sprint** theme, the celebrate page and a wish in the slideshow. Bottom: **Sunset Pop** celebrate page, and the **Customize** panel with the theme picker.</sub>
 
@@ -30,6 +34,8 @@ The celebration day defaults to the next birthday. Admins can change it, and can
 **Themes.** Pick one of 44 party themes from a dropdown, with a live preview on TV and phone. A theme changes only the look; the page's details never change. You can switch at any time until the page reaches Memories, and open screens update straight away. To add or edit a theme, change `scripts/themes/data.py` (and its drawings in `themes.py`), run `npm run themes`, and add the new id to `birthdays_theme_check` in `supabase/schema.sql`.
 
 The age is worked out from the date of birth. **Visitors don't log in.** Anyone can create an account (email + password with a verification email, or Google) and then create, edit and delete **their own** pages. Admins (`public.admins`) can manage every page. Ownership is enforced by Row Level Security, not only by the screens.
+
+**Brand.** The name, tagline and contact email live in `lib/brand.ts` (contact comes from `NEXT_PUBLIC_CONTACT_EMAIL` in `.env.production`). Logo files are in `public/brand/` (the 120 px square is for Google's Branding page). `/privacy` and `/terms` are the pages Google verification asks for.
 
 **Accounts work on any host.** The app reads its sign-in options from Supabase when it loads (`/auth/v1/settings`), so switching Google on or off in Supabase shows or hides the button with no build setting, and verification and Google links return to whatever address the app is running on.
 

@@ -180,7 +180,8 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
           {busy ? (creating ? "Creating…" : "Signing in…") : creating ? "Create account" : "Sign in"}
         </button>
         {creating ? (
-          <p className="auth-note">We’ll email you a link to verify your address. You can sign in once it’s verified.</p>
+          <p className="auth-note">We’ll email you a link to verify your address. You can sign in once it’s verified.
+            By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
         ) : (
           <button
             type="button"
@@ -240,7 +241,7 @@ function CheckInbox({ email, onRestart }: { email: string; onRestart: () => void
       <p className="hint">Open it on any device to verify your email. Then you can sign in.</p>
       {gmail && <a className="add-btn wide" href="https://mail.google.com/mail/u/0/#search/Birthday+Wishes" target="_blank" rel="noreferrer">Open Gmail</a>}
       <p className="inbox-resend"><ResendButton email={email} wait={60} /></p>
-      <p className="inbox-help"><strong>Can’t find it?</strong> Check Spam or Promotions for an email about confirming your Birthday Wishes account.</p>
+      <p className="inbox-help"><strong>Can’t find it?</strong> Check Spam or Promotions for an email about confirming your Wish Well account.</p>
       <button type="button" className="link-btn" onClick={onRestart}>Wrong email? Start again</button>
     </div>
   );

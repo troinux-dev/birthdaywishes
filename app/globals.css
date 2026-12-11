@@ -1526,3 +1526,29 @@ body.is-idle .cd-foot { opacity: 0; }
   .scope-toggle button { flex: 1; }
 }
 .editor a.add-btn.wide { display: block; text-align: center; text-decoration: none; color: #241a3a; background: #fff6e4; margin: 0 0 12px; }
+
+/* ───────────── Brand + legal pages (v0.12.0) ───────────── */
+.brand-mark { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-family: var(--sans); font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.4rem); letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+.brand-mark img { width: 40px; height: 40px; border-radius: 10px; }
+.home-head .brand-mark { margin-bottom: 1.4vh; }
+.site-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; padding: 28px 16px 8px; font-size: 0.82rem; color: rgba(255, 246, 228, 0.55); }
+.site-foot a { color: rgba(255, 246, 228, 0.75); text-decoration: none; padding: 6px 2px; }
+.site-foot a:hover { color: #fff; text-decoration: underline; }
+.auth-note a { color: var(--gold-2); }
+.legal { position: fixed; inset: 0; overflow-y: auto; background: #000; color: #f2f2f2; padding: 0 20px 40px; }
+.legal-head { max-width: 760px; margin: 0 auto; padding: 28px 0 10px; }
+.legal-head .brand-mark img { width: 36px; height: 36px; }
+.legal-body { max-width: 760px; margin: 0 auto; font-family: var(--sans); font-size: 1rem; line-height: 1.7; }
+.legal-body h1 { margin: 24px 0 4px; font-family: var(--sans); font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -0.03em; }
+.legal-body h2 { margin: 34px 0 8px; font-size: 1.25rem; font-weight: 700; color: #fff; }
+.legal-body h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #9B6BFF; vertical-align: 2px; }
+.legal-body h2:nth-of-type(3n+2)::before { background: #FFC94A; }
+.legal-body h2:nth-of-type(3n)::before { background: #4DA3FF; }
+.legal-body p, .legal-body li { color: rgba(255, 255, 255, 0.78); }
+.legal-body ul { padding-left: 1.2em; }
+.legal-body li { margin: 6px 0; }
+.legal-body strong { color: #fff; }
+.legal-body a { color: #b99cff; }
+.legal-updated { margin: 0 0 20px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.5) !important; }
+.legal-contact { margin-top: 34px; padding: 16px 18px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.legal .site-foot a { color: rgba(255, 255, 255, 0.7); }

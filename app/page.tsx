@@ -24,6 +24,7 @@ function pageStatus(b: Birthday, now = Date.now()): { phase: Phase; revealAt: nu
 const PHASE_ORDER: Record<Phase, number> = { celebration: 0, countdown: 1, memories: 2 };
 import { shareUrl } from "@/lib/links";
 import ThemePicker from "@/components/ThemePicker";
+import { BRAND } from "@/lib/brand";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -50,7 +51,7 @@ export default function Home() {
       <div className="home-scroll">
         {!session && (
           <header className="home-head">
-            <p className="eyebrow"><span>✦</span> Birthday Wishes <span>✦</span></p>
+            <p className="brand-mark"><img src="/brand/wishwell-logo.svg" alt="" width={40} height={40} /><span>{BRAND.name}</span></p>
             <h1>Make someone’s<br /><i>whole day.</i></h1>
             <p className="home-sub">A fullscreen birthday page with balloons, messages, photos and videos, each with its own link.</p>
           </header>
@@ -68,6 +69,11 @@ export default function Home() {
           <Dashboard userId={session.user.id} isAdmin={isAdmin} welcome={welcome}
             name={(session.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? ""} />
         )}
+        <footer className="site-foot">
+          <span>© {new Date().getFullYear()} {BRAND.name}</span>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </footer>
       </div>
     </main>
   );
