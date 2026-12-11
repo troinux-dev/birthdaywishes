@@ -9,7 +9,7 @@ All notable changes to **Birthday Wishes** are recorded here, one version per me
 
 ---
 
-## [0.9.3] - 2026-12-11 · Visuals required on every PR
+## [0.9.3] - 2026-12-11 · Visuals required on every PR · [PR #13](https://github.com/troinux-dev/birthdaywishes/pull/13)
 
 **Added**
 - **Visuals rule for pull requests.** The PR template has a required **Visuals** section:
