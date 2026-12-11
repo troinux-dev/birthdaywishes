@@ -40,8 +40,21 @@ function Inner({ status, error, children }: { status: string; error: string | nu
   return (
     <>
       {children}
+      <PreviewBanner />
       <Controls />
       <Editor />
     </>
+  );
+}
+
+/** Admins previewing the reveal see a banner, so they never mistake it for what guests see. */
+function PreviewBanner() {
+  const { previewReveal, setPreviewReveal, truePhase } = useBirthday();
+  if (!previewReveal || truePhase !== "countdown") return null;
+  return (
+    <div className="preview-banner" role="status">
+      <span>Preview of the reveal · guests still see the countdown</span>
+      <button type="button" onClick={() => setPreviewReveal(false)}>Back to countdown</button>
+    </div>
   );
 }

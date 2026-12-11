@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useBirthday } from "./BirthdayProvider";
 import { fireConfetti } from "./Confetti";
 import { WISH_COLORS, type WishColor } from "@/lib/types";
+import { longDate } from "@/lib/time";
 
 const NAME_KEY = "bw:guest-name";
 const LAST_KEY = "bw:last-wish-at";
@@ -12,9 +13,14 @@ const COOLDOWN_MS = 15000;
 const read = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-/** "Leave a wish" form for anyone with the link. No login needed. */
+/**
+ * "Leave a wish" form for anyone with the link. No login needed.
+ * During the countdown the wish is sealed: the form turns into a "Wish sealed!" confirmation
+ * showing the guest's own wish (they can't read it back from the server until the day).
+ */
 export default function WishComposer({ onClose, onSent }: { onClose: () => void; onSent?: () => void }) {
-  const { addWish, settings } = useBirthday();
+  const { addWish, settings, truePhase, birthday, wishCount } = useBirthday();
+  const [sealed, setSealed] = useState<{ text: string; from: string; color: WishColor } | null>(null);
   const [text, setText] = useState("");
   const [from, setFrom] = useState("");
   const [color, setColor] = useState<WishColor>("pink");
@@ -28,6 +34,46 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  if (sealed) {
+    return (
+      <div className="modal-scrim" onClick={onClose}>
+        <div className="sealed-card" role="dialog" aria-labelledby="sealed-title" onClick={(e) => e.stopPropagation()}>
+          <svg className="sealed-env" viewBox="0 0 132 104" role="img" aria-label="Sealed envelope">
+            <rect x="6" y="18" width="120" height="80" rx="10" />
+            <path className="flap" d="M8 24 L66 64 L124 24" />
+            <circle cx="66" cy="62" r="17" />
+            <path className="heart" d="M66 70 C58 64 57 58 61 56 C63.5 54.6 65.5 56 66 58 C66.5 56 68.5 54.6 71 56 C75 58 74 64 66 70 Z" />
+          </svg>
+          <h2 id="sealed-title">Wish sealed!</h2>
+          <p>
+            Your wish for {settings.firstName || "the birthday star"} is safe. It stays hidden until{" "}
+            <strong>{birthday ? longDate(birthday.celebrateOn) : "the big day"}</strong>, then appears on the birthday slideshow.
+          </p>
+          <div className={`sealed-preview w-${sealed.color}`}>
+            <p>{sealed.text}</p>
+            <small>From {sealed.from} · only you can see this until the day</small>
+          </div>
+          <p className="sealed-count">You&apos;re one of <strong>{wishCount} {wishCount === 1 ? "wish" : "wishes"}</strong> waiting for {settings.firstName || "them"}</p>
+          <div className="sealed-actions">
+            <button type="button" className="cta dark" onClick={onClose} autoFocus>Back to the countdown</button>
+            <button
+              type="button"
+              className="sealed-share"
+              onClick={async () => {
+                const url = window.location.href.split("?")[0];
+                const title = `Leave a birthday wish for ${settings.firstName}`;
+                try {
+                  if (navigator.share) await navigator.share({ title, url });
+                  else { await navigator.clipboard.writeText(url); setErr("Link copied"); }
+                } catch { /* share sheet closed */ }
+              }}
+            >{err === "Link copied" ? "Link copied ✓" : "Share the page so others can wish"}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal-scrim" onClick={onClose}>
@@ -50,6 +96,7 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
           write(LAST_KEY, String(Date.now()));
           const r = form.getBoundingClientRect();
           fireConfetti(r.left + r.width / 2, r.top + r.height / 2, 110);
+          if (truePhase === "countdown") { setSealed({ text: body, from: name, color }); return; }
           onSent?.();
           onClose();
         }}

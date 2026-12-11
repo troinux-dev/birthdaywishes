@@ -6,7 +6,22 @@ import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider"
 import { Backdrop, Bunting } from "@/components/Decor";
 import { fireConfetti } from "@/components/Confetti";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
-import { ageFor, birthdayFromRow, daysUntil, type Birthday } from "@/lib/types";
+import { ageOn, birthdayFromRow, type Birthday } from "@/lib/types";
+import { browserTimeZone, CELEBRATION_HOURS, phaseAt, shortDate, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
+
+/** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
+function pageStatus(b: Birthday, now = Date.now()): { phase: Phase; revealAt: number; label: string; cls: string } {
+  const revealAt = zonedMidnight(b.celebrateOn, b.timezone);
+  const phase = phaseAt(now, revealAt);
+  const span = (ms: number) => {
+    const t = splitDuration(ms);
+    return t.days >= 1 ? `${t.days} day${t.days === 1 ? "" : "s"}` : t.hours >= 1 ? `${t.hours} h` : `${t.minutes} min`;
+  };
+  if (phase === "countdown") return { phase, revealAt, cls: "st-countdown", label: `Collecting · opens in ${span(revealAt - now)}` };
+  if (phase === "celebration") return { phase, revealAt, cls: "st-celebration", label: `Celebrating · wishes close in ${span(revealAt + CELEBRATION_HOURS * 3600_000 - now)}` };
+  return { phase, revealAt, cls: "st-memories", label: "Memories · wishes closed" };
+}
+const PHASE_ORDER: Record<Phase, number> = { celebration: 0, countdown: 1, memories: 2 };
 import { shareUrl } from "@/lib/links";
 import ThemePicker from "@/components/ThemePicker";
 
@@ -70,6 +85,8 @@ function Dashboard({ email }: { email: string }) {
   useEffect(() => { load(); }, [load]);
 
   const preview = slugPreview(date, first);
+  const [tz, setTz] = useState("");
+  useEffect(() => { setTz(browserTimeZone()); }, []);
 
   return (
     <div className="dash">
@@ -81,7 +98,7 @@ function Dashboard({ email }: { email: string }) {
           setBusy(true); setErr(null);
           const { data, error } = await supabase()
             .from("birthdays")
-            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme })
+            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, timezone: browserTimeZone() })
             .select()
             .single();
           setBusy(false);
@@ -100,6 +117,10 @@ function Dashboard({ email }: { email: string }) {
         </div>
         <span className="field-label">Theme</span>
         <ThemePicker value={theme} onChange={setTheme} />
+        <p className="create-hint">
+          Until the next birthday the page shows a countdown and collects sealed wishes; on the day it becomes the
+          celebration, and 48 hours later the memories.{tz && <> Times follow your time zone, <strong>{tz}</strong>.</>}
+        </p>
         <div className="create-foot">
           <span className="slug-preview">
             {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}</code></> : "The link is made from the date of birth + first name."}
@@ -110,22 +131,26 @@ function Dashboard({ email }: { email: string }) {
       </form>
 
       <section className="panel">
-        <h2>Birthday pages <em>{list?.length ?? ""}</em><small className="sort-note">Soonest first</small></h2>
+        <h2>Birthday pages <em>{list?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
         {list === null ? <p className="hint">Loading…</p> : list.length === 0 ? (
           <p className="hint">No birthdays yet. Create the first one above.</p>
         ) : (
           <ul className="bday-list">
-            {[...list].sort((a, b) => daysUntil(a.birthDate) - daysUntil(b.birthDate)).map((b) => {
-              const days = daysUntil(b.birthDate);
-              const badge = days === 0 ? "Today 🎉" : days === 1 ? "Tomorrow" : days <= 30 ? `In ${days} days` : null;
-              const [y, m, d] = b.birthDate.split("-").map(Number);
+            {[...list]
+              .map((b) => ({ b, st: pageStatus(b) }))
+              // Celebrating now first, then upcoming countdowns (soonest first), then memories (newest first).
+              .sort((x, y) => PHASE_ORDER[x.st.phase] - PHASE_ORDER[y.st.phase]
+                || (x.st.phase === "memories" ? y.st.revealAt - x.st.revealAt : x.st.revealAt - y.st.revealAt))
+              .map(({ b, st }) => {
+              const [, m, d] = b.celebrateOn.split("-").map(Number);
+              const age = ageOn(b.birthDate, b.celebrateOn);
               const url = shareUrl(b.slug);
               return (
                 <li key={b.id}>
-                  <div className="bday-date"><b>{d}</b><span>{MONTHS[m - 1]}</span></div>
+                  <div className={`bday-date ${st.phase === "memories" ? "past" : ""}`}><b>{d}</b><span>{MONTHS[m - 1]}</span></div>
                   <div className="bday-main">
-                    <strong>{b.firstName} {b.lastName}{badge && <em className={`soon ${days === 0 ? "today" : ""}`}>{badge}</em>}</strong>
-                    <span>Turning {ageFor(b.birthDate)} · born {y}</span>
+                    <strong>{b.firstName} {b.lastName}<em className={`status-pill ${st.cls}`}>{st.label}</em></strong>
+                    <span>{st.phase === "countdown" ? `Turning ${age} on ${shortDate(b.celebrateOn)}` : `Turned ${age} · ${shortDate(b.celebrateOn)}`}</span>
                     <code>{url.replace(/^https?:\/\//, "")}</code>
                   </div>
                   <div className="bday-actions">

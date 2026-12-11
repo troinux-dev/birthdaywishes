@@ -243,3 +243,126 @@ begin
 end $$;
 revoke all on function public.react_to_media(uuid, text, int) from public;
 grant execute on function public.react_to_media(uuid, text, int) to anon, authenticated;
+-- ══ v0.9.0: countdown → celebration (48 h) → memories ══════════════════════════
+-- Each birthday has a celebration day (defaults to the next birthday) and the time zone
+-- of the admin who created it. Phases, all at midnight in that time zone:
+--   countdown   before the celebration day: guests add sealed wishes (hidden until then)
+--   celebration the first 48 hours from the celebration day's midnight: everything open
+--   memories    after that: guests can view and react, but can't add wishes
+alter table public.birthdays add column if not exists timezone text not null default 'Africa/Johannesburg';
+alter table public.birthdays add column if not exists celebrate_on date;
+
+-- The next birthday on or after today in a time zone (29 Feb → 28 Feb in other years).
+create or replace function public.next_birthday(p_birth date, p_tz text)
+returns date language plpgsql stable set search_path = public as $$
+declare
+  today date := (now() at time zone p_tz)::date;
+  d date := (p_birth + make_interval(years => extract(year from today)::int - extract(year from p_birth)::int))::date;
+begin
+  if d < today then
+    d := (p_birth + make_interval(years => extract(year from today)::int + 1 - extract(year from p_birth)::int))::date;
+  end if;
+  return d;
+end $$;
+
+-- Existing pages: this year's birthday if it has already come (keeps them celebrating/memories), else the next one.
+update public.birthdays b
+   set celebrate_on = case
+     when (b.birth_date + make_interval(years => extract(year from (now() at time zone b.timezone))::int - extract(year from b.birth_date)::int))::date
+          <= (now() at time zone b.timezone)::date
+     then (b.birth_date + make_interval(years => extract(year from (now() at time zone b.timezone))::int - extract(year from b.birth_date)::int))::date
+     else public.next_birthday(b.birth_date, b.timezone) end
+ where celebrate_on is null;
+alter table public.birthdays alter column celebrate_on set not null;
+
+-- New pages default to the next birthday; time zones must be real IANA names.
+create or replace function public.birthdays_set_defaults()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if not exists (select 1 from pg_timezone_names where name = new.timezone) then
+    raise exception 'Unknown time zone: %', new.timezone;
+  end if;
+  if new.celebrate_on is null then
+    new.celebrate_on := public.next_birthday(new.birth_date, new.timezone);
+  end if;
+  return new;
+end $$;
+drop trigger if exists birthdays_set_defaults on public.birthdays;
+create trigger birthdays_set_defaults before insert or update of timezone, celebrate_on on public.birthdays
+  for each row execute function public.birthdays_set_defaults();
+
+-- Midnight at the start of the celebration day, in the page's time zone.
+create or replace function public.birthday_reveal_at(p_birthday_id uuid)
+returns timestamptz language sql stable security definer set search_path = public as $$
+  select (celebrate_on::timestamp at time zone timezone) from public.birthdays where id = p_birthday_id;
+$$;
+create or replace function public.birthday_revealed(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(now() >= public.birthday_reveal_at(p_birthday_id), false);
+$$;
+create or replace function public.birthday_open_for_wishes(p_birthday_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(now() < public.birthday_reveal_at(p_birthday_id) + interval '48 hours', false);
+$$;
+grant execute on function public.birthday_revealed(uuid), public.birthday_open_for_wishes(uuid), public.birthday_reveal_at(uuid) to anon, authenticated;
+
+-- Sealed until the celebration day (admins can always read); guests can only add while open.
+drop policy if exists "wishes public read" on public.wishes;
+create policy "wishes public read" on public.wishes for select to anon, authenticated
+  using ((not hidden and public.birthday_revealed(birthday_id)) or (select public.is_admin()));
+drop policy if exists "wishes guest insert" on public.wishes;
+create policy "wishes guest insert" on public.wishes for insert to anon, authenticated
+  with check (not hidden and public.birthday_open_for_wishes(birthday_id));
+
+-- Reactions only once the page is revealed.
+create or replace function public.react_to_wish(p_wish_id uuid, p_reaction text, p_delta int default 1)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare result jsonb;
+begin
+  if p_reaction not in ('heart', 'confetti', 'partying', 'gift', 'party', 'clap', 'cheers') then
+    raise exception 'Unknown reaction';
+  end if;
+  if p_delta not in (1, -1) then raise exception 'Reactions change by one at a time'; end if;
+  update public.wishes w
+     set reactions = jsonb_set(w.reactions, array[p_reaction],
+                               to_jsonb(greatest(0, coalesce((w.reactions ->> p_reaction)::int, 0) + p_delta)))
+   where w.id = p_wish_id and not w.hidden and public.birthday_revealed(w.birthday_id)
+   returning w.reactions into result;
+  return result;
+end $$;
+create or replace function public.react_to_media(p_media_id uuid, p_reaction text, p_delta int default 1)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare result jsonb;
+begin
+  if p_reaction not in ('heart', 'cheers', 'partying', 'clap') then raise exception 'Unknown reaction'; end if;
+  if p_delta not in (1, -1) then raise exception 'Reactions change by one at a time'; end if;
+  update public.media m
+     set reactions = jsonb_set(m.reactions, array[p_reaction],
+                               to_jsonb(greatest(0, coalesce((m.reactions ->> p_reaction)::int, 0) + p_delta)))
+   where m.id = p_media_id and public.birthday_revealed(m.birthday_id)
+   returning m.reactions into result;
+  return result;
+end $$;
+
+-- Everything a visitor's page needs in one call: the birthday, its phase and times,
+-- the server clock (so countdowns don't trust the device clock) and the number of wishes.
+create or replace function public.get_birthday_page(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with b as (
+    select bd.*, (bd.celebrate_on::timestamp at time zone bd.timezone) as reveal_at
+    from public.birthdays bd where bd.slug = lower(p_slug)
+  )
+  select jsonb_build_object(
+    'birthday', to_jsonb(b) - 'reveal_at',
+    'reveal_at', b.reveal_at,
+    'closes_at', b.reveal_at + interval '48 hours',
+    'server_now', now(),
+    'phase', case when now() < b.reveal_at then 'countdown'
+                  when now() < b.reveal_at + interval '48 hours' then 'celebration'
+                  else 'memories' end,
+    'wish_count', (select count(*) from public.wishes w where w.birthday_id = b.id and not w.hidden)
+  ) from b;
+$$;
+grant execute on function public.get_birthday_page(text) to anon, authenticated;

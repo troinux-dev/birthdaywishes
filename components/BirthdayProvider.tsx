@@ -3,7 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { prepareImage } from "@/lib/image";
-import { ageFor, birthdayFromRow, type Birthday, type MediaView, type ReactionKind, type Wish, type WishColor } from "@/lib/types";
+import { ageOn, birthdayFromRow, type Birthday, type MediaView, type ReactionKind, type Wish, type WishColor } from "@/lib/types";
+import { CELEBRATION_HOURS, phaseAt, zonedMidnight, type Phase } from "@/lib/time";
+import { fireCannons } from "./Confetti";
 
 export type { MediaView } from "@/lib/types";
 
@@ -13,7 +15,7 @@ export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
 type Status = "loading" | "ready" | "not-found" | "error";
-type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "theme">;
+type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "theme" | "celebrateOn">;
 
 type Ctx = {
   status: Status;
@@ -35,6 +37,18 @@ type Ctx = {
   react: (target: ReactTarget, id: string, kind: ReactionKind | null, previous: ReactionKind | null) => Promise<boolean>;
   editorOpen: boolean;
   setEditorOpen: (open: boolean) => void;
+  /** countdown → celebration (48 h) → memories, at midnight in the page's time zone (server clock). */
+  phase: Phase;
+  /** The real phase, ignoring an admin's reveal preview. */
+  truePhase: Phase;
+  revealAt: number; // ms since epoch
+  closesAt: number;
+  /** Current time on the server's clock (ms), for countdowns. */
+  serverNow: () => number;
+  /** Wishes collected so far (including sealed ones). */
+  wishCount: number;
+  previewReveal: boolean;
+  setPreviewReveal: (on: boolean) => void;
 };
 
 const BirthdayCtx = createContext<Ctx | null>(null);
@@ -68,15 +82,27 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   wishesRef.current = wishes;
   const [editorOpen, setEditorOpen] = useState(false);
   const bdayRef = useRef<Birthday | null>(null);
+  const [revealAt, setRevealAt] = useState(0);
+  const [wishCount, setWishCount] = useState(0);
+  const [previewReveal, setPreviewReveal] = useState(false);
+  const offsetRef = useRef(0); // server clock − device clock
+  const serverNow = useCallback(() => Date.now() + offsetRef.current, []);
+  const [truePhase, setTruePhase] = useState<Phase>("celebration");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadBirthday = useCallback(async () => {
-    const { data, error } = await supabase().rpc("get_birthday", { p_slug: slug });
+    const t0 = Date.now();
+    const { data, error } = await supabase().rpc("get_birthday_page", { p_slug: slug });
     if (error) { setError(error.message); setStatus("error"); return null; }
-    const row = Array.isArray(data) ? data[0] : data;
-    if (!row) { setStatus("not-found"); return null; }
-    const b = birthdayFromRow(row);
-    if (!saveTimer.current) { bdayRef.current = b; setBirthday(b); }
+    if (!data?.birthday) { setStatus("not-found"); return null; }
+    const b = birthdayFromRow(data.birthday);
+    offsetRef.current = Date.parse(data.server_now) - (t0 + Date.now()) / 2;
+    setWishCount(Number(data.wish_count) || 0);
+    if (!saveTimer.current) {
+      bdayRef.current = b;
+      setBirthday(b);
+      setRevealAt(Date.parse(data.reveal_at));
+    }
     return b;
   }, [slug]);
 
@@ -129,16 +155,42 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     return () => { cancelled = true; cleanup(); };
   }, [loadBirthday, loadContent]);
 
+  // Phase follows the server clock; switch exactly at the reveal and at the close.
+  const prevPhase = useRef<Phase | null>(null);
+  useEffect(() => {
+    if (!revealAt) return;
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const now = serverNow();
+      const p = phaseAt(now, revealAt);
+      setTruePhase(p);
+      if (prevPhase.current === "countdown" && p === "celebration") {
+        // The big moment: open the sealed wishes and celebrate.
+        refresh();
+        setTimeout(fireCannons, 400);
+      }
+      prevPhase.current = p;
+      const next = p === "countdown" ? revealAt : p === "celebration" ? revealAt + CELEBRATION_HOURS * 3600_000 : 0;
+      if (next) t = setTimeout(tick, Math.min(Math.max(next - now + 50, 50), 60_000));
+    };
+    tick();
+    return () => clearTimeout(t);
+  }, [revealAt, serverNow, refresh]);
+
+  const phase: Phase = previewReveal && truePhase === "countdown" ? "celebration" : truePhase;
+
   const updateBirthday = useCallback((patch: Partial<Editable>) => {
     if (!bdayRef.current) return;
     const next = { ...bdayRef.current, ...patch };
     bdayRef.current = next;
     setBirthday(next);
+    if (patch.celebrateOn) setRevealAt(zonedMidnight(next.celebrateOn, next.timezone));
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       const b = bdayRef.current!;
       const { error } = await supabase().from("birthdays").update({
         first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline, theme: b.theme,
+        celebrate_on: b.celebrateOn,
       }).eq("id", b.id);
       saveTimer.current = null;
       if (error) alert(`Couldn't save: ${error.message}`);
@@ -199,8 +251,15 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     const b = bdayRef.current;
     if (!b) return "Birthday not loaded";
     const { error } = await supabase().from("wishes").insert({ birthday_id: b.id, from_name: w.from, body: w.text, color: w.color });
+    if (error) {
+      // The database is the judge: wishes close 48 hours after the celebration day starts.
+      return /row-level security/i.test(error.message)
+        ? "Wishes for this birthday are closed. You can still react to the memories."
+        : error.message;
+    }
+    setWishCount((c) => c + 1);
     await refresh();
-    return error ? error.message : null;
+    return null;
   }, [refresh]);
 
   /**
@@ -254,7 +313,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   const settings = {
     firstName: birthday?.firstName ?? "",
     lastName: birthday?.lastName ?? "",
-    age: birthday ? ageFor(birthday.birthDate) : 0,
+    age: birthday ? ageOn(birthday.birthDate, birthday.celebrateOn) : 0,
     tagline: birthday?.tagline ?? "",
   };
 
@@ -263,6 +322,8 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       value={{
         status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
         updateBirthday, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, react, editorOpen, setEditorOpen,
+        phase, truePhase, revealAt, closesAt: revealAt + CELEBRATION_HOURS * 3600_000, serverNow, wishCount,
+        previewReveal, setPreviewReveal,
       }}
     >
       {children}

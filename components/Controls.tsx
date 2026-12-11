@@ -16,10 +16,11 @@ function toggleFullscreen() {
 export default function Controls() {
   const path = usePathname();
   const router = useRouter();
-  const { editorOpen, setEditorOpen, slug } = useBirthday();
+  const { editorOpen, setEditorOpen, slug, phase } = useBirthday();
+  const counting = phase === "countdown"; // no slideshow until the reveal
   const { isAdmin } = useAuth();
   const base = useBasePath(slug);
-  const PAGES = useMemo(() => [base || "/", `${base}/wishes`], [base]);
+  const PAGES = useMemo(() => (counting ? [base || "/"] : [base || "/", `${base}/wishes`]), [base, counting]);
   const [idle, setIdle] = useState(false);
   const [isFs, setIsFs] = useState(false);
   const idx = path.endsWith("/wishes") ? 1 : 0;
@@ -52,7 +53,7 @@ export default function Controls() {
       if (e.key === "f" || e.key === "F") toggleFullscreen();
       else if (e.key === "e" || e.key === "E") setEditorOpen(!editorOpen);
       // On page 1 the right arrow starts the slideshow; page 2 uses arrows for slides.
-      else if (e.key === "ArrowRight" && idx === 0) router.push(PAGES[1]);
+      else if (e.key === "ArrowRight" && idx === 0 && PAGES[1]) router.push(PAGES[1]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -63,7 +64,7 @@ export default function Controls() {
       <div className="dock-pages">
         {PAGES.map((p, i) => (
           <Link key={p} href={p} className={`dock-dot ${i === idx ? "on" : ""}`} aria-label={i === 0 ? "Celebration" : "Slideshow"}>
-            <span>{i === 0 ? "Celebrate" : "Slideshow"}</span>
+            <span>{i === 0 ? (counting ? "Countdown" : "Celebrate") : "Slideshow"}</span>
           </Link>
         ))}
       </div>

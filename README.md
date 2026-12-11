@@ -17,6 +17,16 @@ Every birthday site has two pages:
 1. **Celebrate:** "Happy Birthday [Name Surname]" and "Here's to [Age] years…", with balloons, bunting and confetti. Uploaded photos float inside some balloons.
 2. **Slideshow:** a fullscreen slideshow of the messages, photos and videos.
 
+**Each page has three phases.** They use midnight in the time zone of the admin who created the page:
+
+| Phase | When | What visitors see |
+|---|---|---|
+| **Countdown** | Before the celebration day | Name, age and a days/hours/minutes countdown (a live clock on the last day). Visitors can leave wishes, but the wishes stay sealed. |
+| **Celebration** | From midnight on the day, for 48 hours | The celebrate page and slideshow. Sealed wishes appear, and visitors can add more wishes and react. |
+| **Memories** | After 48 hours | Wishes are closed. Visitors can still view and react to everything, and admins can still edit. |
+
+The celebration day defaults to the next birthday. Admins can change it, and can preview the reveal, under **Customize → Countdown & reveal**.
+
 The age is worked out from the date of birth. **Visitors don't log in.** Only admins (email + password) can create, edit or delete birthdays.
 Google login is built in but switched off.
 

@@ -9,6 +9,8 @@ export type Birthday = {
   birthDate: string; // yyyy-mm-dd
   tagline: string; // "{age}" is replaced with the age
   theme: string; // see lib/themes.ts
+  celebrateOn: string; // yyyy-mm-dd: the day the page is revealed (defaults to the next birthday)
+  timezone: string; // IANA zone of the admin who created the page; phases change at its midnight
 };
 
 export type Wish = {
@@ -48,7 +50,15 @@ export function birthdayFromRow(r: any): Birthday {
   return {
     id: r.id, slug: r.slug, firstName: r.first_name, lastName: r.last_name,
     birthDate: r.birth_date, tagline: r.tagline, theme: r.theme ?? "midnight",
+    celebrateOn: r.celebrate_on ?? r.birth_date, timezone: r.timezone ?? "Africa/Johannesburg",
   };
+}
+
+/** The age they turn in the year of their celebration day. */
+export function ageOn(birthDate: string, celebrateOn: string): number {
+  const by = Number(birthDate.slice(0, 4));
+  const cy = Number(celebrateOn.slice(0, 4));
+  return by && cy ? Math.max(0, cy - by) : 0;
 }
 
 /**
