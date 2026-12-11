@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.1) | [#23](https://github.com/troinux-dev/birthdaywishes/pull/23) | Removed the personal contact email from Privacy and Terms |
 | [v0.12.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.0) | [#22](https://github.com/troinux-dev/birthdaywishes/pull/22) | **Wish Well**: new name and logo (purple, gold, blue), share image, Privacy and Terms pages for Google brand verification |
 | [v0.11.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.11.0) | [#21](https://github.com/troinux-dev/birthdaywishes/pull/21) | **Accounts**: anyone can sign up (verified email or Google) and manage only their own pages; admins see all with owners; host-independent Google switch |
 | [v0.10.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.10.4) | [#20](https://github.com/troinux-dev/birthdaywishes/pull/20) | **Bunting set C**: Baby's First, Teddy Picnic, Fairy Garden, Unicorn, Ballet, Mermaid (**20 of 44 themes**) |
@@ -36,6 +37,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.1] - 2026-12-11 · Remove the personal contact email · [PR #23](https://github.com/troinux-dev/birthdaywishes/pull/23)
+
+![Privacy page footer without a personal email](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.12.1/privacy-contact.jpg)
+
+**Fixed**
+- The Privacy and Terms pages no longer show a personal email address. `NEXT_PUBLIC_CONTACT_EMAIL` is empty, so the pages show a note that a Wish Well contact address is coming soon.
+- The privacy copy says "contact us" instead of "email us".
+
+**Database:** none.
+
+**Why it matters:** a personal address shouldn't be published. The setting is ready for a brand mailbox (for example `hello@<domain>`) once one exists.
 
 ---
 
@@ -511,6 +526,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.4...v0.11.0
 [0.10.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.10.3...v0.10.4
