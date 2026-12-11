@@ -43,29 +43,50 @@ export default function Home() {
     if (q.has("welcome")) { setWelcome(true); window.history.replaceState(null, "", window.location.pathname); }
   }, []);
 
+  const branded = isConfigured && authReady && (!session || recovery);
+  if (branded) {
+    return (
+      <main className="auth-brand">
+        <div className="ab-glow" aria-hidden />
+        <div className="ab-scroll">
+          <div className="ab-grid">
+            <section className="ab-intro">
+              <p className="ab-logo"><img src="/brand/wishwell-logo.svg" alt="" width={56} height={56} /><span>{BRAND.name}</span></p>
+              <h1>Make someone’s <span>whole day.</span></h1>
+              <p className="ab-sub">Birthday pages that friends and family fill with wishes, photos and videos. Wishes stay sealed until the big day.</p>
+              <ul className="ab-points">
+                <li><i className="c-purple" />Sealed wishes, revealed on the day</li>
+                <li><i className="c-gold" />A countdown, then a 48-hour celebration</li>
+                <li><i className="c-blue" />Guests join with a link, no account needed</li>
+              </ul>
+            </section>
+            <section className="ab-card">
+              {recovery && session ? (
+                <><h2>Choose a new password</h2><NewPasswordForm /></>
+              ) : (
+                <SignInForm heading verified={welcome} initial={welcome ? "signin" : "create"} />
+              )}
+            </section>
+          </div>
+          <footer className="site-foot">
+            <span>© {new Date().getFullYear()} {BRAND.name}</span>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </footer>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="stage home">
       <Backdrop />
       <Bunting compact />
       {session && <AccountChip />}
       <div className="home-scroll">
-        {!session && (
-          <header className="home-head">
-            <p className="brand-mark"><img src="/brand/wishwell-logo.svg" alt="" width={40} height={40} /><span>{BRAND.name}</span></p>
-            <h1>Make someone’s<br /><i>whole day.</i></h1>
-            <p className="home-sub">A fullscreen birthday page with balloons, messages, photos and videos, each with its own link.</p>
-          </header>
-        )}
-
         {!isConfigured ? (
           <div className="panel"><p className="hint">Supabase isn’t configured. Set the env vars and rebuild.</p></div>
-        ) : !authReady ? null : recovery && session ? (
-          <div className="panel narrow"><h2>Choose a new password</h2><NewPasswordForm /></div>
-        ) : !session ? (
-          <div className="panel narrow auth-panel">
-            <SignInForm heading verified={welcome} initial={welcome ? "signin" : "create"} />
-          </div>
-        ) : (
+        ) : !authReady || !session ? null : (
           <Dashboard userId={session.user.id} isAdmin={isAdmin} welcome={welcome}
             name={(session.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? ""} />
         )}

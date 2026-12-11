@@ -86,14 +86,19 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
   const [info, setInfo] = useState<string | null>(null);
   const [unverified, setUnverified] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [emailChosen, setEmailChosen] = useState(false);
 
   const canCreate = settings?.signUp !== false;
   const creating = tab === "create" && canCreate;
 
+  // Email fields stay tucked away behind "Continue with email" unless Google is off (then email is the only way).
+  const emailOpen = emailChosen || settings?.google === false || unverified;
+  const switchMode = (t: "signin" | "create") => { setTab(t); setMsg(null); setInfo(null); setUnverified(false); };
+
   if (sentTo) return <CheckInbox email={sentTo} onRestart={() => { setSentTo(null); setTab("create"); }} />;
 
   return (
-    <div>
+    <div className="auth-ui">
       {heading && (
         <>
           <h2>{verified ? "Email verified" : creating ? "Create your account" : "Welcome back"}</h2>
@@ -102,13 +107,6 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
             : "Sign in to make and manage your birthday pages."}</p>
         </>
       )}
-      {canCreate && (
-        <div className="auth-tabs" role="tablist" aria-label="Account">
-          <button type="button" role="tab" aria-selected={creating} onClick={() => { setTab("create"); setMsg(null); setInfo(null); setUnverified(false); }}>Create account</button>
-          <button type="button" role="tab" aria-selected={!creating} onClick={() => { setTab("signin"); setMsg(null); setInfo(null); }}>Sign in</button>
-        </div>
-      )}
-
       {settings?.google && (
         <>
           <button
@@ -121,10 +119,28 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
           >
             {GOOGLE_ICON}Continue with Google
           </button>
-          <div className="divider"><span>or with email</span></div>
+          {emailOpen && <div className="divider"><span>or with email</span></div>}
         </>
       )}
 
+      {!emailOpen ? (
+        <>
+          <button type="button" className="email-btn" onClick={() => setEmailChosen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
+            Continue with email
+          </button>
+          {msg && <p className="errors">{msg}</p>}
+          {info && <p className="notice-ok">{info}</p>}
+          <p className="auth-note center">By continuing, you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+        </>
+      ) : (
+      <>
+      {canCreate && (
+        <div className="auth-tabs" role="tablist" aria-label="Account">
+          <button type="button" role="tab" aria-selected={creating} onClick={() => switchMode("create")}>Create account</button>
+          <button type="button" role="tab" aria-selected={!creating} onClick={() => switchMode("signin")}>Sign in</button>
+        </div>
+      )}
       <form
         className="auth-form"
         onSubmit={async (e) => {
@@ -195,6 +211,14 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
           >Forgot password?</button>
         )}
       </form>
+      </>
+      )}
+      {!emailOpen && canCreate && (
+        <p className="auth-switch">
+          {creating ? <>Already have an account? <button type="button" className="link-btn inline" onClick={() => switchMode("signin")}>Sign in</button></>
+            : <>New here? <button type="button" className="link-btn inline" onClick={() => switchMode("create")}>Create an account</button></>}
+        </p>
+      )}
     </div>
   );
 }
@@ -230,11 +254,10 @@ function CheckInbox({ email, onRestart }: { email: string; onRestart: () => void
   const gmail = /@(gmail|googlemail)\.com$/i.test(email);
   return (
     <div className="inbox">
-      <svg className="inbox-art" viewBox="0 0 120 100" aria-hidden>
-        <rect x="6" y="20" width="108" height="74" rx="10" fill="#ffe3ec" stroke="#241a3a" strokeWidth="5" />
-        <path d="M8 26 L60 64 L112 26" fill="none" stroke="#241a3a" strokeWidth="5" strokeLinejoin="round" />
-        <circle cx="92" cy="22" r="18" fill="#ff5d8f" stroke="#241a3a" strokeWidth="5" />
-        <path d="M84 22 l6 6 l11 -12" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <svg className="inbox-art" viewBox="0 0 120 100" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="8" y="22" width="104" height="70" rx="12" stroke="#9B6BFF" strokeWidth="6" />
+        <path d="M12 28 L60 62 L108 28" stroke="#4DA3FF" strokeWidth="6" />
+        <path d="M60 4 l4.7 9.5 10.5 1.5 -7.6 7.4 1.8 10.4 -9.4 -4.9 -9.4 4.9 1.8 -10.4 -7.6 -7.4 10.5 -1.5 z" stroke="#FFC94A" strokeWidth="5" fill="#000" />
       </svg>
       <h2>Check your inbox</h2>
       <p>We sent a verification link to<br /><strong>{email}</strong></p>
