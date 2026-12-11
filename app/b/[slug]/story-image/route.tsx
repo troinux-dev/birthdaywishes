@@ -1,7 +1,17 @@
 import { ImageResponse } from "next/og";
 import { fetchBirthday, ogFonts } from "@/lib/server";
 import { themeById } from "@/lib/themes";
-import { SITE_DOMAIN } from "@/lib/site";
+import { ROOT_DOMAIN, SITE_DOMAIN } from "@/lib/site";
+import QRCode from "qrcode";
+
+/** The QR code as one SVG path (dark modules), sized to `px` with a 2-module quiet zone. */
+function qrPath(text: string) {
+  const { modules } = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const n = modules.size;
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (modules.get(x, y)) d += `M${x + 2} ${y + 2}h1v1h-1z`;
+  return { d, size: n + 4 };
+}
 
 export const revalidate = 300;
 
@@ -14,9 +24,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const cartoon = t.og.font === "cartoon";
   const counting = b.phase === "countdown";
   const host = SITE_DOMAIN || "wishwellhq.vercel.app";
+  const pageUrl = ROOT_DOMAIN ? `https://${b.slug}.${ROOT_DOMAIN}` : `https://${host}/b/${b.slug}`; // same as the share link
+  const qr = qrPath(pageUrl);
   const kicker = counting ? (b.daysLeft <= 1 ? "Tomorrow we celebrate" : `${b.daysLeft} days to go`) : b.phase === "memories" ? "Birthday memories" : "Today we celebrate";
   const balloons = [
-    { x: 40, y: 1300, s: 190 }, { x: 230, y: 1440, s: 150 }, { x: 800, y: 1290, s: 200 }, { x: 650, y: 1450, s: 140 },
+    { x: 30, y: 1600, s: 170 }, { x: 200, y: 1720, s: 120 }, { x: 860, y: 1590, s: 180 }, { x: 740, y: 1730, s: 110 },
   ];
   return new ImageResponse(
     (
@@ -38,10 +50,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         <div style={{ display: "flex", lineHeight: 1, color: t.og.title, textShadow: t.og.titleShadow,
           ...(cartoon ? { fontFamily: "Luckiest Guy", fontSize: 150 } : { fontFamily: "Fraunces", fontStyle: "italic" as const, fontWeight: 800, fontSize: 160 }) }}>Birthday</div>
         <div style={{ display: "flex", marginTop: 40, fontFamily: cartoon ? "Luckiest Guy" : "Fraunces", fontWeight: 600, fontSize: 96 }}>{b.firstName}</div>
-        <div style={{ display: "flex", marginTop: 70, padding: "26px 48px", borderRadius: 999, background: "rgba(255,255,255,0.94)", color: "#1b1340", fontFamily: "DM Sans", fontWeight: 700, fontSize: 40 }}>
+        <div style={{ display: "flex", marginTop: 60, padding: "22px 44px", borderRadius: 999, background: "rgba(255,255,255,0.94)", color: "#1b1340", fontFamily: "DM Sans", fontWeight: 700, fontSize: 38 }}>
           {counting ? "Add your wish · it’s a surprise!" : b.phase === "memories" ? "See the wishes, photos and videos" : "Add your birthday wish today"}
         </div>
-        <div style={{ display: "flex", marginTop: 28, fontFamily: "DM Sans", fontSize: 30, opacity: 0.85 }}>Tap the link · {host}</div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 44, padding: 26, borderRadius: 40, background: "#ffffff", boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }}>
+          <svg width="330" height="330" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges">
+            <rect width={qr.size} height={qr.size} fill="#ffffff" />
+            <path d={qr.d} fill="#1b1340" />
+          </svg>
+          <div style={{ display: "flex", marginTop: 14, fontFamily: "DM Sans", fontWeight: 700, fontSize: 30, color: "#1b1340" }}>Scan to {counting || b.phase === "celebration" ? "add your wish" : "open the page"}</div>
+        </div>
+        <div style={{ display: "flex", marginTop: 22, fontFamily: "DM Sans", fontSize: 28, opacity: 0.85 }}>{host}</div>
       </div>
     ),
     { width: 1080, height: 1920, fonts: await ogFonts(), headers: { "cache-control": "public, max-age=300" } }
