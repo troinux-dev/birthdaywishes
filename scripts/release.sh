@@ -5,7 +5,8 @@
 #   scripts/release.sh --backfill    also release every older CHANGELOG version that has no release yet,
 #                                    each at its own merge commit (found from the "(#N)" PR number)
 #
-# Safe to re-run: versions that already have a release are skipped.
+# Safe to re-run: an existing release is left alone, except that its notes are refreshed
+# when its CHANGELOG.md entry has changed since (for example, a screenshot added later).
 # Needs: git history (fetch-depth 0), the GitHub CLI with a token that can write contents (GH_TOKEN),
 #        and GITHUB_REPOSITORY (set automatically in Actions). DRY_RUN=1 prints instead of creating.
 set -euo pipefail
@@ -57,12 +58,23 @@ commit_for() {
 
 release() { # version sha latest(true|false)
   local version="$1" sha="$2" latest="$3" tag="v$1" heading title notes
-  if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then note "$tag already released, skipping"; return; fi
   heading="$(heading_for "$version")"
   [[ -n "$heading" ]] || fail "CHANGELOG.md has no entry for [$version]. Add one (see the PR template) and re-run this workflow."
-  [[ -n "$sha" ]] || fail "Couldn't find the merge commit for $tag."
   title="$(title_for "$heading")"
   notes="$(mktemp)"; notes_for "$heading" > "$notes"
+  local existing
+  if existing="$(gh api "repos/$REPO/releases/tags/$tag" --jq .body 2>/dev/null)"; then
+    if [[ "$existing" == "$(cat "$notes")" ]]; then
+      note "$tag already released, notes up to date"
+    elif [[ "${DRY_RUN:-}" == 1 ]]; then
+      echo "── would refresh the notes of $tag"
+    else
+      gh release edit "$tag" --repo "$REPO" --notes-file "$notes" >/dev/null
+      note "Refreshed the notes of $tag from CHANGELOG.md"
+    fi
+    return
+  fi
+  [[ -n "$sha" ]] || fail "Couldn't find the merge commit for $tag."
   if [[ "${DRY_RUN:-}" == 1 ]]; then
     echo "── would release $tag at ${sha:0:7} (latest=$latest): $title"; sed 's/^/   │ /' "$notes"; return
   fi
