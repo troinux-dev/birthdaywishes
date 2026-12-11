@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.12.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.4) | [#26](https://github.com/troinux-dev/birthdaywishes/pull/26) | **Google popup sign-in**: Google's screen shows the site, not the Supabase address; falls back to redirect |
 | [v0.12.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.3) | [#25](https://github.com/troinux-dev/birthdaywishes/pull/25) | **Logo launch**: the star spins, blasts off like a rocket and lands back in the well on page load |
 | [v0.12.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.2) | [#24](https://github.com/troinux-dev/birthdaywishes/pull/24) | **Branded sign-in**: Wish Well look; email fields hidden behind “Continue with email” |
 | [v0.12.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.12.1) | [#23](https://github.com/troinux-dev/birthdaywishes/pull/23) | Removed the personal contact email from Privacy and Terms |
@@ -39,6 +40,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.12.4] - 2026-12-11 · Google sign-in without the Supabase address · [PR #26](https://github.com/troinux-dev/birthdaywishes/pull/26)
+
+![The sign-in card with Google's own Continue with Google button](https://raw.githubusercontent.com/troinux-dev/birthdaywishes/main/docs/screenshots/v0.12.4/google-popup-button.jpg)
+
+**Changed**
+- **Continue with Google now uses Google's own sign-in popup**, which runs on this site's address. The Google screen no longer says "continue to viwuuyrcbmnqbzfysjgq.supabase.co". It shows the site's address, or **Wish Well** once the brand is verified.
+- Google hands the app an ID token, and Supabase checks it with a one-time code (nonce) before signing the person in. Accounts are unchanged, so the same Gmail is still the same account.
+- If Google's script can't load (blocked or offline), the button falls back to the previous redirect sign-in.
+- The Client ID (a public value) is in `.env.production` as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, so it moves with the app to any host.
+
+**Database:** none.
+
+**Why it matters:** people see a familiar Google popup tied to the site they're on, not an unfamiliar Supabase address. That builds trust at sign-up.
 
 ---
 
@@ -568,6 +585,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.12.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.3...v0.12.4
 [0.12.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.12.0...v0.12.1

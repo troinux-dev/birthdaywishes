@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { authSettings, isConfigured, supabase, type AuthSettings } from "@/lib/supabase";
+import GoogleButton from "./GoogleButton";
 
 type Ctx = { session: Session | null; isAdmin: boolean; authReady: boolean; recovery: boolean; clearRecovery: () => void };
 const AuthCtx = createContext<Ctx>({ session: null, isAdmin: false, authReady: false, recovery: false, clearRecovery: () => {} });
@@ -93,6 +94,7 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
 
   // Email fields stay tucked away behind "Continue with email" unless Google is off (then email is the only way).
   const emailOpen = emailChosen || settings?.google === false || unverified;
+  const onGoogleError = useCallback((m: string) => setMsg(friendly(m)), []);
   const switchMode = (t: "signin" | "create") => { setTab(t); setMsg(null); setInfo(null); setUnverified(false); };
 
   if (sentTo) return <CheckInbox email={sentTo} onRestart={() => { setSentTo(null); setTab("create"); }} />;
@@ -109,16 +111,7 @@ export function SignInForm({ initial = "signin", heading = false, verified = fal
       )}
       {settings?.google && (
         <>
-          <button
-            type="button"
-            className="google-btn"
-            onClick={async () => {
-              const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: home() } });
-              if (error) setMsg(friendly(error.message));
-            }}
-          >
-            {GOOGLE_ICON}Continue with Google
-          </button>
+          <GoogleButton icon={GOOGLE_ICON} redirectTo={home()} onError={onGoogleError} />
           {emailOpen && <div className="divider"><span>or with email</span></div>}
         </>
       )}
