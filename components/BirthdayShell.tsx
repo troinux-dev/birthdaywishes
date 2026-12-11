@@ -44,10 +44,12 @@ function Inner({ status, error, children }: { status: string; error: string | nu
         <Backdrop />
         <div className="notice-card">
           <p className="kicker">{status === "not-found" ? "Hmm" : "Something went wrong"}</p>
-          <h1>{status === "not-found" ? "We couldn’t find this birthday" : "Couldn’t load this page"}</h1>
-          <p>{status === "not-found" ? "The link may be mistyped or cut short. Check the link you were sent, or try it again." : error}</p>
+          <h1>{status === "not-found" ? "Couldn’t find this Wish Well page" : "Couldn’t load this page"}</h1>
+          {status === "error" && <p>{error}</p>}
+          <p className="notice-try">
+            <button type="button" className="notice-retry" onClick={() => window.location.reload()}>Try the link again</button> or
+          </p>
           <div className="notice-actions">
-            <button type="button" className="notice-retry" onClick={() => window.location.reload()}>Try the link again</button>
             <a className="notice-start" href={`${siteOrigin()}/?start=1`}>
               <span className="start-own-logo" aria-hidden><LogoMark size={26} /></span>Start your own Wish Well
             </a>
