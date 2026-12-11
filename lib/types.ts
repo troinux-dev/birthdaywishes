@@ -18,7 +18,17 @@ export type Wish = {
   color: WishColor;
   createdAt: string;
   hidden: boolean;
+  hearts: number;
+  claps: number;
+  cakes: number;
 };
+
+export const REACTIONS = [
+  { kind: "heart", emoji: "❤️", label: "Love", field: "hearts" },
+  { kind: "clap", emoji: "👏", label: "Applause", field: "claps" },
+  { kind: "cake", emoji: "🎂", label: "Happy birthday", field: "cakes" },
+] as const;
+export type ReactionKind = (typeof REACTIONS)[number]["kind"];
 
 export type MediaView = {
   id: string;

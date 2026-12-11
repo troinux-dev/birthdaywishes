@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useBirthday, type MediaView } from "@/components/BirthdayProvider";
 import { Backdrop } from "@/components/Decor";
 import WishComposer from "@/components/WishComposer";
+import ReactionBar from "@/components/ReactionBar";
 import type { Wish } from "@/lib/types";
 
 const SLIDE_MS = 7000; // how long a photo or message stays up
@@ -16,6 +17,7 @@ export default function SlideshowPage() {
   const [paused, setPaused] = useState(false);
   const [composing, setComposing] = useState(false);
   const [jumpToNewest, setJumpToNewest] = useState(false);
+  const [touched, setTouched] = useState(0); // restarts the slide timer after someone reacts
   const visibleWishes = useMemo(() => wishes.filter((w) => !w.hidden), [wishes]);
 
   // Alternate photos/videos and messages.
@@ -67,7 +69,7 @@ export default function SlideshowPage() {
     const t = setTimeout(next, SLIDE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, paused, composing, count, slide]);
+  }, [idx, paused, composing, count, slide?.type === "wish" ? slide.w.id : slide?.type === "media" ? slide.m.id : "", touched]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -111,10 +113,13 @@ export default function SlideshowPage() {
               {slide.m.caption && <p className="slide-caption">{slide.m.caption}</p>}
             </>
           ) : (
-            <div className={`slide-wish w-${slide.w.color}`}>
-              <span className="quote">“</span>
-              <p>{slide.w.text}</p>
-              <footer>— {slide.w.from || "With love"}</footer>
+            <div className="slide-wish-wrap">
+              <div className={`slide-wish w-${slide.w.color}`}>
+                <span className="quote">“</span>
+                <p>{slide.w.text}</p>
+                <footer>— {slide.w.from || "With love"}</footer>
+              </div>
+              <ReactionBar wish={slide.w} onReact={() => setTouched((t) => t + 1)} />
             </div>
           )}
         </div>
