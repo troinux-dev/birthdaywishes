@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.16.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.7) | [#43](https://github.com/troinux-dev/birthdaywishes/pull/43) | **Fix**: celebration-day “Happy Birthday” was broken on every theme (admin .ch class collision); incident documented |
 | [v0.16.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.6) | [#42](https://github.com/troinux-dev/birthdaywishes/pull/42) | **Not-found everywhere**: every broken or mangled link shows “Couldn’t find this Wish Well page” (no default 404 or 500) |
 | [v0.16.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.5) | [#41](https://github.com/troinux-dev/birthdaywishes/pull/41) | Not-found page: “Couldn’t find this Wish Well page. Try the link again or [Start your own Wish Well]” |
 | [v0.16.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.4) | [#40](https://github.com/troinux-dev/birthdaywishes/pull/40) | Not-found page: Try the link again or Start your own Wish Well (no example link) |
@@ -58,6 +59,24 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
 
 ---
+
+## [0.16.7] - 2026-12-14 · Fix: full "Happy Birthday" on the celebration day · [PR #43](https://github.com/troinux-dev/birthdaywishes/pull/43)
+
+### Fixed
+- **On the celebration day, "Happy Birthday" showed only a few scattered letters** (e.g. "H", "aB", "p") on every theme and screen size. It was a CSS class-name collision introduced in v0.14.0: the admin chart container used the class `.ch` (`width: 100%; min-height: 220px`), the same class the celebration headline uses for each animated letter. Every letter was stretched to full width and 220 px tall, so they spread out and fell off screen.
+- The admin chart classes are renamed to `.adm-chart` and `.adm-chart-tip`. The celebration headline is whole again; admin charts are unchanged.
+
+### Added
+- **Incident write-up:** [docs/incidents/2026-12-14-celebration-happy-birthday-broken.md](docs/incidents/2026-12-14-celebration-happy-birthday-broken.md) (cause, why it was missed, fix, prevention).
+- **Celebration audit:** `scripts/celebration-audit.py` checks every letter of "Happy Birthday" plus the name, tagline and slideshow button across 53 themes × 7 screen sizes.
+
+### Results
+- Before: **371 of 371** celebration renders broken. After: **0 of 371**.
+
+### Database
+- None. No data was affected.
+
+![Before and after](docs/images/v0.16.7/before-after.jpg)
 
 ## [0.16.6] - 2026-12-12 · Wish Well not-found page for every broken link · [PR #42](https://github.com/troinux-dev/birthdaywishes/pull/42)
 
@@ -869,6 +888,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.16.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.4...v0.16.5
 [0.16.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.3...v0.16.4

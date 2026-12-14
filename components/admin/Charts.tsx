@@ -42,7 +42,7 @@ function Tooltip({ tip, w }: { tip: Tip; w: number }) {
   if (!tip) return null;
   const left = Math.min(Math.max(tip.x - 80, 0), Math.max(0, w - 160));
   return (
-    <div className="ch-tip" style={{ left, top: Math.max(0, tip.y - 12) }} role="status">
+    <div className="adm-chart-tip" style={{ left, top: Math.max(0, tip.y - 12) }} role="status">
       <small>{tip.title}</small>
       {tip.lines.map((l, i) => <b key={i}>{l.color && <i style={{ background: l.color }} />}{l.text}</b>)}
     </div>
@@ -66,7 +66,7 @@ export function BarChart({ data, unit, color, noun, height = 220 }: {
     lines: [{ text: `${data[hi].n} ${data[hi].n === 1 ? noun[0] : noun[1]}` }],
   };
   return (
-    <div className="ch" ref={ref} onMouseLeave={() => setHi(null)}>
+    <div className="adm-chart" ref={ref} onMouseLeave={() => setHi(null)}>
       {w > 0 && (
         <svg width={w} height={height} role="img" aria-label={`${noun[1]} per ${unit}`}>
           {ticks.map((v) => (
@@ -115,7 +115,7 @@ export function LineChart({ labels, unit, series, noun, height = 220 }: {
     lines: series.map((s) => ({ color: s.color, text: `${s.values[hi]} ${s.name.toLowerCase()}` })),
   };
   return (
-    <div className="ch" ref={ref} onMouseLeave={() => setHi(null)}>
+    <div className="adm-chart" ref={ref} onMouseLeave={() => setHi(null)}>
       {w > 0 && n > 0 && (
         <svg width={w} height={height} role="img" aria-label={`${series.map((s) => s.name).join(" and ")} ${noun} over time`}
           onMouseMove={(e) => {

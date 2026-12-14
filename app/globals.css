@@ -1799,15 +1799,15 @@ body:has(.adm) { background: #000; }
   border: 1px dashed rgba(196, 138, 18, 0.4); background: repeating-linear-gradient(135deg, rgba(196, 138, 18, 0.05) 0 8px, transparent 8px 16px);
 }
 .adm-empty-chart p { max-width: 340px; color: rgba(255, 255, 255, 0.7); font-size: 0.86rem; line-height: 1.5; margin: 0; }
-.ch { position: relative; width: 100%; min-height: 220px; touch-action: pan-y; }
-.ch svg { display: block; font-family: var(--sans); }
-.ch-tip {
+.adm-chart { position: relative; width: 100%; min-height: 220px; touch-action: pan-y; }
+.adm-chart svg { display: block; font-family: var(--sans); }
+.adm-chart-tip {
   position: absolute; width: 160px; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; pointer-events: none;
   background: #1c1c22; border: 1px solid rgba(255, 255, 255, 0.15); display: flex; flex-direction: column; gap: 2px;
 }
-.ch-tip small { font-size: 0.72rem; color: rgba(255, 255, 255, 0.6); }
-.ch-tip b { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
-.ch-tip i { width: 8px; height: 8px; border-radius: 50%; }
+.adm-chart-tip small { font-size: 0.72rem; color: rgba(255, 255, 255, 0.6); }
+.adm-chart-tip b { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+.adm-chart-tip i { width: 8px; height: 8px; border-radius: 50%; }
 .adm-table-wrap { overflow-x: auto; margin: 0 -8px; }
 .adm-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: rgba(255, 255, 255, 0.88); }
 .adm-table th { padding: 10px 8px; text-align: left; font-weight: 600; font-size: 0.74rem; color: rgba(255, 255, 255, 0.6); white-space: nowrap; }
