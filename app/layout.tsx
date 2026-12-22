@@ -10,7 +10,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import Confetti from "@/components/Confetti";
 import { BRAND } from "@/lib/brand";
-import { SITE_URL } from "@/lib/site";
+import { IS_PREVIEW, SITE_URL } from "@/lib/site";
 
 /** Share links use whatever address the app is served from (Vercel today, Hostinger next). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
   applicationName: BRAND.name,
   openGraph: { siteName: BRAND.name, title: BRAND.name, description: BRAND.description, type: "website" },
   twitter: { card: "summary_large_image", title: BRAND.name, description: BRAND.description },
+  // Dev and preview builds stay out of search results.
+  ...(IS_PREVIEW ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -40,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           {children}
           <Confetti />
+          {IS_PREVIEW && <span className="dev-badge" title="Dev build. It shares the live database, so test with test pages.">Dev</span>}
         </AuthProvider>
       </body>
     </html>

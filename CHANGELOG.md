@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.1) | [#44](https://github.com/troinux-dev/birthdaywishes/pull/44) | **Dev only**: `dev` branch, checks and pre-releases on dev; dev preview keeps links on its own address |
 | [v0.16.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.7) | [#43](https://github.com/troinux-dev/birthdaywishes/pull/43) | **Fix**: celebration-day “Happy Birthday” was broken on every theme (admin .ch class collision); incident documented |
 | [v0.16.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.6) | [#42](https://github.com/troinux-dev/birthdaywishes/pull/42) | **Not-found everywhere**: every broken or mangled link shows “Couldn’t find this Wish Well page” (no default 404 or 500) |
 | [v0.16.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.5) | [#41](https://github.com/troinux-dev/birthdaywishes/pull/41) | Not-found page: “Couldn’t find this Wish Well page. Try the link again or [Start your own Wish Well]” |
@@ -57,6 +58,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.1] - 2026-12-23 · Dev branch and dev-only deploys · [PR #44](https://github.com/troinux-dev/birthdaywishes/pull/44)
+
+**Dev only, not in production.** Sets up the `dev` branch so the v0.17.0 menu work can be built and tested without touching production.
+
+- **`dev` branch**: feature branches merge into `dev`; `dev` merges into `main` in one release PR once approved. Process in [docs/process/branching-and-deploys.md](docs/process/branching-and-deploys.md).
+- **Checks on dev**: the **Changelog** check now also runs on PRs into `dev` (versions `0.x.y-dev.N`).
+- **Pre-releases**: merging into `dev` publishes a GitHub pre-release (never marked latest). The Release action refuses a `-dev` version on `main`.
+- **Dev preview stays on dev**: on Vercel preview builds, share links, sign-in, email links and “Start your own Wish Well” use the preview's own address, not production. Old-address forwarding and birthday subdomains are off on previews.
+- **Easy to tell apart**: a pink “Dev” tag on every page, and previews aren't indexed by search engines.
+
+**Database:** none.
+
+**Why it matters:** production keeps running v0.16.7 while the new menu, calendar and reminders are built and tested on dev.
 
 ---
 
@@ -888,6 +905,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.7...v0.17.0-dev.1
 [0.16.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.4...v0.16.5
