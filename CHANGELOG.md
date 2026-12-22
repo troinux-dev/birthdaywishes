@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.2) | [#45](https://github.com/troinux-dev/birthdaywishes/pull/45) | **Dev only**: separate dev copy, wishwell-dev.vercel.app + its own Supabase project; production database protected from non-main builds |
 | [v0.17.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.1) | [#44](https://github.com/troinux-dev/birthdaywishes/pull/44) | **Dev only**: `dev` branch, checks and pre-releases on dev; dev preview keeps links on its own address |
 | [v0.16.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.7) | [#43](https://github.com/troinux-dev/birthdaywishes/pull/43) | **Fix**: celebration-day “Happy Birthday” was broken on every theme (admin .ch class collision); incident documented |
 | [v0.16.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.6) | [#42](https://github.com/troinux-dev/birthdaywishes/pull/42) | **Not-found everywhere**: every broken or mangled link shows “Couldn’t find this Wish Well page” (no default 404 or 500) |
@@ -58,6 +59,21 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.2] - 2026-12-23 · Dev environment: own database and address · [PR #45](https://github.com/troinux-dev/birthdaywishes/pull/45)
+
+**Dev only, not in production.** Dev is now a fully separate copy of Wish Well.
+
+- **Own database:** a new Supabase project, `wishwell-dev` (eu-west-1), built from `supabase/schema.sql`. Accounts, pages and photos made on dev never touch production.
+- **Own address:** https://wishwell-dev.vercel.app (its own Vercel project, deploying the `dev` branch). `NEXT_PUBLIC_APP_ENV=dev` turns on the “Dev” tag and `noindex`, and switches off old-address forwarding and subdomains.
+- **Safety catch:** a Vercel build of any branch other than `main` refuses production's database.
+- **Setup guide:** [docs/process/environments.md](docs/process/environments.md) lists the one-time Vercel, Supabase and Google settings.
+
+**Database:** dev project only. Full schema plus the new v0.17.0 tables: `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders`, `reminder_log`, and the functions `remind_me` and `forget_me`. All with row-level security: people see only their own rows, and guests' reminder sign-ups are reachable only through the functions. Production's database is unchanged until v0.17.0 is released.
+
+**Why it matters:** the new menu, Calendar and reminders can be tested end to end, including sign-up and database changes, with no risk to real pages.
 
 ---
 
@@ -905,6 +921,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.1...v0.17.0-dev.2
 [0.17.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.7...v0.17.0-dev.1
 [0.16.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.5...v0.16.6

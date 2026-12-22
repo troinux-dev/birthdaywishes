@@ -5,7 +5,7 @@ Wish Well has two long-lived branches. `main` is production. `dev` is where new 
 | Branch | Deploys to | Version | Release |
 |---|---|---|---|
 | `main` | Production, https://wishwellhq.vercel.app | `0.x.y` | A GitHub Release, marked latest |
-| `dev` | Vercel's dev preview (the `dev` branch address in the Vercel project) | `0.x.y-dev.N` | A GitHub **pre-release**, never marked latest |
+| `dev` | The dev Vercel project, https://wishwell-dev.vercel.app, with its own Supabase project | `0.x.y-dev.N` | A GitHub **pre-release**, never marked latest |
 | `feature/*` | A Vercel preview per pull request | — | none |
 
 ```mermaid
@@ -34,24 +34,26 @@ flowchart LR
 
 ## Database changes
 
-Dev and production share one Supabase project, so on dev:
+Dev and production have **separate Supabase projects** (see [environments.md](environments.md)):
 
-- Changes must be **additive**: new tables, new columns with defaults, new functions. Nothing that changes how production pages behave today.
-- Each change is applied to Supabase **before** the code that needs it is merged, and added to `supabase/schema.sql`.
-- Use test pages on dev. Anything created there is real data in the shared database.
+| | Supabase project | Used by |
+|---|---|---|
+| Production | `viwuuyrcbmnqbzfysjgq` | https://wishwellhq.vercel.app |
+| Dev | `wishwell-dev` · `ywwyfbhryyoomgwxqber` | https://wishwell-dev.vercel.app |
 
-## What makes the dev preview safe
+- A database change is applied to the **dev** project first, with the feature PR into `dev`, and added to `supabase/schema.sql`.
+- It reaches the **production** project only in the release step: applied there **before** the release PR from `dev` merges into `main`.
+- `supabase/schema.sql` always builds the whole database from empty, so a fresh dev project can be rebuilt from it.
+- Dev data is test data. Nothing on dev touches production pages, accounts or photos.
 
-- **Links stay on dev.** On a Vercel preview build, the app uses the preview's own address for share links, sign-in, email links and "Start your own Wish Well", instead of the production address. Nothing on dev sends people to production. (`lib/site.ts`, `IS_PREVIEW`)
+## What keeps dev and previews apart from production
+
+- **Own database and logins.** The dev project points at the dev Supabase project, so accounts, pages and photos made on dev never appear in production.
+- **Links stay on dev.** The dev project's main address is wishwell-dev.vercel.app, and pull-request previews use their own address, for share links, sign-in, email links and "Start your own Wish Well". Nothing on dev sends people to production. (`lib/site.ts`)
 - **A pink "Dev" tag** shows at the top of every page.
 - **Not indexed:** preview builds tell search engines not to index them.
 - **No old-address forwarding and no birthday subdomains** on previews.
 
-## One-time setup for the dev address (owner)
+## Setting up the dev environment
 
-So that sign-in works on the dev preview, add its address in two places:
-
-1. **Supabase → Authentication → URL configuration → Redirect URLs:** add `https://<dev preview address>/**`.
-2. **Google Cloud → Credentials → the OAuth client → Authorised JavaScript origins:** add `https://<dev preview address>`.
-
-Until then, Google sign-in on dev falls back to the redirect flow, and email links may return to the production address.
+The one-time steps (Vercel settings, Supabase sign-in addresses, Google) are in [environments.md](environments.md).

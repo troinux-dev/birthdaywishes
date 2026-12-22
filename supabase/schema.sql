@@ -1066,3 +1066,114 @@ begin
 end $$;
 revoke execute on function public.admin_accounts() from public, anon;
 grant execute on function public.admin_accounts() to authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.17.0 · Calendar, Alerts and reminders (built on dev first)
+-- Everything here is new: nothing changes how today's pages behave.
+-- ─────────────────────────────────────────────────────────────
+
+-- Friends' and family birthdays you save, with your own reminder schedule for each (null = account default).
+create table if not exists public.saved_birthdays (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  first_name text not null check (length(btrim(first_name)) between 1 and 60),
+  last_name text not null default '' check (length(last_name) <= 60),
+  birth_month int not null check (birth_month between 1 and 12),
+  birth_day int not null check (birth_day between 1 and 31),
+  birth_year int check (birth_year between 1900 and 2100),
+  relation text not null default '' check (length(relation) <= 40),
+  remind_days int[] check (remind_days is null or remind_days <@ array[30, 10, 5, 1, 0]),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists saved_birthdays_owner_idx on public.saved_birthdays (owner_id, birth_month, birth_day);
+create unique index if not exists saved_birthdays_once on public.saved_birthdays (owner_id, lower(first_name), lower(last_name), birth_month, birth_day);
+alter table public.saved_birthdays enable row level security;
+revoke all on table public.saved_birthdays from anon;
+grant select, insert, update, delete on table public.saved_birthdays to authenticated;
+drop policy if exists "saved own" on public.saved_birthdays;
+create policy "saved own" on public.saved_birthdays for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+
+-- Account-wide notification defaults (Account › Notifications). No row = the defaults below.
+create table if not exists public.notification_prefs (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  remind_days int[] not null default '{30,10,5}' check (remind_days <@ array[30, 10, 5, 1, 0]),
+  wishes text not null default 'daily' check (wishes in ('instant', 'daily', 'off')),
+  channels text[] not null default '{app,email}' check (channels <@ array['app', 'email', 'calendar']),
+  send_hour int not null default 9 check (send_hour between 0 and 23),
+  timezone text not null default 'UTC',
+  updated_at timestamptz not null default now()
+);
+alter table public.notification_prefs enable row level security;
+revoke all on table public.notification_prefs from anon;
+grant select, insert, update, delete on table public.notification_prefs to authenticated;
+drop policy if exists "prefs own" on public.notification_prefs;
+create policy "prefs own" on public.notification_prefs for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Per-page schedule (Alerts › Per page). Null columns = use the account default.
+create table if not exists public.page_alert_prefs (
+  birthday_id uuid primary key references public.birthdays(id) on delete cascade,
+  remind_days int[] check (remind_days is null or remind_days <@ array[30, 10, 5, 1, 0]),
+  wishes text check (wishes in ('instant', 'daily', 'off')),
+  updated_at timestamptz not null default now()
+);
+alter table public.page_alert_prefs enable row level security;
+revoke all on table public.page_alert_prefs from anon;
+grant select, insert, update, delete on table public.page_alert_prefs to authenticated;
+drop policy if exists "page prefs owner" on public.page_alert_prefs;
+create policy "page prefs owner" on public.page_alert_prefs for all to authenticated
+  using (exists (select 1 from public.birthdays b where b.id = birthday_id and b.owner_id = (select auth.uid())))
+  with check (exists (select 1 from public.birthdays b where b.id = birthday_id and b.owner_id = (select auth.uid())));
+
+-- Guests' "Remind me" (browser notifications, no login): one when wishes open, one when Memories begin.
+-- Only the functions below and the server job touch it.
+create table if not exists public.guest_reminders (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  endpoint text not null check (endpoint ~ '^https://' and length(endpoint) <= 1000),
+  p256dh text not null check (length(p256dh) <= 200),
+  auth text not null check (length(auth) <= 100),
+  created_at timestamptz not null default now(),
+  sent_open_at timestamptz,
+  sent_memories_at timestamptz,
+  unique (birthday_id, endpoint)
+);
+alter table public.guest_reminders enable row level security;   -- no policies: functions only
+revoke all on table public.guest_reminders from anon, authenticated;
+
+create or replace function public.remind_me(p_slug text, p_endpoint text, p_p256dh text, p_auth text)
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare bid uuid; ends timestamptz;
+begin
+  select b.id, (b.celebrate_on::timestamp at time zone b.timezone) + interval '48 hours' into bid, ends
+  from public.birthdays b where b.slug = lower(p_slug) and b.moderation <> 'hidden';
+  if bid is null then return 'missing'; end if;
+  if now() >= ends then return 'closed'; end if;   -- Memories already began: nothing left to remind about
+  if (select count(*) from public.guest_reminders where birthday_id = bid) >= 2000 then return 'limit'; end if;
+  insert into public.guest_reminders (birthday_id, endpoint, p256dh, auth) values (bid, p_endpoint, p_p256dh, p_auth)
+  on conflict (birthday_id, endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth;
+  return 'ok';
+end $$;
+revoke execute on function public.remind_me(text, text, text, text) from public;
+grant execute on function public.remind_me(text, text, text, text) to anon, authenticated;
+
+create or replace function public.forget_me(p_slug text, p_endpoint text)
+returns void language sql volatile security definer set search_path = public as $$
+  delete from public.guest_reminders g using public.birthdays b
+  where g.birthday_id = b.id and b.slug = lower(p_slug) and g.endpoint = p_endpoint;
+$$;
+revoke execute on function public.forget_me(text, text) from public;
+grant execute on function public.forget_me(text, text) to anon, authenticated;
+
+-- What the reminder job has already sent, so a re-run never sends twice. Server job only.
+create table if not exists public.reminder_log (
+  kind text not null,
+  ref text not null,
+  sent_on date not null,
+  created_at timestamptz not null default now(),
+  primary key (kind, ref, sent_on)
+);
+alter table public.reminder_log enable row level security;
+revoke all on table public.reminder_log from anon, authenticated;
