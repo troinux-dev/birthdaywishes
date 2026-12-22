@@ -2000,3 +2000,6 @@ body:has(.modal-scrim, .sheet-wrap, .scrim.show, .dock-menu) .start-own { opacit
 .notice-card .notice-retry:hover { background: none; text-decoration-color: #fff6e4; }
 .notice-actions { margin-top: 10px; }
 @media (max-width: 480px) { .notice-actions { flex-direction: row; justify-content: center; } }
+
+/* Dev / preview builds: a small corner tag so testers never mistake dev for production */
+.dev-badge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;padding:3px 10px;border-radius:99px;background:#FF6B8B;color:#fff;font:800 10.5px/1.4 "DM Sans Variable",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none;box-shadow:0 4px 14px -6px rgba(0,0,0,.5)}
