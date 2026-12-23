@@ -313,3 +313,34 @@
 .cal-swipe { color: var(--w-muted); }
 @media (hover: hover) { .cal-swipe { display: none; } }
 .cal-grid { touch-action: pan-y; }
+/* Try before signing up */
+.draft-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--w-lilac); color: var(--w-ink); font: 500 13px/1.45 var(--sans); max-width: 760px; }
+.draft-note svg { flex: none; margin-top: 2px; color: var(--w-purple-d); }
+.draft-note.good { background: #E3F8EF; }
+.draft-note.good svg { color: #0d6b4f; }
+.draft-signup { max-width: 480px; }
+.draft-card { --ab-purple: #38B6FF; --ab-gold: #FFC94A; --ab-blue: #4DA3FF; background: #0A1A33; color: #f4f4f4; border-radius: 22px; padding: 20px; font-family: var(--sans); }
+.draft-back { margin-top: 12px; background: none; border: 0; color: var(--w-purple-d); font: 700 13px var(--sans); cursor: pointer; }
+.draft-saving { color: var(--w-cream); text-align: center; margin-top: 40vh; font: 600 15px var(--sans); }
+/* Alerts: mark as viewed */
+.al-tools { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; font: 700 12px var(--sans); color: var(--w-muted-2); }
+.al-markall { min-height: 36px; padding: 0 12px; border: 1px solid var(--w-field); border-radius: 99px; background: #fff; color: var(--w-ink); font: 700 12px var(--sans); cursor: pointer; }
+.al-x { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: rgba(15, 30, 61, 0.06); color: var(--w-muted-2); display: grid; place-items: center; cursor: pointer; }
+.al-x:hover { background: rgba(15, 30, 61, 0.12); color: var(--w-ink); }
+.al-viewed { margin-top: 16px; }
+.al-showdone { min-height: 36px; border: 0; background: none; color: var(--w-muted-2); font: 700 12px var(--sans); cursor: pointer; padding: 0; }
+.al-item.done { opacity: 0.6; background: var(--w-card); border-color: transparent; }
+.al-restore { min-height: 34px; padding: 0 12px; border: 0; border-radius: 99px; background: transparent; color: var(--w-purple-d); font: 700 12px var(--sans); cursor: pointer; }
+/* Add to Home Screen: a gentle card above the menu */
+.inst { position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 41; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 12px; border-radius: 18px; background: #fff; color: var(--w-ink); box-shadow: 0 18px 40px -16px rgba(6, 16, 38, 0.55), 0 0 0 1px var(--w-line); animation: psUp 0.4s var(--ease-out); font-family: var(--sans); }
+@media (min-width: 900px) { .inst { left: auto; right: 24px; bottom: 24px; width: 380px; } }
+.inst-logo { flex: none; line-height: 0; }
+.inst-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.inst-txt > b { font: 800 14px var(--sans); }
+.inst-txt small { font: 500 12px/1.4 var(--sans); color: var(--w-muted-2); }
+.inst-txt small svg { display: inline; vertical-align: -2px; }
+.inst-txt small b { font-weight: 700; color: var(--w-ink); }
+.inst-go { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--w-purple); color: var(--w-on-primary); font: 700 13px var(--sans); cursor: pointer; }
+.inst-x { width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; color: var(--w-muted-2); display: grid; place-items: center; cursor: pointer; }
+.inst-help { margin: 4px 0 8px 32px; font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { .inst { animation: none; } }

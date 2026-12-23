@@ -7,6 +7,7 @@ import { WISH_COLORS, type WishColor } from "@/lib/types";
 import { longDate } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
 import ShareSheet from "./ShareSheet";
+import RemindMe from "./RemindMe";
 
 const NAME_KEY = "bw:guest-name";
 const LAST_KEY = "bw:last-wish-at";
@@ -60,6 +61,7 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
             <p>{sealed.text}</p>
             <small>From {sealed.from} · only you can see this until the day</small>
           </div>
+          {birthday && <RemindMe slug={birthday.slug} name={settings.firstName || "the birthday star"} />}
           <p className="sealed-count">You&apos;re one of <strong>{wishCount} {wishCount === 1 ? "wish" : "wishes"}</strong> waiting for {settings.firstName || "them"}</p>
           <div className="sealed-actions">
             <button type="button" className="cta dark" onClick={onClose} autoFocus>Back to the countdown</button>

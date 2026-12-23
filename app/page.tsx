@@ -16,6 +16,7 @@ import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages, type PageRow } from "@/components/app/data";
 import { HomeExtras, useWeekDots } from "@/components/app/HomeExtras";
+import { DraftScreen, useDraftResume } from "@/components/app/Draft";
 
 export default function Home() {
   const { session, authReady, recovery } = useAuth();
@@ -33,7 +34,13 @@ export default function Home() {
     if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
   }, [session, recovery, router]);
 
+  const [start, setStart] = useState(false);
+  useEffect(() => { setStart(new URLSearchParams(window.location.search).has("start")); }, []);
+  const resuming = useDraftResume();
+
   const branded = isConfigured && authReady && (!session || recovery);
+  // From "Start your own Wish Well": try it first, sign up to keep it.
+  if (branded && start && !recovery) return <DraftScreen />;
   if (branded) {
     return (
       <main className="auth-brand">
@@ -77,6 +84,7 @@ export default function Home() {
     );
   }
   if (!authReady || !session) return <main className="app" />;
+  if (resuming) return <main className="app"><p className="draft-saving">Saving your draft as a real page…</p></main>;
   return <HomeScreen welcome={welcome} />;
 }
 

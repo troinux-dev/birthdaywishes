@@ -61,6 +61,11 @@ const SEEN_KEY = "ww:alerts-seen";
 export const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]"); } catch { return []; } };
 export const writeSeen = (ids: string[]) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-300))); window.dispatchEvent(new Event("ww:alerts")); } catch { /* private mode */ } };
 
+const DONE_KEY = "ww:alerts-done";
+/** Alerts marked as viewed (removed from the list). Each reminder step has its own id, so the next one still shows. */
+export const readDone = (): string[] => { try { return JSON.parse(localStorage.getItem(DONE_KEY) ?? "[]"); } catch { return []; } };
+export const writeDone = (ids: string[]) => { try { localStorage.setItem(DONE_KEY, JSON.stringify([...new Set(ids)].slice(-500))); window.dispatchEvent(new Event("ww:alerts")); } catch { /* private mode */ } };
+
 /** Ids of what Alerts would show right now (same rules as the Alerts screen); the badge counts the unseen ones. */
 export async function alertIds(uid: string): Promise<string[]> {
   const sb = supabase();
@@ -93,7 +98,7 @@ export function useAlertCount() {
     let live = true;
     const run = async () => {
       const ids = await alertIds(uid).catch(() => []);
-      const seen = new Set(readSeen());
+      const seen = new Set([...readSeen(), ...readDone()]);
       if (live) setN(ids.filter((i) => !seen.has(i)).length);
     };
     run();
