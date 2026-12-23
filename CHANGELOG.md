@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.9) | [#52](https://github.com/troinux-dev/birthdaywishes/pull/52) | **Dev only**: Home shows guests per page (unique per device, private browsing included) + views pop-up |
 | [v0.17.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.8) | [#51](https://github.com/troinux-dev/birthdaywishes/pull/51) | **Dev only**: 1-hour drafts before sign-up; daily email/push reminder job; guests' Remind me; mark alerts viewed; Add to Home Screen |
 | [v0.17.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.7) | [#50](https://github.com/troinux-dev/birthdaywishes/pull/50) | **Dev only**: primary sky blue (#38B6FF) with navy text on it; header sky gradient |
 | [v0.17.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.6) | [#49](https://github.com/troinux-dev/birthdaywishes/pull/49) | **Dev only**: primary blue, secondary gold, tertiary purple; white panels |
@@ -65,6 +66,29 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.9] - 2026-12-23 · Guest views per page on Home · [PR #52](https://github.com/troinux-dev/birthdaywishes/pull/52)
+
+**Dev only, not in production.** Requested: each page on Home shows how many guests have seen it, counted once per device, with private and normal browsing on one device counting as one.
+
+- **Home cards:** each card now has a row like “23 guests have seen it · +5 today”. Pages with no guests yet say so and offer Invite.
+- **Views pop-up:** tap the row to see guests, new today, wishes, and a bar for each of the last 7 days (in the page's time zone), plus **Invite more guests**. It's a bottom sheet on phones and a centred card on desktop.
+- **Unique per device:**
+  - A view is matched by either the browser's stable traits plus network, which a private window shares, or a random id kept in the browser, which survives a change of network.
+  - Refreshing, private windows and switching Wi-Fi to mobile data don't add to the count.
+  - The owner's own visits never count.
+- **Privacy:** only one-way hashes are stored, salted with the page id, so a device can't be followed from page to page. Nobody can read the table directly; owners only get counts. Admins see nothing new.
+
+**Database (dev applied, production at release):**
+- table `page_views`, row-level security on with no policies;
+- `record_view(slug, traits, local)` for guests (input checked; capped at 5,000 devices a page and 300 new a day);
+- `my_page_views()` for owners.
+
+ERD and UML are updated in `docs/architecture/data-model.md`.
+
+**Why it matters:** owners can see whether the invite is landing, and nudge more people before the big day.
 
 ---
 
@@ -1031,6 +1055,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.8...v0.17.0-dev.9
 [0.17.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.7...v0.17.0-dev.8
 [0.17.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.6...v0.17.0-dev.7
 [0.17.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.5...v0.17.0-dev.6
