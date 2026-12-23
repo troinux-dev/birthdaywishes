@@ -61,7 +61,7 @@ function AccountBody() {
 
       <p className="ac-sec">Plan &amp; billing</p>
       <div className="ac-plan">
-        <span className="ac-txt"><b>{plan === "paid" ? "Paid plan" : "Free plan"}</b><small>{plan === "paid" ? "Thank you for supporting Wish Well" : "All themes · unlimited wishes"}</small></span>
+        <span className="ac-txt"><b>{plan === "paid" ? "Paid plan" : "Free plan"}</b><small>{plan === "paid" ? "Thank you for supporting Wish Well" : "Up to 25 pages · all themes"}</small></span>
         <em className="ac-soon">{plan === "paid" ? "Active" : "Upgrade · soon"}</em>
       </div>
       <Row icon="grid" title="Billing history" note="No payments yet" onClick={() => {}} />
