@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.2) | [#58](https://github.com/troinux-dev/birthdaywishes/pull/58) | **Dev only**: views pop-up shows guests vs wishes per day as a grouped bar chart with legend, totals, busiest day and tooltips |
 | [v0.18.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.1) | [#56](https://github.com/troinux-dev/birthdaywishes/pull/56) | **Dev only**: views chart with total, busiest day, thin bars, labels on peak and today, tap/hover/keyboard tooltip; privacy note removed from the pop-up |
 | [v0.17.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0) | [#55](https://github.com/troinux-dev/birthdaywishes/pull/55) | **Release**: v0.17.0-dev.1 to dev.11 for everyone: new look and floating menu, Calendar with saved birthdays, Alerts, guest views per page, try-before-sign-up, notifications (owners + guests), Add to Home Screen, no duplicate pages |
 | [v0.17.0-dev.11](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.11) | [#54](https://github.com/troinux-dev/birthdaywishes/pull/54) | **Dev only**: Calendar and Alerts offer Create page only for upcoming birthdays without a live page; New event refuses duplicates |
@@ -70,6 +71,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0-dev.2] - 2026-12-23 · Guests vs wishes chart · [PR #58](https://github.com/troinux-dev/birthdaywishes/pull/58)
+
+**Dev only, not in production.** From the design comment on board 25: a grouped bar chart of guests vs wishes over time.
+
+- **Two bars per day:** new guests (blue) and new wishes (gold), for the last 7 days in the page's time zone, with a legend.
+- **The line under the title says it in words:** "19 guests and 2 wishes this week. Busiest day: Mon 21 Dec."
+- **Numbers** appear only on each series' busiest day. Tap, hover or Tab to a day to see both numbers and the date. Each day is a labelled button ("Sun 20 Dec: 2 guests, 0 wishes").
+
+**Database:** none (wishes per day are counted from wishes the owner can already read).
+
+**Why it matters:** an owner can see whether people who open the link go on to leave a wish, and when to nudge them.
 
 ---
 
@@ -1149,6 +1164,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.1...v0.18.0-dev.2
 [0.18.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0...v0.18.0-dev.1
 [0.17.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.11...v0.17.0
 [0.17.0-dev.11]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.10...v0.17.0-dev.11
