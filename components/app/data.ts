@@ -5,6 +5,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { isConfigured, supabase } from "@/lib/supabase";
 import { birthdayFromRow, type Birthday } from "@/lib/types";
 import { CELEBRATION_HOURS, phaseAt, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
+import { DEFAULT_PREFS, type Saved } from "@/lib/reminders";
+import { loadPrefs, loadSaved } from "./saved";
+import { savedAlertIds } from "./AlertsExtras";
 
 export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number };
 export type Notice = { id: string; title: string; body: string; tone: string };
@@ -58,14 +61,26 @@ const SEEN_KEY = "ww:alerts-seen";
 export const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]"); } catch { return []; } };
 export const writeSeen = (ids: string[]) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-300))); window.dispatchEvent(new Event("ww:alerts")); } catch { /* private mode */ } };
 
-/** Ids of what Alerts would show right now; the badge counts the ones you haven't opened. */
+/** Ids of what Alerts would show right now (same rules as the Alerts screen); the badge counts the unseen ones. */
 export async function alertIds(uid: string): Promise<string[]> {
   const sb = supabase();
   const ids: string[] = [];
-  const { data: n } = await sb.from("owner_notices").select("id");
+  const now = Date.now();
+  const [{ data: n }, { data: own }, saved, prefs] = await Promise.all([
+    sb.from("owner_notices").select("id"),
+    sb.from("birthdays").select("id,celebrate_on,timezone,moderation").eq("owner_id", uid),
+    loadSaved().catch(() => [] as Saved[]),
+    loadPrefs(uid).catch(() => DEFAULT_PREFS),
+  ]);
   (n ?? []).forEach((x) => ids.push(`notice:${x.id}`));
-  const { data: hidden } = await sb.from("birthdays").select("id").eq("owner_id", uid).eq("moderation", "hidden");
-  (hidden ?? []).forEach((x) => ids.push(`hidden:${x.id}`));
+  for (const r of own ?? []) {
+    if (r.moderation === "hidden") ids.push(`hidden:${r.id}`);
+    const revealAt = zonedMidnight(r.celebrate_on, r.timezone);
+    const ph = phaseAt(now, revealAt);
+    if (ph === "celebration") ids.push(`today:${r.id}:${r.celebrate_on}`);
+    else if (ph === "countdown" && revealAt - now < 10 * 86400_000) ids.push(`soon:${r.id}:${r.celebrate_on}`);
+  }
+  ids.push(...savedAlertIds(saved, prefs.remind_days));
   return ids;
 }
 
@@ -83,7 +98,8 @@ export function useAlertCount() {
     };
     run();
     window.addEventListener("ww:alerts", run);
-    return () => { live = false; window.removeEventListener("ww:alerts", run); };
+    window.addEventListener("ww:saved", run);
+    return () => { live = false; window.removeEventListener("ww:alerts", run); window.removeEventListener("ww:saved", run); };
   }, [uid]);
   return n;
 }

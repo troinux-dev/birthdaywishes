@@ -25,7 +25,7 @@ export default function CalendarPage() {
 
 function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: { y: number; m: number }) => void }) {
   const { pages } = useMyPages();
-  const saved = useCalendarSaved();
+  const saved = useCalendarSaved(pages ?? []);
   const today = new Date();
   const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   const [sel, setSel] = useState<string | null>(null);
