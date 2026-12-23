@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.8) | [#51](https://github.com/troinux-dev/birthdaywishes/pull/51) | **Dev only**: 1-hour drafts before sign-up; daily email/push reminder job; guests' Remind me; mark alerts viewed; Add to Home Screen |
 | [v0.17.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.7) | [#50](https://github.com/troinux-dev/birthdaywishes/pull/50) | **Dev only**: primary sky blue (#38B6FF) with navy text on it; header sky gradient |
 | [v0.17.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.6) | [#49](https://github.com/troinux-dev/birthdaywishes/pull/49) | **Dev only**: primary blue, secondary gold, tertiary purple; white panels |
 | [v0.17.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.5) | [#48](https://github.com/troinux-dev/birthdaywishes/pull/48) | **Dev only**: saved birthdays + Calendar (Create page, phone calendar .ics); Alerts reminders + Schedules; Account › Notifications; ERD/UML docs |
@@ -64,6 +65,23 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.8] - 2026-12-23 · Try before sign-up, reminders job, guests' Remind me, Add to Home Screen · [PR #51](https://github.com/troinux-dev/birthdaywishes/pull/51)
+
+**Dev only, not in production.** The remaining user-journey decisions, plus two requests from testing.
+
+- **Try it first (no account).** “Start your own Wish Well” opens New event straight away for people who aren't signed in. The draft lives only in that browser for 1 hour: no link, photos or wishes, nothing in the database, so it can't touch real pages. **Save & create my account** opens sign-up. Once signed in (on the same device), the draft becomes a real page, is saved to the Calendar, and you land on it with Customize open. Expired drafts are dropped.
+- **Guests' “Remind me”** on the sealed-wish card, with no login. Two browser notifications: when the wishes open on the big day, and when Memories begin. They can turn it off again. On iPhone the card explains Add to Home Screen first. Hidden until the notification keys are set.
+- **Daily reminder job** (`/api/cron/reminders`, Vercel Cron at 09:00 SAST). One email per person per day listing saved birthdays on a reminder day, own pages opening on a reminder day, and new wishes from the last 24 hours. It also sends guests' two notifications. Every part is off until its server-only keys are set; it never sends twice, and retries after a failed send. Setup: [docs/process/reminders-setup.md](docs/process/reminders-setup.md).
+- **Mark alerts as viewed** (from testing): ✕ on each alert and **Mark all as viewed**. Viewed alerts leave the list; a “Viewed” toggle can restore them. The next reminder step for the same person shows up as new.
+- **Add to Home Screen** (from testing): a gentle card a few seconds in. It offers one-tap Install on Chrome, Edge and Android, or Share → Add to Home Screen on iPhone. It never shows once installed, and stays away for 14 days after “Not now”. Account has an **Add to Home Screen** row too. The app now has a full web manifest (192/512 icons, standalone).
+- **Sign-in page** uses the sky blue primary.
+
+**Database:** none (uses `guest_reminders`, `reminder_log`, `remind_me`, `forget_me` already on dev).
+
+**Why it matters:** fewer steps to a first page, a reason for guests and owners to come back, and Wish Well one tap away on the phone.
 
 ---
 
@@ -1013,6 +1031,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.7...v0.17.0-dev.8
 [0.17.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.6...v0.17.0-dev.7
 [0.17.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.5...v0.17.0-dev.6
 [0.17.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.4...v0.17.0-dev.5
