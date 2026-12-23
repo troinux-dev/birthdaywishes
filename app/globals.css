@@ -2003,3 +2003,11 @@ body:has(.modal-scrim, .sheet-wrap, .ps-wrap, .scrim.show, .dock-menu) .start-ow
 
 /* Dev / preview builds: a small corner tag so testers never mistake dev for production */
 .dev-badge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;padding:3px 10px;border-radius:99px;background:#FF6B8B;color:#fff;font:800 10.5px/1.4 "DM Sans Variable",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none;box-shadow:0 4px 14px -6px rgba(0,0,0,.5)}
+
+/* v0.17.0 · Guests' "Remind me" on the sealed-wish card */
+.remind-me { margin: 12px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 0.86rem; line-height: 1.45; }
+.remind-me span { color: inherit; opacity: 0.9; }
+.remind-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563EB; color: #fff; font: 700 0.92rem var(--sans); cursor: pointer; }
+.remind-btn:disabled { opacity: 0.7; }
+.remind-me small { opacity: 0.7; font-size: 0.76rem; max-width: 320px; }
+.remind-link { border: 0; background: none; color: inherit; text-decoration: underline; font: 600 0.8rem var(--sans); cursor: pointer; }
