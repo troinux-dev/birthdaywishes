@@ -7,6 +7,7 @@ import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import Sheet from "@/components/owner/Sheet";
 import { AccountNotificationsRow } from "@/components/app/AccountExtras";
+import { InstallRow } from "@/components/app/InstallPrompt";
 import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
@@ -58,6 +59,7 @@ function AccountBody() {
       <Row icon="user" title="Name" note="How you appear to guests" onClick={() => setEditing(true)} />
       <Row icon="link" title="Email & sign-in" note={google ? "Signed in with Google" : "Email · change password"} onClick={() => setSignin(true)} />
       <AccountNotificationsRow Row={Row} />
+      <InstallRow Row={Row} />
 
       <p className="ac-sec">Plan &amp; billing</p>
       <div className="ac-plan">

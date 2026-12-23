@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
 import { emailHtml, planEmails, planPushes, type JobGuest, type JobPage, type JobPagePrefs, type JobPrefs, type JobSaved, type JobUser } from "@/lib/reminderJob";
 import { SITE_URL } from "@/lib/site";
+import { SUPABASE_URL } from "@/lib/supabase";
 
 /**
  * Daily reminder job (v0.17.0). Vercel Cron calls it once a day (vercel.json), with
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   const secret = env("CRON_SECRET");
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const dry = req.nextUrl.searchParams.get("dry") === "1";
-  const url = env("NEXT_PUBLIC_SUPABASE_URL");
+  const url = SUPABASE_URL; // inlined at build time, so it matches the app (dev or production)
   const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
   if (!url || !serviceKey) return NextResponse.json({ error: "not configured: SUPABASE_SERVICE_ROLE_KEY" }, { status: 503 });
   const origin = SITE_URL || req.nextUrl.origin;
@@ -78,7 +79,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Guests' browser notifications.
-  const vapidPublic = env("NEXT_PUBLIC_VAPID_PUBLIC_KEY"), vapidPrivate = env("VAPID_PRIVATE_KEY");
+  const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "", vapidPrivate = env("VAPID_PRIVATE_KEY");
   report.pushes.enabled = !!(vapidPublic && vapidPrivate);
   if (report.pushes.enabled) {
     webpush.setVapidDetails(env("VAPID_SUBJECT") || "mailto:hello@wishwellhq.co", vapidPublic, vapidPrivate);

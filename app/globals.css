@@ -1565,7 +1565,7 @@ body.is-idle .cd-foot { opacity: 0; }
 
 .auth-brand {
   position: fixed; inset: 0; background: #000; color: #f4f4f4; font-family: var(--sans);
-  --ab-purple: #9B6BFF; --ab-gold: #FFC94A; --ab-blue: #4DA3FF;
+  --ab-purple: #38B6FF; --ab-gold: #FFC94A; --ab-blue: #4DA3FF; /* v0.17: primary is sky blue */
 }
 .ab-glow {
   position: absolute; inset: 0; pointer-events: none;
@@ -1598,9 +1598,9 @@ body.is-idle .cd-foot { opacity: 0; }
   display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14); background: #15151a; color: #fff; font-size: 1rem; outline: none; color-scheme: dark;
 }
-.ab-card label input:focus { border-color: var(--ab-purple); box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.25); }
-.ab-card .add-btn { background: var(--ab-purple); color: #fff; }
-.ab-card .add-btn:hover { background: #8a57ff; }
+.ab-card label input:focus { border-color: var(--ab-purple); box-shadow: 0 0 0 3px rgba(56, 182, 255, 0.3); }
+.ab-card .add-btn { background: var(--ab-purple); color: #0A2540; }
+.ab-card .add-btn:hover { background: #1FA6F5; }
 .ab-card .auth-tabs { background: #15151a; }
 .ab-card .auth-tabs button { color: rgba(255, 255, 255, 0.75); }
 .ab-card .auth-tabs button[aria-selected="true"] { background: #fff; color: #000; }
@@ -1611,7 +1611,7 @@ body.is-idle .cd-foot { opacity: 0; }
 .ab-card .field-hint { color: rgba(255, 255, 255, 0.5); }
 .ab-card .inbox h2 { justify-content: center; }
 .ab-card .inbox-help { background: #15151a; }
-.ab-card .inbox .add-btn.wide { color: #fff; }
+.ab-card .inbox .add-btn.wide { color: #0A2540; }
 .auth-brand .site-foot { padding-bottom: 24px; }
 .auth-brand .site-foot a { color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 860px) {
@@ -2007,7 +2007,7 @@ body:has(.modal-scrim, .sheet-wrap, .ps-wrap, .scrim.show, .dock-menu) .start-ow
 /* v0.17.0 · Guests' "Remind me" on the sealed-wish card */
 .remind-me { margin: 12px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 0.86rem; line-height: 1.45; }
 .remind-me span { color: inherit; opacity: 0.9; }
-.remind-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563EB; color: #fff; font: 700 0.92rem var(--sans); cursor: pointer; }
+.remind-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #38B6FF; color: #0A2540; font: 700 0.92rem var(--sans); cursor: pointer; }
 .remind-btn:disabled { opacity: 0.7; }
 .remind-me small { opacity: 0.7; font-size: 0.76rem; max-width: 320px; }
 .remind-link { border: 0; background: none; color: inherit; text-decoration: underline; font: 600 0.8rem var(--sans); cursor: pointer; }
