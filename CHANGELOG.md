@@ -13,6 +13,8 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.1) | [#56](https://github.com/troinux-dev/birthdaywishes/pull/56) | **Dev only**: views chart with total, busiest day, thin bars, labels on peak and today, tap/hover/keyboard tooltip; privacy note removed from the pop-up |
+| [v0.17.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0) | [#55](https://github.com/troinux-dev/birthdaywishes/pull/55) | **Release**: v0.17.0-dev.1 to dev.11 for everyone: new look and floating menu, Calendar with saved birthdays, Alerts, guest views per page, try-before-sign-up, notifications (owners + guests), Add to Home Screen, no duplicate pages |
 | [v0.17.0-dev.11](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.11) | [#54](https://github.com/troinux-dev/birthdaywishes/pull/54) | **Dev only**: Calendar and Alerts offer Create page only for upcoming birthdays without a live page; New event refuses duplicates |
 | [v0.17.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.10) | [#53](https://github.com/troinux-dev/birthdaywishes/pull/53) | **Dev only**: Home Screen asked once; notifications card every 5 days until on (owners + guests who wished); device notifications in the daily job; menu on every signed-in screen; live view counts |
 | [v0.17.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.9) | [#52](https://github.com/troinux-dev/birthdaywishes/pull/52) | **Dev only**: Home shows guests per page (unique per device, private browsing included) + views pop-up |
@@ -68,6 +70,53 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0-dev.1] - 2026-12-23 · Clearer 7-day views chart · [PR #56](https://github.com/troinux-dev/birthdaywishes/pull/56)
+
+**Dev only, not in production.** From design comments on board 25.
+
+- **The chart says what it shows:**
+  - A header gives the week's total ("19 this week").
+  - A line names the busiest day ("Busiest day: Mon 21 Dec, 8 new guests"). With no guests yet, it says so and suggests sharing the link.
+- **Easier to read:**
+  - Thinner bars on one baseline.
+  - Numbers only on the busiest day and today, rather than on every bar.
+  - Empty days show as a short grey line.
+  - Each day shows its weekday and date, with today in bold and a darker blue.
+- **Tap, hover or Tab to a day** to see its number and date in a small label. Each day is a labelled button, so screen readers hear every day's count too.
+- **Privacy note removed** from the views pop-up (the privacy policy still explains it).
+- **Housekeeping:** `main` (v0.17.0) is merged back into `develop`, so the next release merges cleanly.
+
+**Database:** none.
+
+**Why it matters:** an owner sees at a glance whether the invite is working and which day it took off.
+
+---
+
+## [0.17.0] - 2026-12-23 · Calendar, reminders, guest views, notifications and a new look · [PR #55](https://github.com/troinux-dev/birthdaywishes/pull/55)
+
+**Production release** of everything built and tested on dev in v0.17.0-dev.1 to dev.11 (PRs #44–#54).
+
+- **A new look:** sky blue as the main colour, gold second and purple third, with white sections. A floating bottom menu runs on every signed-in screen: Home, Calendar, New event, Alerts, Account. Owners on their own page get Home, Live, Customize, Invite and More. Guests keep today's page.
+- **Home:** Events and Memories tabs, search, a week strip, and cards showing **how many guests have seen each page**. Each device counts once, private browsing included, and the owner's own visits never count. A pop-up shows the last 7 days. The counts refresh by themselves.
+- **Calendar:** saved birthdays of friends and family alongside your pages. Add a birthday, move between months with arrows or a swipe, jump back to Today, and add everything to your phone calendar.
+- **Alerts:** reminders 30, 10 and 5 days before by default (changeable per page and per birthday). Mark one or all as viewed.
+- **No duplicate pages:** Calendar and Alerts offer Create page only for upcoming birthdays without a live page, and New event refuses a second live page for the same person and day.
+- **Try before signing up:** build a page first; the draft is kept in that browser for 1 hour and becomes a real page after sign-up.
+- **Notifications:** turned on from a gentle card or in Account. Owners get one a day at most, before birthdays, when pages open and when new wishes arrive. Guests who left a wish can choose to be told on the big day and when the Memories open 48 hours later, no account needed.
+- **Add to Home Screen:** asked once per device. The notification card comes back every 5 days until it's turned on.
+- **Daily reminder job** (email + notifications), switched on per environment once its keys are set (see `docs/process/todo.md`).
+- **Privacy policy** updated for view counting and notifications.
+
+**Database (applied to production before this merge, migration `release_v0170`):**
+- new tables `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders`, `reminder_log`, `page_views` and `push_subscriptions`;
+- functions `remind_me`, `forget_me`, `record_view`, `my_page_views`, `push_on` and `push_off`.
+
+All of it is new; nothing changes how existing pages, wishes or accounts behave. ERD and UML: `docs/architecture/data-model.md`.
+
+**Why it matters:** people come back without having to remember dates, owners can see whether their invite is landing, and guests see their wish arrive on the day.
 
 ---
 
@@ -1100,6 +1149,8 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0...v0.18.0-dev.1
+[0.17.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.11...v0.17.0
 [0.17.0-dev.11]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.10...v0.17.0-dev.11
 [0.17.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.9...v0.17.0-dev.10
 [0.17.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.8...v0.17.0-dev.9

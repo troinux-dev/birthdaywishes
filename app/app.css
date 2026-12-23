@@ -411,3 +411,30 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .ev-views.none small { font-size: 12px; color: var(--w-muted); }
 .ne-dup { margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; background: #FFF6DF; color: var(--w-ink); font-size: 14px; line-height: 1.5; }
 .ne-dup a { font-weight: 700; color: var(--w-purple-d); white-space: nowrap; }
+
+/* v0.18.0-dev.1 · Views: 7-day bars (board 25, improved) */
+.wb { margin: 0 0 4px; }
+.wb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wb-head h3 { margin: 0; font: 700 14px var(--sans); color: var(--w-ink); }
+.wb-head span { font-size: 13px; color: var(--w-muted-2); white-space: nowrap; }
+.wb-head b { color: var(--w-ink); }
+.wb-insight { margin: 4px 0 12px; font-size: 13px; line-height: 1.45; color: var(--w-muted-2); }
+.wb-insight b { color: var(--w-ink); }
+.wb-plot { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); height: 134px; border-bottom: 1px solid #C9D6EA; }
+.wb-col { position: relative; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wb-col i { position: absolute; left: 50%; bottom: 0; width: 24px; margin-left: -12px; border-radius: 4px 4px 0 0; background: var(--w-purple); transition: filter 0.15s; }
+.wb-col.today i { background: var(--w-purple-d); }
+.wb-col i.zero { height: 2px; border-radius: 1px; background: #C9D6EA; }
+.wb-col.on i:not(.zero) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--w-purple-d); }
+.wb-col:hover i:not(.zero) { filter: brightness(1.06); }
+.wb-col:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: -2px; border-radius: 8px; }
+.wb-col em { position: absolute; left: 0; right: 0; font: 700 12px var(--sans); font-style: normal; color: var(--w-ink); text-align: center; pointer-events: none; }
+.wb-tip { position: absolute; left: 50%; z-index: 2; transform: translateX(-50%); display: grid; gap: 2px; min-width: 112px; padding: 7px 10px; border-radius: 10px; background: var(--w-ink); color: #fff; text-align: center; box-shadow: 0 6px 16px rgba(8, 42, 79, 0.25); pointer-events: none; white-space: nowrap; }
+.wb-tip b { font: 700 14px var(--sans); }
+.wb-tip small { font-size: 11px; color: #C9D6EA; }
+.wb-col:first-child .wb-tip { left: 0; transform: none; }
+.wb-col:last-child .wb-tip { left: auto; right: 0; transform: none; }
+.wb-x { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 8px; font-size: 11px; color: var(--w-muted-2); text-align: center; }
+.wb-x > span { display: grid; gap: 1px; }
+.wb-x small { font-size: 10px; }
+.wb-x .today { color: var(--w-ink); font-weight: 700; }
