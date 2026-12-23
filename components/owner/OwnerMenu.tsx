@@ -128,6 +128,11 @@ export default function OwnerMenu() {
                 <Icon name="chevron" size={14} stroke={2.4} className="nm-sub-chev" />
               </button>
             ))}
+            {created && (
+              <a role="menuitem" className="nm-allset add3-link" href={`${siteOrigin()}/calendar?add=1`}>
+                <Icon name="calendar" size={16} />Optional: add 3 friends’ birthdays so Wish Well can remind you
+              </a>
+            )}
             <button type="button" role="menuitem" className="nm-allset" onClick={() => { setSub(null); setEditorOpen(true); }}>
               <Icon name="gear" size={16} />All settings: countdown, reveal preview, messages
             </button>

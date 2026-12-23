@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, readSeen, span, useMyPages, writeSeen } from "@/components/app/data";
-import { AlertsExtras, useSavedAlerts, type AlertItem } from "@/components/app/AlertsExtras";
+import { Schedules, useSavedAlerts, type AlertItem } from "@/components/app/AlertsExtras";
 import { supabase } from "@/lib/supabase";
 
 /** Alerts: reminders and notices, each with one tap to act (board 11). */
@@ -39,10 +39,16 @@ function AlertsBody() {
   const seen = useMemo(() => new Set(readSeen()), []);
   useEffect(() => { if (pages) writeSeen([...readSeen(), ...items.map((i) => i.id)]); }, [pages, items]);
 
+  const [view, setView] = useState<"alerts" | "schedules">("alerts");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("view") === "schedules") setView("schedules"); }, []);
+
   return (
     <div className="al">
-      <AlertsExtras />
-      {pages === null ? <p className="hint">Loading…</p> : items.length === 0 ? (
+      <div className="seg" role="tablist" aria-label="Alerts">
+        <button type="button" role="tab" aria-selected={view === "alerts"} onClick={() => setView("alerts")}>Alerts{items.length ? ` · ${items.length}` : ""}</button>
+        <button type="button" role="tab" aria-selected={view === "schedules"} onClick={() => setView("schedules")}>Schedules</button>
+      </div>
+      {view === "schedules" ? <Schedules pages={pages ?? []} /> : pages === null ? <p className="hint">Loading…</p> : items.length === 0 ? (
         <div className="al-empty"><Icon name="bell" size={28} /><b>You’re all caught up</b><p>Reminders for your pages and saved birthdays show up here.</p></div>
       ) : (
         <ul className="al-list">

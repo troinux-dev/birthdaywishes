@@ -8,6 +8,9 @@ import { supabase } from "@/lib/supabase";
 import { ageOn } from "@/lib/types";
 import { browserTimeZone, longDate, nextBirthdayIso } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
+import { useSaved, savedChanged } from "./saved";
+import { fullName } from "@/lib/reminders";
+import { Icon } from "./icons";
 
 export const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -43,6 +46,9 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
   const [themeOptions, setThemeOptions] = useState<{ teamA?: string; teamB?: string }>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const saved = useSaved();
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<string | null>(null);
 
   // From a reminder or the Calendar: "Create page" arrives already filled in.
   useEffect(() => {
@@ -58,6 +64,9 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
   const preview = slugPreview(date, first);
   const yearBad = year.length === 4 && !date && !!day && !!month;
   const days = useMemo(() => Array.from({ length: 31 }, (_, i) => i + 1), []);
+  const query = q.trim().toLowerCase();
+  const matches = query ? (saved ?? []).filter((x) => fullName(x).toLowerCase().includes(query)).slice(0, 5) : [];
+  const known = (saved ?? []).find((x) => x.first_name.toLowerCase() === first.trim().toLowerCase() && x.birth_day === Number(day) && x.birth_month === Number(month));
 
   const create = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -70,6 +79,11 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
     const r = (e.target as HTMLElement).getBoundingClientRect();
     fireConfetti(r.left + r.width / 2, r.top + 40, 80);
     try { sessionStorage.setItem("ww:sent-new", "1"); } catch { /* private mode */ }
+    // A new birthday is saved to the Calendar for next time (reminders follow the account default).
+    if (!known) {
+      await supabase().from("saved_birthdays").insert({ first_name: first.trim(), last_name: last.trim(), birth_month: Number(month), birth_day: Number(day), birth_year: Number(year) });
+      savedChanged();
+    }
     window.dispatchEvent(new CustomEvent("ww:created", { detail: { first: first.trim(), last: last.trim(), date } }));
     if (onCreated) onCreated(data.slug);
     else router.push(`/b/${data.slug}?created=1`);
@@ -77,6 +91,23 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
 
   return (
     <form className="ne" onSubmit={create}>
+      {!!saved?.length && (
+        <div className="ne-search">
+          <label className="home-search ne-find"><Icon name="search" size={16} />
+            <input type="search" placeholder="Search saved birthdays by name" value={q} onChange={(e) => { setQ(e.target.value); setPicked(null); }} aria-label="Search saved birthdays by name" />
+          </label>
+          {matches.length > 0 && !picked && (
+            <ul className="ne-matches" role="listbox" aria-label="Saved birthdays">
+              {matches.map((x) => (
+                <li key={x.id}><button type="button" role="option" aria-selected={false} onClick={() => {
+                  setFirst(x.first_name); setLast(x.last_name); setDay(String(x.birth_day)); setMonth(String(x.birth_month)); setYear(x.birth_year ? String(x.birth_year) : "");
+                  setPicked(x.id); setQ(fullName(x));
+                }}><b>{fullName(x)}</b><small>{x.birth_day} {MONTH_NAMES[x.birth_month - 1]}{x.relation ? ` · ${x.relation}` : ""}</small></button></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="ne-row">
         <label className="fld">1 · Name<input required maxLength={60} value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="off" /></label>
         <label className="fld">Surname<input maxLength={60} value={last} onChange={(e) => setLast(e.target.value)} autoComplete="off" /></label>
@@ -98,6 +129,7 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
         </label>
       </div>
       {yearBad && <p className="errors">That date doesn’t exist or is in the future. Check the day, month and year.</p>}
+      {date && !known && <p className="ne-note">New birthday: saved to your Calendar for next time.</p>}
       {date && <p className="ne-note">Turning <b>{ageOn(date, nextBirthdayIso(date))}</b> on {longDate(nextBirthdayIso(date))}. The countdown runs until then.</p>}
 
       <span className="fld-label">3 · Pick a theme <small>(tap to preview)</small></span>
