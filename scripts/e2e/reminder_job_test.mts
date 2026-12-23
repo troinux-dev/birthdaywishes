@@ -1,5 +1,5 @@
 // node --experimental-strip-types scripts/e2e/reminder_job_test.mts
-import { daysToBirthday, emailHtml, localDate, planEmails, planPushes, zonedMidnightMs } from "../../lib/reminderJob.ts";
+import { daysToBirthday, emailHtml, localDate, planDevicePushes, planEmails, planPushes, zonedMidnightMs } from "../../lib/reminderJob.ts";
 let ok = 0, bad = 0;
 const check = (name: string, cond: boolean, info: unknown = "") => { if (cond) { ok++; console.log("PASS", name); } else { bad++; console.log("FAIL", name, info); } };
 const now = new Date("2026-12-23T07:00:00Z"); // 09:00 in Johannesburg
@@ -48,5 +48,16 @@ check("push when wishes open", pushes.some((p) => p.guest.id === "1" && p.kind =
 check("no second open push", !pushes.some((p) => p.guest.id === "2"));
 check("push when Memories begin", pushes.some((p) => p.guest.id === "3" && p.kind === "memories"));
 check("never twice", !pushes.some((p) => p.guest.id === "4") && !pushes.some((p) => p.guest.id === "5"));
+// Owners' device notifications (v0.17.0-dev.10)
+const dev = (id: string, uid: string) => ({ id, user_id: uid, endpoint: "https://push/" + id, p256dh: "k", auth: "a" });
+const dp = planDevicePushes({ now, origin: "https://o", users, prefs, saved, pages, pagePrefs: [], newWishes: { p1: 3 }, devices: [dev("d1", "u1"), dev("d2", "u1"), dev("d3", "u2")] });
+const u1 = dp.find((p) => p.user.id === "u1");
+check("device push: one per person, to all their devices", !!u1 && u1.devices.length === 2 && dp.filter((p) => p.user.id === "u1").length === 1, dp);
+check("device push: works with email switched off", dp.some((p) => p.user.id === "u2") === true, dp.map((p) => p.user.id));
+check("device push: several items open Alerts and say how many more", !!u1 && u1.url === "https://o/alerts" && /Plus \d+ more/.test(u1.body), u1);
+check("device push: only people with a device", !dp.some((p) => p.user.id === "u3"));
+check("device push: body stays short", dp.every((p) => p.body.length <= 180));
+const single = planDevicePushes({ now, origin: "https://o", users: [users[1]], prefs, saved, pages: [], pagePrefs: [], newWishes: {}, devices: [dev("d3", "u2")] });
+check("device push: one item opens that item", single.length === 1 && single[0].title === "Zee’s birthday is in 10 days" && single[0].url.includes("/new?first=Zee"), single);
 console.log(`${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);

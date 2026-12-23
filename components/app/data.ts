@@ -59,6 +59,24 @@ export function useMyPages() {
   }, [uid]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Guest views change while Home is open: refresh just the counts every 30 s and on coming back to the tab.
+  const refreshViews = useCallback(async () => {
+    if (!uid || !isConfigured || document.visibilityState !== "visible") return;
+    const { data, error } = await supabase().rpc("my_page_views");
+    if (error || !data) return;
+    const views = new Map<string, Views>(((data ?? []) as (Views & { birthday_id: string })[]).map((x) =>
+      [x.birthday_id, { guests: Number(x.guests) || 0, today: Number(x.today) || 0, days: (x.days ?? []).map(Number) }]));
+    setPages((rows) => rows?.map((r) => {
+      const v = views.get(r.id);
+      return v && (v.guests !== r.views?.guests || v.today !== r.views?.today || v.days.join() !== r.views?.days.join()) ? { ...r, views: v } : r;
+    }) ?? rows);
+  }, [uid]);
+  useEffect(() => {
+    const t = setInterval(refreshViews, 30_000);
+    document.addEventListener("visibilitychange", refreshViews);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refreshViews); };
+  }, [refreshViews]);
   return { pages, notices, setNotices, error, reload: load };
 }
 

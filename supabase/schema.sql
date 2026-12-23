@@ -1263,3 +1263,42 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.my_page_views() from public, anon;
 grant execute on function public.my_page_views() to authenticated;
+-- ---------------------------------------------------------------------------
+-- v0.17.0-dev.10 · Owners' notifications on their devices (web push)
+--   One row per browser that said yes. Written only through push_on / push_off,
+--   so an endpoint moves to whoever signs in on that browser. Owners can list
+--   their own; the daily job reads them with the service role.
+-- ---------------------------------------------------------------------------
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  endpoint text not null unique check (endpoint ~ '^https://' and length(endpoint) < 1000),
+  p256dh text not null check (length(p256dh) < 200),
+  auth text not null check (length(auth) < 100),
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
+alter table public.push_subscriptions enable row level security;
+revoke all on public.push_subscriptions from public, anon, authenticated;
+grant select on public.push_subscriptions to authenticated;
+drop policy if exists "own push subscriptions" on public.push_subscriptions;
+create policy "own push subscriptions" on public.push_subscriptions for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.push_on(p_endpoint text, p_p256dh text, p_auth text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return 'signin'; end if;
+  if (select count(*) from public.push_subscriptions where user_id = auth.uid() and endpoint <> p_endpoint) >= 20 then return 'limit'; end if;
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (auth.uid(), p_endpoint, p_p256dh, p_auth)
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+  return 'ok';
+end $$;
+revoke execute on function public.push_on(text, text, text) from public, anon;
+grant execute on function public.push_on(text, text, text) to authenticated;
+
+create or replace function public.push_off(p_endpoint text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.push_subscriptions where endpoint = p_endpoint and user_id = auth.uid();
+$$;
+revoke execute on function public.push_off(text) from public, anon;
+grant execute on function public.push_off(text) to authenticated;

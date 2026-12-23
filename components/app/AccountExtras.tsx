@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { DeviceNotifySwitch } from "./NotifyPrompt";
 import Sheet from "@/components/owner/Sheet";
 import { Chips, DAY_OPTIONS } from "./Chips";
 import { Icon } from "./icons";
@@ -51,6 +52,7 @@ function NotifySheet({ initial, onClose }: { initial: Prefs; onClose: () => void
   return (
     <Sheet title="Notifications" sub="When and how Wish Well reminds you." onClose={onClose}
       foot={<button type="button" className="ps-go" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>}>
+      <DeviceNotifySwitch />
       <div className="fld"><span>Before a birthday <small className="fld-help">· for your pages and saved birthdays</small></span>
         <Chips label="Reminder days" options={DAY_OPTIONS} value={days} onChange={setDays} /></div>
       <div className="fld"><span>New wishes on my pages <small className="fld-help">· while a page is counting down or celebrating</small></span>

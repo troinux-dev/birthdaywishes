@@ -54,41 +54,75 @@ const when = (n: number) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n}
  * saved birthdays on a reminder day, own pages on a reminder day before they open,
  * and a summary of new wishes from the last 24 hours (unless switched off).
  */
-export function planEmails(input: {
+type PlanInput = {
   now: Date; origin: string; users: JobUser[]; prefs: JobPrefs[]; saved: JobSaved[]; pages: JobPage[]; pagePrefs: JobPagePrefs[];
   newWishes: Record<string, number>; // birthday_id → wishes in the last 24 h
-}): EmailPlan[] {
+};
+
+/** Everything due today for one person (their own date): saved birthdays, own pages opening, new wishes. */
+function itemsFor(user: JobUser, input: PlanInput): { date: string; items: EmailItem[] } {
   const { now, origin } = input;
-  const prefsBy = new Map(input.prefs.map((p) => [p.user_id, p]));
+  const pr = input.prefs.find((p) => p.user_id === user.id) ?? { user_id: user.id, ...DEFAULTS };
   const pagePrefsBy = new Map(input.pagePrefs.map((p) => [p.birthday_id, p]));
+  const today = localDate(now, pr.timezone || "UTC");
+  const items: EmailItem[] = [];
+  for (const s of input.saved.filter((x) => x.owner_id === user.id)) {
+    const left = daysToBirthday(today, s.birth_month, s.birth_day);
+    if (!(s.remind_days ?? pr.remind_days).includes(left)) continue;
+    const q = new URLSearchParams({ first: s.first_name, last: s.last_name, date: `${String(s.birth_month).padStart(2, "0")}-${String(s.birth_day).padStart(2, "0")}` });
+    items.push({ kind: "saved", title: left === 0 ? `It’s ${s.first_name}’s birthday today!` : `${s.first_name}’s birthday is ${when(left)}`,
+      body: `${s.relation ? `${s.relation}. ` : ""}Make a Wish Well page and invite people to leave wishes.`, cta: "Create a page", href: `${origin}/new?${q}` });
+  }
+  for (const p of input.pages.filter((x) => x.owner_id === user.id && x.moderation !== "hidden")) {
+    const pp = pagePrefsBy.get(p.id);
+    const pageToday = localDate(now, p.timezone);
+    const left = daysBetween(pageToday, p.celebrate_on);
+    if (left > 0 && (pp?.remind_days ?? pr.remind_days).includes(left)) {
+      items.push({ kind: "page-soon", title: `${p.first_name}’s page opens ${when(left)}`, body: "Invite more people now so their wishes are waiting on the day.", cta: "Invite", href: `${origin}/b/${p.slug}` });
+    }
+    const wishes = pp?.wishes ?? pr.wishes;
+    const n = input.newWishes[p.id] ?? 0;
+    if (wishes !== "off" && n > 0) {
+      items.push({ kind: "wishes", title: `${n} new wish${n === 1 ? "" : "es"} for ${p.first_name}`, body: left > 0 ? "They’re sealed until the big day." : "Open the page to read them.", cta: "Open the page", href: `${origin}/b/${p.slug}` });
+    }
+  }
+  return { date: today, items };
+}
+
+/**
+ * One email per person per day (their own date), listing everything due today:
+ * saved birthdays on a reminder day, own pages on a reminder day before they open,
+ * and a summary of new wishes from the last 24 hours (unless switched off).
+ */
+export function planEmails(input: PlanInput): EmailPlan[] {
   const out: EmailPlan[] = [];
   for (const user of input.users) {
     if (!user.email) continue;
-    const pr = prefsBy.get(user.id) ?? { user_id: user.id, ...DEFAULTS };
+    const pr = input.prefs.find((p) => p.user_id === user.id) ?? { user_id: user.id, ...DEFAULTS };
     if (!pr.channels.includes("email")) continue;
-    const today = localDate(now, pr.timezone || "UTC");
-    const items: EmailItem[] = [];
-    for (const s of input.saved.filter((x) => x.owner_id === user.id)) {
-      const left = daysToBirthday(today, s.birth_month, s.birth_day);
-      if (!(s.remind_days ?? pr.remind_days).includes(left)) continue;
-      const q = new URLSearchParams({ first: s.first_name, last: s.last_name, date: `${String(s.birth_month).padStart(2, "0")}-${String(s.birth_day).padStart(2, "0")}` });
-      items.push({ kind: "saved", title: left === 0 ? `It’s ${s.first_name}’s birthday today!` : `${s.first_name}’s birthday is ${when(left)}`,
-        body: `${s.relation ? `${s.relation}. ` : ""}Make a Wish Well page and invite people to leave wishes.`, cta: "Create a page", href: `${origin}/new?${q}` });
-    }
-    for (const p of input.pages.filter((x) => x.owner_id === user.id && x.moderation !== "hidden")) {
-      const pp = pagePrefsBy.get(p.id);
-      const pageToday = localDate(now, p.timezone);
-      const left = daysBetween(pageToday, p.celebrate_on);
-      if (left > 0 && (pp?.remind_days ?? pr.remind_days).includes(left)) {
-        items.push({ kind: "page-soon", title: `${p.first_name}’s page opens ${when(left)}`, body: "Invite more people now so their wishes are waiting on the day.", cta: "Invite", href: `${origin}/b/${p.slug}` });
-      }
-      const wishes = pp?.wishes ?? pr.wishes;
-      const n = input.newWishes[p.id] ?? 0;
-      if (wishes !== "off" && n > 0) {
-        items.push({ kind: "wishes", title: `${n} new wish${n === 1 ? "" : "es"} for ${p.first_name}`, body: left > 0 ? "They’re sealed until the big day." : "Open the page to read them.", cta: "Open the page", href: `${origin}/b/${p.slug}` });
-      }
-    }
-    if (items.length) out.push({ user, date: today, items });
+    const { date, items } = itemsFor(user, input);
+    if (items.length) out.push({ user, date, items });
+  }
+  return out;
+}
+
+export type JobDevice = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
+export type DevicePlan = { user: JobUser; date: string; devices: JobDevice[]; title: string; body: string; url: string };
+
+/**
+ * Owners' device notifications (v0.17.0-dev.10): at most one a day per person, to every device they
+ * turned on, with the same items as the email (no email needed). Tapping opens the first item.
+ */
+export function planDevicePushes(input: PlanInput & { devices: JobDevice[] }): DevicePlan[] {
+  const out: DevicePlan[] = [];
+  for (const user of input.users) {
+    const devices = input.devices.filter((d) => d.user_id === user.id);
+    if (!devices.length) continue;
+    const { date, items } = itemsFor(user, input);
+    if (!items.length) continue;
+    const [first, ...rest] = items;
+    const body = rest.length ? `${first.body.split(".")[0]}. Plus ${rest.length} more: ${rest.map((i) => i.title).join(" · ")}` : first.body;
+    out.push({ user, date, devices, title: first.title, body: body.slice(0, 180), url: rest.length ? `${input.origin}/alerts` : first.href });
   }
   return out;
 }

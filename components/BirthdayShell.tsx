@@ -1,5 +1,6 @@
 "use client";
 
+import GuestRemindCard from "./GuestRemindCard";
 import { BirthdayProvider, useBirthday } from "./BirthdayProvider";
 import Controls from "./Controls";
 import OwnerMenu from "./owner/OwnerMenu";
@@ -56,7 +57,7 @@ function Inner({ status, error, children }: { status: string; error: string | nu
 function PageMenu() {
   const { birthday } = useBirthday();
   const canManage = useCanManage(birthday?.id);
-  return canManage ? <OwnerMenu /> : <Controls />;
+  return canManage ? <OwnerMenu /> : <><Controls /><GuestRemindCard /></>;
 }
 
 /** Admins previewing the reveal see a banner, so they never mistake it for what guests see. */

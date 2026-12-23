@@ -8,6 +8,7 @@ import LogoMark from "@/components/LogoMark";
 import NotchMenu, { type MenuItem } from "./NotchMenu";
 import { useAlertCount } from "./data";
 import InstallPrompt from "./InstallPrompt";
+import NotifyPrompt from "./NotifyPrompt";
 
 export type DashTab = "home" | "cal" | "new" | "alerts" | "acct";
 
@@ -48,7 +49,7 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
         <main className="app-sheet">{(!requireAuth || session) ? children : <p className="hint">Loading…</p>}</main>
       </div>
       {session && <DashMenu tab={tab} />}
-      {session && <InstallPrompt />}
+      {session && <><InstallPrompt /><NotifyPrompt /></>}
     </div>
   );
 }

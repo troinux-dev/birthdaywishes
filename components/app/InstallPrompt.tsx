@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import LogoMark from "@/components/LogoMark";
 import { canPromptInstall, isInstalled, isIOS, onInstallChange, promptInstall } from "@/lib/install";
+import { claimCard } from "@/lib/push";
 
-const SNOOZE = "ww:install-snooze";
-const DAYS_14 = 14 * 86400_000;
+const ASKED = "ww:install-asked";
 
-/** A gentle card a few seconds in: add Wish Well to the Home Screen or desktop. Never pushy, never twice in a row. */
+/**
+ * A gentle card a few seconds in: add Wish Well to the Home Screen or desktop.
+ * Asked once, ever, on this device, and only if it isn't installed already (board 26).
+ * Account keeps an "Add to Home Screen" row for later.
+ */
 export default function InstallPrompt() {
   const [show, setShow] = useState(false);
   const [ios, setIos] = useState(false);
@@ -16,15 +20,17 @@ export default function InstallPrompt() {
   useEffect(() => onInstallChange(() => bump((n) => n + 1)), []);
   useEffect(() => {
     if (isInstalled()) return;
-    try { if (Date.now() - Number(localStorage.getItem(SNOOZE) || 0) < DAYS_14 || localStorage.getItem("ww:installed")) return; } catch { return; }
+    try { if (localStorage.getItem(ASKED) || localStorage.getItem("ww:installed")) return; } catch { return; }
     const t = setTimeout(() => {
       const i = isIOS();
-      if (i || canPromptInstall()) { setIos(i); setShow(true); }
+      if (isInstalled() || !(i || canPromptInstall()) || !claimCard()) return;
+      try { localStorage.setItem(ASKED, String(Date.now())); } catch { /* ignore */ }
+      setIos(i); setShow(true);
     }, 6000);
     return () => clearTimeout(t);
   }, []);
   if (!show || isInstalled()) return null;
-  const snooze = () => { try { localStorage.setItem(SNOOZE, String(Date.now())); } catch { /* ignore */ } setShow(false); };
+  const snooze = () => setShow(false);
   return (
     <div className="inst" role="dialog" aria-label="Add Wish Well to your Home Screen">
       <span className="inst-logo"><LogoMark size={40} /></span>

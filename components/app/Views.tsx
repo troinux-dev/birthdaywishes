@@ -15,7 +15,7 @@ export function ViewsRow({ p, onInvite }: { p: PageRow; onInvite: () => void }) 
   if (v.guests === 0) {
     return (
       <div className="ev-views none">
-        <Icon name="eye" size={18} /><span>No guests yet</span>
+        <Icon name="eye" size={18} /><span>No guests yet <small>· your own visits don’t count</small></span>
         <button type="button" onClick={onInvite}>Invite</button>
       </div>
     );
