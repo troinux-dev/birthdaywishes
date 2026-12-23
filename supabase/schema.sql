@@ -1177,3 +1177,89 @@ create table if not exists public.reminder_log (
 );
 alter table public.reminder_log enable row level security;
 revoke all on table public.reminder_log from anon, authenticated;
+-- ---------------------------------------------------------------------------
+-- v0.17.0-dev.9 · Guest views per page
+--   Each phone or computer counts once per page, private browsing included.
+--   A device is matched by EITHER key:
+--     local_key = a random id kept in that browser (survives network changes)
+--     device    = the browser's stable traits + network address (private and
+--                 normal windows on the same device share these)
+--   Both are stored only as one-way hashes, salted with the page id, so a
+--   device can't be followed from one page to another. Nobody can read this
+--   table directly: owners get counts from my_page_views(), never rows.
+-- ---------------------------------------------------------------------------
+create table if not exists public.page_views (
+  id bigint generated always as identity primary key,
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  device text not null,
+  local_key text,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  visits int not null default 1
+);
+create index if not exists page_views_device on public.page_views (birthday_id, device);
+create index if not exists page_views_local on public.page_views (birthday_id, local_key);
+create index if not exists page_views_first on public.page_views (birthday_id, first_at);
+alter table public.page_views enable row level security;
+revoke all on public.page_views from public, anon, authenticated;
+
+-- A guest opened a page. p_traits and p_local are SHA-256 hex digests made in the browser.
+-- Returns: counted (new device) | seen (same device again) | owner | skip
+create or replace function public.record_view(p_slug text, p_traits text, p_local text default null)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare
+  b public.birthdays%rowtype;
+  ip text;
+  d text;
+  l text;
+  hit bigint;
+begin
+  if p_traits !~ '^[0-9a-f]{64}$' or (p_local is not null and p_local !~ '^[0-9a-f]{64}$') then return 'skip'; end if;
+  select * into b from public.birthdays where slug = lower(p_slug);
+  if not found or b.moderation = 'hidden' then return 'skip'; end if;
+  if auth.uid() is not null and auth.uid() = b.owner_id then return 'owner'; end if;
+  ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
+  d := encode(digest(b.id::text || '|' || p_traits || '|' || trim(ip), 'sha256'), 'hex');
+  l := case when p_local is null then null else encode(digest(b.id::text || '|' || p_local, 'sha256'), 'hex') end;
+
+  select id into hit from public.page_views
+    where birthday_id = b.id and (device = d or (l is not null and local_key = l))
+    order by first_at limit 1;
+  if hit is not null then
+    update public.page_views set
+      visits = visits + case when last_at < now() - interval '30 minutes' then 1 else 0 end,
+      last_at = now(), device = d, local_key = coalesce(local_key, l)
+      where id = hit;
+    return 'seen';
+  end if;
+  -- Guard against a script inflating the count: at most 5,000 devices a page, 300 new a day.
+  if (select count(*) from public.page_views where birthday_id = b.id) >= 5000
+     or (select count(*) from public.page_views where birthday_id = b.id and first_at > now() - interval '1 day') >= 300 then
+    return 'skip';
+  end if;
+  insert into public.page_views (birthday_id, device, local_key) values (b.id, d, l);
+  return 'counted';
+end $$;
+revoke execute on function public.record_view(text, text, text) from public;
+grant execute on function public.record_view(text, text, text) to anon, authenticated;
+
+-- Counts for the signed-in owner's pages: guests, new today and new per day for the last 7 days
+-- (days in each page's own time zone, oldest first, today last).
+create or replace function public.my_page_views()
+returns table (birthday_id uuid, guests int, today int, days int[])
+language sql stable security definer set search_path = public as $$
+  with mine as (
+    select id, coalesce(nullif(timezone, ''), 'Africa/Johannesburg') as tz
+    from public.birthdays where owner_id = auth.uid()
+  )
+  select m.id,
+    (select count(*)::int from public.page_views v where v.birthday_id = m.id),
+    (select count(*)::int from public.page_views v where v.birthday_id = m.id
+       and (v.first_at at time zone m.tz)::date = (now() at time zone m.tz)::date),
+    array(select (select count(*)::int from public.page_views v where v.birthday_id = m.id
+                    and (v.first_at at time zone m.tz)::date = (now() at time zone m.tz)::date - g)
+          from generate_series(6, 0, -1) g)
+  from mine m;
+$$;
+revoke execute on function public.my_page_views() from public, anon;
+grant execute on function public.my_page_views() to authenticated;
