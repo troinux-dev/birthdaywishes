@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           {children}
           <Confetti />
-          {IS_PREVIEW && <span className="dev-badge" title="Dev build. It shares the live database, so test with test pages.">Dev</span>}
+          {IS_PREVIEW && <span className="dev-badge" title="Dev build: its own test database and logins, separate from production.">Dev</span>}
         </AuthProvider>
       </body>
     </html>

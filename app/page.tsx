@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AccountChip, NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
 import { Backdrop, Bunting } from "@/components/Decor";
 import { fireConfetti } from "@/components/Confetti";
-import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
+import { MEDIA_BUCKET, blockedProdDatabase, isConfigured, supabase } from "@/lib/supabase";
 import { ageOn, birthdayFromRow, type Birthday } from "@/lib/types";
 import { browserTimeZone, CELEBRATION_HOURS, longDate, nextBirthdayIso, phaseAt, shortDate, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
 
@@ -89,7 +89,7 @@ export default function Home() {
       {session && <AccountChip />}
       <div className="home-scroll">
         {!isConfigured ? (
-          <div className="panel"><p className="hint">Supabase isn’t configured. Set the env vars and rebuild.</p></div>
+          <div className="panel"><p className="hint">{blockedProdDatabase ? "This dev build isn’t connected to its own database yet, so it won’t use production’s. Set the dev Supabase settings in Vercel (docs/process/environments.md) and redeploy." : "Supabase isn’t configured. Set the env vars and rebuild."}</p></div>
         ) : !authReady || !session ? null : (
           <Dashboard userId={session.user.id} isAdmin={isAdmin} welcome={welcome}
             name={(session.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? ""} />
