@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.3) | [#46](https://github.com/troinux-dev/birthdaywishes/pull/46) | **Dev only**: floating notch menu; Home (Events/Memories), New event, Calendar, Alerts, Account; owner page menu with pop-ups (guests unchanged) |
 | [v0.17.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.2) | [#45](https://github.com/troinux-dev/birthdaywishes/pull/45) | **Dev only**: separate dev copy, wishwell-dev.vercel.app + its own Supabase project; production database protected from non-main builds |
 | [v0.17.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.1) | [#44](https://github.com/troinux-dev/birthdaywishes/pull/44) | **Dev only**: `dev` branch, checks and pre-releases on dev; dev preview keeps links on its own address |
 | [v0.16.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.7) | [#43](https://github.com/troinux-dev/birthdaywishes/pull/43) | **Fix**: celebration-day “Happy Birthday” was broken on every theme (admin .ch class collision); incident documented |
@@ -59,6 +60,32 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.3] - 2026-12-23 · The new menu: Home, New event, owner menu and pop-ups · [PR #46](https://github.com/troinux-dev/birthdaywishes/pull/46)
+
+**Dev only, not in production.** Builds the v0.17.0 menu from the design canvas (“Menu” page, boards 1–22).
+
+- **Floating notch menu.** Five tabs on a rounded bar floating above the page. The selected tab sits in a notch with its icon in a purple circle, inside the bar. Phones use the full width less 12 px; desktop uses 560 px at the bottom centre.
+- **Dashboard menu** (signed in): Home · Calendar · New event · Alerts · Account.
+  - **Home:** **Events / Memories** tabs (Memories only once a page has ended), search, a week strip, and event cards with status, time left, wish count and progress. Each card's ⋯ has Invite, Copy link, Open and Delete. Notices, the hidden-page review request and the admin link stay.
+  - **New event:** name, surname, birthday (day, month, year born), and a theme with live preview. Create takes you straight to the new page. Reminder links can pre-fill it.
+  - **Calendar:** month view of your pages with Coming up. Saved birthdays arrive in the next update.
+  - **Alerts:** notices, hidden pages, pages opening soon and today's celebrations, each with one tap to act. The badge clears once seen.
+  - **Account:** name, email and sign-in (password reset link), plan & billing, Admin for admins, and log out.
+- **Owner's page menu:** Home · Live · Customize · Invite · More. Guests keep today's page and dock, unchanged.
+  - **Live:** Countdown, Celebrate and Slideshow, each only when it applies (previews during the countdown).
+  - **Customize:** opens pop-ups for Page details, Update theme, Photos & videos and Leave a wish, plus **All settings** (the full Customize panel, so nothing is lost).
+  - **Invite:** today's share sheet.
+  - **More:** Copy link, Fullscreen, All settings and Sign out.
+  - On desktop the menu hides while the screen is idle (countdown, celebration, slideshow) and comes back on mouse move.
+- **Where people land:** a new account with no pages goes to New event (once per visit). Returning users land on Home. After creating a page you land on it with “✓ … page is live” and Customize · next steps open (0 of 4).
+- **Page details pop-up:** name, surname, birthday and year, time zone, welcome line, the link (it stays the same), Save, and Delete this page. Changing the birthday during the countdown moves the countdown to the new date.
+
+**Database:** none. The page's time zone can now be changed from Page details, using the existing column and its validation.
+
+**Why it matters:** one simple menu for everything an owner does, with the first page made in three steps. Guests see no change.
 
 ---
 
@@ -921,6 +948,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.2...v0.17.0-dev.3
 [0.17.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.1...v0.17.0-dev.2
 [0.17.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.7...v0.17.0-dev.1
 [0.16.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.6...v0.16.7

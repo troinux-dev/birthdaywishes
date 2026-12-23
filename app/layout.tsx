@@ -7,6 +7,7 @@ import "@fontsource-variable/caveat";
 import "@fontsource-variable/nunito";
 import "@fontsource/luckiest-guy";
 import "./globals.css";
+import "./app.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import Confetti from "@/components/Confetti";
 import { BRAND } from "@/lib/brand";

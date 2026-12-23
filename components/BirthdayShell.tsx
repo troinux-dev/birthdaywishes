@@ -2,6 +2,8 @@
 
 import { BirthdayProvider, useBirthday } from "./BirthdayProvider";
 import Controls from "./Controls";
+import OwnerMenu from "./owner/OwnerMenu";
+import { useCanManage } from "./AuthProvider";
 import Editor from "./Editor";
 import { Backdrop } from "./Decor";
 import NotFoundNotice from "./NotFoundNotice";
@@ -44,10 +46,17 @@ function Inner({ status, error, children }: { status: string; error: string | nu
       {children}
       <PreviewBanner />
       <HiddenStrip />
-      <Controls />
+      <PageMenu />
       <Editor />
     </>
   );
+}
+
+/** Owners (and admins acting on a report) get the v0.17.0 menu; guests keep today's dock. */
+function PageMenu() {
+  const { birthday } = useBirthday();
+  const canManage = useCanManage(birthday?.id);
+  return canManage ? <OwnerMenu /> : <Controls />;
 }
 
 /** Admins previewing the reveal see a banner, so they never mistake it for what guests see. */
