@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.6) | [#49](https://github.com/troinux-dev/birthdaywishes/pull/49) | **Dev only**: primary blue, secondary gold, tertiary purple; white panels |
 | [v0.17.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.5) | [#48](https://github.com/troinux-dev/birthdaywishes/pull/48) | **Dev only**: saved birthdays + Calendar (Create page, phone calendar .ics); Alerts reminders + Schedules; Account › Notifications; ERD/UML docs |
 | [v0.17.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.4) | [#47](https://github.com/troinux-dev/birthdaywishes/pull/47) | **Dev only**: `develop` replaces `dev`; app reads NEXT_APP_ENV / NEXT_SITE_DOMAIN / NEXT_SUPABASE_* / NEXT_GOOGLE_CLIENT_ID |
 | [v0.17.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.3) | [#46](https://github.com/troinux-dev/birthdaywishes/pull/46) | **Dev only**: floating notch menu; Home (Events/Memories), New event, Calendar, Alerts, Account; owner page menu with pop-ups (guests unchanged) |
@@ -62,6 +63,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.6] - 2026-12-23 · Blue and gold app colours, white panels · [PR #49](https://github.com/troinux-dev/birthdaywishes/pull/49)
+
+**Dev only, not in production.** Owner feedback: the purple felt too “AI”.
+
+- **Primary blue** (#2563EB): the menu's selected circle, main buttons, links and focus rings. **Secondary gold** (#FFC94A): the selected tab underline, saved-birthday dots, celebration cards. **Tertiary purple** (#9B6BFF): small accents only (Memories chip, the logo).
+- **White panels**: sheets, the floating menu and pop-ups are plain white instead of cream.
+- **Deep blue header** gradient and navy text replace the purple ones. Birthday page themes are unchanged.
+
+**Database:** none.
+
+**Why it matters:** a calmer, more trustworthy look that matches the logo's blue and gold.
 
 ---
 
@@ -984,6 +999,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.5...v0.17.0-dev.6
 [0.17.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.4...v0.17.0-dev.5
 [0.17.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.3...v0.17.0-dev.4
 [0.17.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.2...v0.17.0-dev.3
