@@ -26,7 +26,7 @@ export function authSettings(): Promise<AuthSettings> {
 const PROD_REF = "viwuuyrcbmnqbzfysjgq";
 const GIT_REF = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF ?? "";
 /**
- * Safety catch: a Vercel build of any branch other than `main` (dev, a feature preview) refuses the
+ * Safety catch: a Vercel build of any branch other than `main` (develop, a feature preview) refuses the
  * production database. It must be given its own (the dev project) in its Vercel settings.
  */
 export const blockedProdDatabase = !!GIT_REF && GIT_REF !== "main" && SUPABASE_URL.includes(PROD_REF);

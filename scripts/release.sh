@@ -9,7 +9,7 @@
 # when its CHANGELOG.md entry has changed since (for example, a screenshot added later).
 # Needs: git history (fetch-depth 0), the GitHub CLI with a token that can write contents (GH_TOKEN),
 #        and GITHUB_REPOSITORY (set automatically in Actions). DRY_RUN=1 prints instead of creating.
-#        PRERELEASE=1 (set for the dev branch) publishes a pre-release that is never marked latest.
+#        PRERELEASE=1 (set for the develop branch) publishes a pre-release that is never marked latest.
 set -euo pipefail
 
 REPO="${GITHUB_REPOSITORY:-troinux-dev/birthdaywishes}"
@@ -96,7 +96,7 @@ if [[ "${1:-}" == "--backfill" ]]; then
   done
 fi
 
-# Only pre-release versions (0.x.y-dev.N) are released from dev, and only plain versions from main
-if [[ "${PRERELEASE:-}" == 1 && "$current" != *-* ]]; then note "dev is at $current, not a pre-release version: nothing to release"; exit 0; fi
-if [[ "${PRERELEASE:-}" != 1 && "$current" == *-* ]]; then fail "main must not carry a pre-release version ($current). Set the final version before merging dev into main."; fi
+# Only pre-release versions (0.x.y-dev.N) are released from develop, and only plain versions from main
+if [[ "${PRERELEASE:-}" == 1 && "$current" != *-* ]]; then note "develop is at $current, not a pre-release version: nothing to release"; exit 0; fi
+if [[ "${PRERELEASE:-}" != 1 && "$current" == *-* ]]; then fail "main must not carry a pre-release version ($current). Set the final version before merging develop into main."; fi
 release "$current" "$HEAD_SHA" true

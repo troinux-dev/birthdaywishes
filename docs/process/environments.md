@@ -5,7 +5,7 @@ Wish Well runs as two separate copies. Each has its own Vercel project, Supabase
 | | Production | Dev |
 |---|---|---|
 | Address | https://wishwellhq.vercel.app | https://wishwell-dev.vercel.app |
-| Git branch | `main` | `dev` |
+| Git branch | `main` | `develop` |
 | Vercel project | birthdaywishes | wishwell-dev |
 | Supabase project | `viwuuyrcbmnqbzfysjgq` | `wishwell-dev` · `ywwyfbhryyoomgwxqber` (eu-west-1) |
 | Supabase URL | https://viwuuyrcbmnqbzfysjgq.supabase.co | https://ywwyfbhryyoomgwxqber.supabase.co |
@@ -18,7 +18,7 @@ flowchart LR
     M[main] --> VP[Vercel: birthdaywishes] --> SP[(Supabase prod)]
   end
   subgraph Dev
-    D[dev] --> VD[Vercel: wishwell-dev] --> SD[(Supabase wishwell-dev)]
+    D[develop] --> VD[Vercel: wishwell-dev] --> SD[(Supabase wishwell-dev)]
   end
   F[feature/… PR] -->|merge| D
   D -->|release PR| M
@@ -28,9 +28,9 @@ flowchart LR
 
 `lib/site.ts` reads public settings at build time:
 
-- `NEXT_PUBLIC_APP_ENV=dev` turns on the “Dev” tag and `noindex`, and switches off old-address forwarding and birthday subdomains.
-- `NEXT_PUBLIC_SITE_DOMAIN` is the address used in share links, sign-in, email links and “Start your own Wish Well”.
-- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pick the database.
+- `NEXT_APP_ENV=dev` (or `NEXT_PUBLIC_APP_ENV`) turns on the “Dev” tag and `noindex`, and switches off old-address forwarding and birthday subdomains.
+- `NEXT_SITE_DOMAIN` is the address used in share links, sign-in, email links and “Start your own Wish Well”.
+- `NEXT_SUPABASE_URL` and `NEXT_SUPABASE_PUBLISHABLE_KEY` pick the database.
 
 **Safety catch:** a Vercel build of any branch other than `main` refuses production's Supabase project (`lib/supabase.ts`). Until the dev settings are in place, dev shows a short “not connected to its own database yet” message instead of using production.
 
@@ -40,17 +40,19 @@ These are all public values (they reach every visitor's browser). Secret keys ne
 
 ### 1. Vercel: the wishwell-dev project
 
-In **Settings → Git**, set the **Production Branch** to `dev`. Then in **Settings → Environment Variables** (Production and Preview), add:
+In **Settings → Git**, set the **Production Branch** to `develop`. Then in **Settings → Environment Variables** (Production; also tick Preview if you want pull-request previews on this project to work), add:
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_APP_ENV` | `dev` |
-| `NEXT_PUBLIC_SITE_DOMAIN` | `wishwell-dev.vercel.app` |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://ywwyfbhryyoomgwxqber.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_5m1Ycoa_JaYUHD_SZT6DEw_PlzAwCIs` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | the Google client ID (see step 3) |
+| `NEXT_APP_ENV` | `dev` |
+| `NEXT_SITE_DOMAIN` | `wishwell-dev.vercel.app` |
+| `NEXT_SUPABASE_URL` | `https://ywwyfbhryyoomgwxqber.supabase.co` |
+| `NEXT_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_5m1Ycoa_JaYUHD_SZT6DEw_PlzAwCIs` |
+| `NEXT_GOOGLE_CLIENT_ID` | the Google client ID (see step 3) |
 
-Redeploy `dev` after saving.
+`next.config.ts` reads these short names (or the `NEXT_PUBLIC_` names, or no prefix at all) and passes them to the app; a name set in Vercel wins over `.env.production`. **These values are not secrets:** the browser needs every one of them to load the page and sign people in, so they end up in the page whatever the variable is called. What keeps the data safe is row-level security in the database. Real secrets (the Supabase service-role key, the Google client secret, email or notification keys) never go in a variable the app reads at build time; the Google secret is typed into Supabase only.
+
+Redeploy `develop` after saving.
 
 ### 2. Supabase: the wishwell-dev project
 
@@ -82,5 +84,5 @@ Dev starts with no admins. To test the admin dashboard on dev, sign up on dev, t
 ## The database
 
 - `supabase/schema.sql` builds the whole database from empty. The dev project was created from it at v0.17.0.
-- New changes go to dev first (with the PR into `dev`), then to production just before the release PR into `main`.
+- New changes go to dev first (with the PR into `develop`), then to production just before the release PR into `main`.
 - The v0.17.0 tables (`saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders`, `reminder_log`) are on dev only until v0.17.0 is released.
