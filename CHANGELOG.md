@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.5) | [#48](https://github.com/troinux-dev/birthdaywishes/pull/48) | **Dev only**: saved birthdays + Calendar (Create page, phone calendar .ics); Alerts reminders + Schedules; Account › Notifications; ERD/UML docs |
 | [v0.17.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.4) | [#47](https://github.com/troinux-dev/birthdaywishes/pull/47) | **Dev only**: `develop` replaces `dev`; app reads NEXT_APP_ENV / NEXT_SITE_DOMAIN / NEXT_SUPABASE_* / NEXT_GOOGLE_CLIENT_ID |
 | [v0.17.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.3) | [#46](https://github.com/troinux-dev/birthdaywishes/pull/46) | **Dev only**: floating notch menu; Home (Events/Memories), New event, Calendar, Alerts, Account; owner page menu with pop-ups (guests unchanged) |
 | [v0.17.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.2) | [#45](https://github.com/troinux-dev/birthdaywishes/pull/45) | **Dev only**: separate dev copy, wishwell-dev.vercel.app + its own Supabase project; production database protected from non-main builds |
@@ -61,6 +62,25 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.5] - 2026-12-23 · Calendar, saved birthdays, Alerts › Schedules and Notifications · [PR #48](https://github.com/troinux-dev/birthdaywishes/pull/48)
+
+**Dev only, not in production.** Design boards 9–13, 16, 17 and 22.
+
+- **Saved birthdays.** Calendar → **Add a birthday**: name, surname, day and month, optional year born, who they are, and reminders. Use the account default or pick 30 / 10 / 5 / 1 days / on the day. You can edit or remove a birthday; the same person on the same day is only saved once.
+- **Calendar** shows saved birthdays as gold dots next to your pages, each with **Create page** (pre-fills New event), or “Page made” once there is one. **Add all to my phone calendar** downloads an .ics file: each birthday repeats yearly with an alarm on each reminder day.
+- **Alerts** now include saved-birthday reminders (“Mom's birthday is in 12 days” · Create page). The badge counts everything unseen.
+- **Alerts › Schedules:** the account default (a link to Account) and a schedule for each live page (reminders before it opens; new wishes as they come / daily / off) and each saved birthday.
+- **Account › Notifications pop-up:** before a birthday (30/10/5/1/on the day), new wishes (as they come / daily summary / off), send to (In Wish Well, Email, Phone calendar), and send time in your time zone.
+- **New event:** “Search saved birthdays by name” fills the form. A new birthday is saved to the Calendar automatically (“saved to your Calendar for next time”).
+- **Ask for 3 birthdays** (journey decision): a card on Home after your first page, and an optional link in the after-create steps. It can be skipped.
+- **ERD and UML:** [docs/architecture/data-model.md](docs/architecture/data-model.md), the data model, access rules, app structure and reminder flows. Updated with every database design from now on.
+
+**Database:** uses the v0.17.0 tables already on the dev project (`saved_birthdays`, `notification_prefs`, `page_alert_prefs`). No new migration. Email sending and guest notifications come in the next PR.
+
+**Why it matters:** people come back because Wish Well reminds them before birthdays they care about, with one tap to make a page.
 
 ---
 
@@ -963,6 +983,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.4...v0.17.0-dev.5
 [0.17.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.3...v0.17.0-dev.4
 [0.17.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.2...v0.17.0-dev.3
 [0.17.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.1...v0.17.0-dev.2
