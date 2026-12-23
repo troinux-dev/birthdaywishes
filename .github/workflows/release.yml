@@ -2,11 +2,11 @@ name: Release
 
 # Every PR merged to main bumps package.json and adds a CHANGELOG.md entry (see the PR template).
 # This tags the merge commit as vX.Y.Z and publishes a GitHub Release with that entry as the notes.
-# On dev it publishes a pre-release instead (vX.Y.Z-dev.N), never marked as the latest release.
+# On develop it publishes a pre-release instead (vX.Y.Z-dev.N), never marked as the latest release.
 # Run it manually with "backfill" to release older versions and refresh any notes edited since.
 on:
   push:
-    branches: [main, dev]
+    branches: [main, develop]
     paths: [package.json]   # only runs when the version can have changed
   workflow_dispatch:
     inputs:
@@ -33,5 +33,5 @@ jobs:
       - name: Tag and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ github.ref_name == 'dev' && '1' || '' }}
+          PRERELEASE: ${{ github.ref_name == 'develop' && '1' || '' }}
         run: scripts/release.sh ${{ inputs.backfill && '--backfill' || '' }}

@@ -4,7 +4,7 @@ name: Changelog
 # row in the CHANGELOG.md Summary table, both linking the PR. See scripts/check-changelog.sh.
 on:
   pull_request:
-    branches: [main, dev]   # dev carries pre-release versions (0.x.0-dev.N)
+    branches: [main, develop]   # develop carries pre-release versions (0.x.0-dev.N)
     types: [opened, reopened, synchronize]
 
 permissions:
