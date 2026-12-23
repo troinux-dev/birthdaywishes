@@ -1,53 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { AccountChip, NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
-import { Backdrop, Bunting } from "@/components/Decor";
-import { fireConfetti } from "@/components/Confetti";
-import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
-import { ageOn, birthdayFromRow, type Birthday } from "@/lib/types";
-import { browserTimeZone, CELEBRATION_HOURS, longDate, nextBirthdayIso, phaseAt, shortDate, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
-
-/** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
-function pageStatus(b: Birthday, now = Date.now()): { phase: Phase; revealAt: number; label: string; cls: string } {
-  const revealAt = zonedMidnight(b.celebrateOn, b.timezone);
-  const phase = phaseAt(now, revealAt);
-  const span = (ms: number) => {
-    const t = splitDuration(ms);
-    return t.days >= 1 ? `${t.days} day${t.days === 1 ? "" : "s"}` : t.hours >= 1 ? `${t.hours} h` : `${t.minutes} min`;
-  };
-  if (phase === "countdown") return { phase, revealAt, cls: "st-countdown", label: `Collecting · opens in ${span(revealAt - now)}` };
-  if (phase === "celebration") return { phase, revealAt, cls: "st-celebration", label: `Celebrating · wishes close in ${span(revealAt + CELEBRATION_HOURS * 3600_000 - now)}` };
-  return { phase, revealAt, cls: "st-memories", label: "Memories · wishes closed" };
-}
-const PHASE_ORDER: Record<Phase, number> = { celebration: 0, countdown: 1, memories: 2 };
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
+import { blockedProdDatabase, isConfigured, MEDIA_BUCKET, supabase } from "@/lib/supabase";
+import { ageOn } from "@/lib/types";
+import { shortDate, type Phase } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
-import ThemePicker from "@/components/ThemePicker";
+import { themeById } from "@/lib/themes";
 import { BRAND } from "@/lib/brand";
 import LogoMark from "@/components/LogoMark";
 import ShareSheet from "@/components/ShareSheet";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** What the link will look like: this year's celebration date + first name + a code the server adds. */
-function slugPreview(date: string, first: string) {
-  if (!date) return "";
-  const d = nextBirthdayIso(date).replaceAll("-", "");
-  const n = first.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
-  return n ? `${d}-${n}-` : "";
-}
+import { ViewsRow } from "@/components/app/Views";
+import AppShell from "@/components/app/AppShell";
+import { Icon } from "@/components/app/icons";
+import { pageStatus, span, useMyPages, type PageRow } from "@/components/app/data";
+import { HomeExtras, useWeekDots } from "@/components/app/HomeExtras";
+import { DraftScreen, useDraftResume } from "@/components/app/Draft";
 
 export default function Home() {
-  const { session, isAdmin, authReady, recovery } = useAuth();
+  const { session, authReady, recovery } = useAuth();
   const [welcome, setWelcome] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     // Back from the verification link: say so once, then tidy the address bar.
     const q = new URLSearchParams(window.location.search);
     if (q.has("welcome")) { setWelcome(true); window.history.replaceState(null, "", window.location.pathname); }
   }, []);
+  // Signed in after being sent here from another screen: go back there.
+  useEffect(() => {
+    if (!session || recovery) return;
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
+  }, [session, recovery, router]);
+
+  const [start, setStart] = useState(false);
+  useEffect(() => { setStart(new URLSearchParams(window.location.search).has("start")); }, []);
+  const resuming = useDraftResume();
 
   const branded = isConfigured && authReady && (!session || recovery);
+  // From "Start your own Wish Well": try it first, sign up to keep it.
+  if (branded && start && !recovery) return <DraftScreen />;
   if (branded) {
     return (
       <main className="auth-brand">
@@ -81,75 +75,83 @@ export default function Home() {
       </main>
     );
   }
-
-  return (
-    <main className="stage home">
-      <Backdrop />
-      <Bunting compact />
-      {session && <AccountChip />}
-      <div className="home-scroll">
-        {!isConfigured ? (
-          <div className="panel"><p className="hint">Supabase isn’t configured. Set the env vars and rebuild.</p></div>
-        ) : !authReady || !session ? null : (
-          <Dashboard userId={session.user.id} isAdmin={isAdmin} welcome={welcome}
-            name={(session.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? ""} />
-        )}
-        <footer className="site-foot">
-          <span>© {new Date().getFullYear()} {BRAND.name}</span>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-        </footer>
-      </div>
-    </main>
-  );
+  if (!isConfigured) {
+    return (
+      <main className="auth-brand"><div className="ab-scroll"><div className="ab-grid"><section className="ab-card">
+        <p className="hint">{blockedProdDatabase
+          ? "This dev build isn’t connected to its own database yet, so it won’t use production’s. Set the dev Supabase settings in Vercel (docs/process/environments.md) and redeploy."
+          : "Supabase isn’t configured. Set the env vars and rebuild."}</p>
+      </section></div></div></main>
+    );
+  }
+  if (!authReady || !session) return <main className="app" />;
+  if (resuming) return <main className="app"><p className="draft-saving">Saving your draft as a real page…</p></main>;
+  return <HomeScreen welcome={welcome} />;
 }
 
-function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin: boolean; welcome: boolean; name: string }) {
-  const [list, setList] = useState<Birthday[] | null>(null);
-  const [notices, setNotices] = useState<{ id: string; title: string; body: string; tone: string }[]>([]);
+type Tab = "events" | "memories";
+
+function HomeScreen({ welcome }: { welcome: boolean }) {
+  const { session, isAdmin } = useAuth();
+  const { pages, notices, setNotices, reload, error } = useMyPages();
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("events");
+  const [q, setQ] = useState("");
+  const [sharing, setSharing] = useState<{ p: PageRow; phase: Phase } | null>(null);
   const [queue, setQueue] = useState(0);
-  const [first, setFirst] = useState("");
-  const [last, setLast] = useState("");
-  const [date, setDate] = useState("");
-  const [theme, setTheme] = useState(""); // no default: the picker opens once the name and date are in
-  const [themeOptions, setThemeOptions] = useState<{ teamA?: string; teamB?: string }>({});
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
-  const [sharing, setSharing] = useState<{ b: Birthday; phase: Phase } | null>(null);
+  const now = Date.now();
+  const name = (session?.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "";
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase().from("birthdays").select("*").order("created_at", { ascending: false });
-    if (error) setErr(error.message);
-    else setList((data ?? []).map(birthdayFromRow));
-    const { data: n } = await supabase().from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });
-    setNotices(n ?? []);
-    if (isAdmin) {
-      const { data: q } = await supabase().rpc("admin_reports");
-      setQueue(Array.isArray(q) ? q.length : 0);
+  // New accounts start on New event (returning users land here, on Home).
+  useEffect(() => {
+    // Once per visit, so Home stays reachable from the menu.
+    if (pages && pages.length === 0 && !sessionStorage.getItem("ww:sent-new")) {
+      sessionStorage.setItem("ww:sent-new", "1");
+      router.replace("/new");
     }
+  }, [pages, router]);
+  useEffect(() => {
+    if (!isAdmin) return;
+    supabase().rpc("admin_reports").then(({ data }) => setQueue(Array.isArray(data) ? data.length : 0));
   }, [isAdmin]);
-  // Only your own pages here, admins included; reported pages are on /admin.
-  const shown = list && list.filter((b) => b.ownerId === userId);
-  useEffect(() => { load(); }, [load]);
 
-  const preview = slugPreview(date, first);
-  const [tz, setTz] = useState("");
-  useEffect(() => { setTz(browserTimeZone()); }, []);
+  const rows = useMemo(() => (pages ?? []).map((p) => ({ p, st: pageStatus(p, now) })), [pages, now]);
+  const events = rows.filter((r) => r.st.phase !== "memories")
+    .sort((a, b) => (a.st.phase === b.st.phase ? a.st.revealAt - b.st.revealAt : a.st.phase === "celebration" ? -1 : 1));
+  const memories = rows.filter((r) => r.st.phase === "memories").sort((a, b) => b.st.revealAt - a.st.revealAt);
+  const hasMemories = memories.length > 0;
+  const shownTab: Tab = hasMemories ? tab : "events";
+  const query = q.trim().toLowerCase();
+  const list = (shownTab === "events" ? events : memories).filter(({ p }) => !query || `${p.firstName} ${p.lastName}`.toLowerCase().includes(query));
+  const dots = useWeekDots(pages ?? []);
 
   return (
-    <div className="dash">
+    <AppShell
+      tab="home"
+      title={
+        <div className="home-tabs" role="tablist" aria-label="Your events">
+          <button type="button" role="tab" aria-selected={shownTab === "events"} onClick={() => setTab("events")}>Events</button>
+          {hasMemories && <button type="button" role="tab" aria-selected={shownTab === "memories"} onClick={() => setTab("memories")}>Memories</button>}
+        </div>
+      }
+      aside={
+        <label className="home-search">
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="Find a birthday" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a birthday" />
+        </label>
+      }
+    >
       {welcome && (
         <p className="welcome-banner" role="status">
-          <svg viewBox="0 0 24 24" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
+          <Icon name="check" size={18} stroke={2.4} />
           <span><strong>Email verified. Welcome{name ? `, ${name}` : ""}!</strong> Let’s make your first birthday page.</span>
         </p>
       )}
       {isAdmin && (
-        <Link href={queue ? "/admin?tab=reports" : "/admin"} className="panel admin-link">
-          <span><b>Admin</b>{queue ? <em className="adm-count">{queue} to review</em> : null}</span>
-          <small>{queue ? "Reported pages need a look. " : ""}Usage analytics, finance and reported pages.</small>
-          <i aria-hidden>→</i>
+        <Link href={queue ? "/admin?tab=reports" : "/admin"} className="home-admin">
+          <Icon name="shield" size={18} />
+          <span><b>Admin</b>{queue ? <em className="adm-count">{queue} to review</em> : null}<small>Analytics, accounts, finance and reported pages</small></span>
+          <Icon name="chevron" size={16} />
         </Link>
       )}
       {notices.map((n) => (
@@ -161,129 +163,127 @@ function Dashboard({ userId, isAdmin, welcome, name }: { userId: string; isAdmin
           }}>OK</button>
         </div>
       ))}
-      <form
-        className="panel create"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!first.trim() || !date || !theme) return;
-          setBusy(true); setErr(null);
-          const { data, error } = await supabase()
-            .from("birthdays")
-            .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, theme_options: theme === "sports-bar" ? themeOptions : {}, timezone: browserTimeZone() })
-            .select()
-            .single();
-          setBusy(false);
-          if (error) { setErr(error.message); return; }
-          const r = (e.target as HTMLElement).getBoundingClientRect();
-          fireConfetti(r.left + r.width / 2, r.top + 40, 80);
-          setFirst(""); setLast(""); setDate(""); setTheme(""); setThemeOptions({});
-          setList((l) => [birthdayFromRow(data), ...(l ?? [])]);
-        }}
-      >
-        <h2>New birthday page</h2>
-        <div className="row3">
-          <label>First name<input required maxLength={60} value={first} onChange={(e) => setFirst(e.target.value)} /></label>
-          <label>Surname<input maxLength={60} value={last} onChange={(e) => setLast(e.target.value)} /></label>
-          <label>Date of birth<input required type="date" max={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        </div>
-        <span className="field-label">Theme</span>
-        <ThemePicker
-          mode="create"
-          value={theme}
-          options={themeOptions}
-          autoOpen={!!first.trim() && !!date}
-          details={{
-            firstName: first.trim() || "Amara", lastName: last.trim(), tagline: "Here’s to {age} years of being amazing!",
-            age: date ? ageOn(date, nextBirthdayIso(date)) : 31, dateLabel: date ? longDate(nextBirthdayIso(date)) : "Friday 25 December",
-          }}
-          onApply={(id, opts) => { setTheme(id); setThemeOptions(opts); }}
-        />
-        <p className="create-hint">
-          Until the next birthday the page shows a countdown and collects sealed wishes; on the day it becomes the
-          celebration, and 48 hours later the memories.{tz && <> Times follow your time zone, <strong>{tz}</strong>.</>}
-        </p>
-        <div className="create-foot">
-          <span className="slug-preview">
-            {preview ? <>Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}<span className="slug-code">k7q2z9</span></code> <small>(a unique code is added)</small></> : "The link is made from this year’s birthday date, the first name and a unique code."}
-          </span>
-          <button className="add-btn" disabled={busy || !first.trim() || !date || !theme}>{busy ? "Creating…" : theme ? "Create page" : "Choose a theme to create"}</button>
-        </div>
-        {err && <p className="errors">{err}</p>}
-      </form>
-
-      {sharing && <ShareSheet name={sharing.b.firstName} url={shareUrl(sharing.b.slug)} slug={sharing.b.slug} phase={sharing.phase} onClose={() => setSharing(null)} />}
-      <section className="panel">
-        <div className="pages-head">
-          <h2>Your birthday pages <em>{shown?.length ?? ""}</em><small className="sort-note">Celebrating, then upcoming</small></h2>
-        </div>
-        {shown === null ? <p className="hint">Loading…</p> : shown.length === 0 ? (
-          <p className="hint">No birthday pages yet. Pages you make appear here. Only you can change them (an admin only steps in if someone reports a page); anyone with the link can leave a wish.</p>
-        ) : (
-          <ul className="bday-list">
-            {[...shown]
-              .map((b) => ({ b, st: pageStatus(b) }))
-              // Celebrating now first, then upcoming countdowns (soonest first), then memories (newest first).
-              .sort((x, y) => PHASE_ORDER[x.st.phase] - PHASE_ORDER[y.st.phase]
-                || (x.st.phase === "memories" ? y.st.revealAt - x.st.revealAt : x.st.revealAt - y.st.revealAt))
-              .map(({ b, st }) => {
-              const [, m, d] = b.celebrateOn.split("-").map(Number);
-              const age = ageOn(b.birthDate, b.celebrateOn);
-              const url = shareUrl(b.slug);
-              return (
-                <li key={b.id}>
-                  <div className={`bday-date ${st.phase === "memories" ? "past" : ""}`}><b>{d}</b><span>{MONTHS[m - 1]}</span></div>
-                  <div className="bday-main">
-                    <strong>{b.firstName} {b.lastName}<em className={`status-pill ${st.cls}`}>{st.label}</em></strong>
-                    <span>{st.phase === "countdown" ? `Turning ${age} on ${shortDate(b.celebrateOn)}` : `Turned ${age} · ${shortDate(b.celebrateOn)}`}</span>
-                    <code>{url.replace(/^https?:\/\//, "")}</code>
-                    {b.moderation === "hidden" && <HiddenNotice b={b} onDone={load} />}
-                  </div>
-                  <div className="bday-actions">
-                    <button className="ghost-sm" onClick={() => setSharing({ b, phase: st.phase })}>Share</button>
-                    <button className="ghost-sm" onClick={() => { navigator.clipboard?.writeText(url); setCopied(b.id); setTimeout(() => setCopied(null), 1500); }}>
-                      {copied === b.id ? "Copied" : "Copy link"}
-                    </button>
-                    <Link className="add-btn" href={`/b/${b.slug}`}>Open &amp; edit</Link>
-                    <button
-                      className="del"
-                      aria-label={`Delete ${b.firstName}'s page`}
-                      onClick={async () => {
-                        if (!confirm(`Delete ${b.firstName}'s page with all its messages, photos and videos?`)) return;
-                        const sb = supabase();
-                        // Remove uploaded files first (folder = birthday id), then the row (cascades to wishes/media).
-                        for (const sub of ["images", "videos"]) {
-                          const { data } = await sb.storage.from(MEDIA_BUCKET).list(`${b.id}/${sub}`, { limit: 1000 });
-                          if (data?.length) await sb.storage.from(MEDIA_BUCKET).remove(data.map((f) => `${b.id}/${sub}/${f.name}`));
-                        }
-                        const { error } = await sb.from("birthdays").delete().eq("id", b.id);
-                        if (error) alert(error.message); else load();
-                      }}
-                    >×</button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-    </div>
+      <WeekStrip dots={dots} />
+      <HomeExtras pages={pages ?? []} />
+      {error && <p className="errors">{error}</p>}
+      {pages === null ? <p className="hint">Loading…</p> : (
+        <ul className="ev-grid">
+          {list.map(({ p, st }) => (
+            <EventCard key={p.id} p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
+              onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />
+          ))}
+          {list.length === 0 && (
+            <li className="ev-empty">
+              {query ? <>No birthday matches “{q}”.</> : shownTab === "events" ? <>No upcoming events. Make one for someone special.</> : <>No memories yet.</>}
+            </li>
+          )}
+          {shownTab === "events" && !query && (
+            <li className="ev-new"><Link href="/new"><Icon name="plus" size={20} />New event</Link></li>
+          )}
+        </ul>
+      )}
+      {sharing && <ShareSheet name={sharing.p.firstName} url={shareUrl(sharing.p.slug)} slug={sharing.p.slug} phase={sharing.phase} onClose={() => setSharing(null)} />}
+    </AppShell>
   );
 }
 
-/** On the owner's dashboard: why a page is hidden, and a way to ask for a review once it's fixed. */
-function HiddenNotice({ b, onDone }: { b: Birthday; onDone: () => void }) {
+function WeekStrip({ dots }: { dots: Record<string, ("page" | "saved")[]> }) {
+  const days = useMemo(() => {
+    const out: { iso: string; d: number; today: boolean; wknd: boolean }[] = [];
+    const base = new Date();
+    for (let i = -2; i <= 4; i++) {
+      const x = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      const iso = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+      out.push({ iso, d: x.getDate(), today: i === 0, wknd: x.getDay() === 0 || x.getDay() === 6 });
+    }
+    return out;
+  }, []);
+  return (
+    <ol className="week" aria-label="This week">
+      {days.map((x) => (
+        <li key={x.iso} className={`${x.today ? "today" : ""} ${x.wknd ? "wknd" : ""}`}>
+          <b>{x.d}</b>
+          <span className="week-dots">{(dots[x.iso.slice(5)] ?? []).slice(0, 3).map((k, i) => <i key={i} className={k} />)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
+  p: PageRow; phase: Phase; revealAt: number; closesAt: number; now: number; onShare: () => void; onChanged: () => void;
+}) {
+  const [menu, setMenu] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const theme = themeById(p.theme);
+  const age = ageOn(p.birthDate, p.celebrateOn);
+  const url = shareUrl(p.slug);
+  const created = Date.parse(p.createdAt) || now - 86400_000;
+  const progress = phase === "countdown" ? (now - created) / Math.max(1, revealAt - created) : phase === "celebration" ? (now - revealAt) / (closesAt - revealAt) : 1;
+  const when = phase === "celebration" ? `TODAY · ${span(closesAt - now)} left` : phase === "countdown" ? `${shortDate(p.celebrateOn)} · in ${span(revealAt - now)}` : `${shortDate(p.celebrateOn)} · turned ${age}`;
+  const chip = phase === "celebration" ? "Celebrating" : phase === "countdown" ? "Countdown" : "Memories";
+
+  const remove = async () => {
+    setMenu(false);
+    if (!confirm(`Delete ${p.firstName}'s page with all its messages, photos and videos?`)) return;
+    const sb = supabase();
+    for (const sub of ["images", "videos"]) {
+      const { data } = await sb.storage.from(MEDIA_BUCKET).list(`${p.id}/${sub}`, { limit: 1000 });
+      if (data?.length) await sb.storage.from(MEDIA_BUCKET).remove(data.map((f) => `${p.id}/${sub}/${f.name}`));
+    }
+    const { error } = await sb.from("birthdays").delete().eq("id", p.id);
+    if (error) alert(error.message); else onChanged();
+  };
+
+  return (
+    <li className={`ev-card ph-${phase}`}>
+      <Link href={`/b/${p.slug}`} className="ev-main" aria-label={`Open ${p.firstName}'s page`}>
+        <span className="ev-name"><b>{p.firstName}</b>{p.lastName && <> {p.lastName}</>} <small>/ {theme.name}</small></span>
+        <span className="ev-row">
+          <em className={`ev-chip ${phase}`}>{chip}</em>
+          <span className="ev-when">{when}</span>
+        </span>
+        <span className="ev-bar" aria-hidden><i style={{ width: `${Math.round(Math.min(1, Math.max(0.03, progress)) * 100)}%` }} /></span>
+      </Link>
+      <span className="ev-count">
+        <small>WISHES</small>
+        <b>{p.wishCount}</b>
+        <small>{phase === "countdown" ? "SEALED" : "WISHES"}</small>
+      </span>
+      <div className="ev-more">
+        <button type="button" className="ev-more-btn" aria-label={`More for ${p.firstName}`} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <Icon name="more" size={20} />
+        </button>
+        {menu && (
+          <div className="ev-menu" role="menu" onMouseLeave={() => setMenu(false)}>
+            <button role="menuitem" onClick={() => { setMenu(false); onShare(); }}><Icon name="share" size={16} />Invite</button>
+            <button role="menuitem" onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => { setCopied(false); setMenu(false); }, 900); }}>
+              <Icon name="link" size={16} />{copied ? "Copied" : "Copy link"}
+            </button>
+            <Link role="menuitem" href={`/b/${p.slug}`}><Icon name="sliders" size={16} />Open &amp; customize</Link>
+            <button role="menuitem" className="danger" onClick={remove}><Icon name="trash" size={16} />Delete page</button>
+          </div>
+        )}
+      </div>
+      {p.moderation !== "hidden" && <ViewsRow p={p} onInvite={onShare} />}
+      {p.moderation === "hidden" && <HiddenNotice p={p} onDone={onChanged} />}
+    </li>
+  );
+}
+
+/** Why a page is hidden, and a way to ask for a review once it's fixed. */
+function HiddenNotice({ p, onDone }: { p: PageRow; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const reason = { wrong: "wrong or outdated details", inappropriate: "inappropriate content", privacy: "a privacy request" }[b.moderationReason ?? ""] ?? "another reason";
+  const reason = { wrong: "wrong or outdated details", inappropriate: "inappropriate content", privacy: "a privacy request" }[p.moderationReason ?? ""] ?? "another reason";
   return (
     <div className="hidden-notice" role="status">
-      <p><b>Hidden while we review it.</b> Reported for <b>{reason}</b>.{b.moderationNote && <> Admin note: “{b.moderationNote.replace(/[.\s]+$/, "")}.”</>}{" "}
-        {b.reviewRequestedAt ? "You asked for a review; an admin will take a look." : "Fix it, then ask for a review."}</p>
-      {!b.reviewRequestedAt && (
+      <p><b>Hidden while we review it.</b> Reported for <b>{reason}</b>.{p.moderationNote && <> Admin note: “{p.moderationNote.replace(/[.\s]+$/, "")}.”</>}{" "}
+        {p.reviewRequestedAt ? "You asked for a review; an admin will take a look." : "Fix it, then ask for a review."}</p>
+      {!p.reviewRequestedAt && (
         <button type="button" className="ghost-sm" disabled={busy} onClick={async () => {
           setBusy(true); setErr(null);
-          const { error } = await supabase().rpc("request_review", { p_birthday_id: b.id });
+          const { error } = await supabase().rpc("request_review", { p_birthday_id: p.id });
           setBusy(false);
           if (error) setErr(error.message); else onDone();
         }}>{busy ? "Sending…" : "I’ve fixed it: ask for review"}</button>

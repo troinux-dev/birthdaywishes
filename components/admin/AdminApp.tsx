@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SignedInMenu from "@/components/app/SignedInMenu";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthProvider";
@@ -160,6 +161,7 @@ export default function AdminApp() {
       {tab === "finance" && <FinanceTab f={fin} />}
       {tab === "reports" && <Reports items={items} reload={loadReports} />}
       </PinSlot.Provider>
+      <SignedInMenu tab="acct" />
     </main>
   );
 }

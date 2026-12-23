@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { prepareImage } from "@/lib/image";
+import { recordView } from "@/lib/device";
 import { ageOn, birthdayFromRow, type Birthday, type MediaView, type ReactionKind, type Wish, type WishColor } from "@/lib/types";
 import { CELEBRATION_HOURS, phaseAt, zonedMidnight, type Phase } from "@/lib/time";
 import { fireCannons } from "./Confetti";
@@ -15,7 +16,7 @@ export const MAX_VIDEO_SECONDS = 60;
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
 type Status = "loading" | "ready" | "not-found" | "hidden" | "error";
-type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "celebrateOn">;
+type Editable = Pick<Birthday, "firstName" | "lastName" | "birthDate" | "tagline" | "celebrateOn" | "timezone">;
 
 type Ctx = {
   status: Status;
@@ -140,6 +141,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     (async () => {
       const b = await loadBirthday();
       if (!b || cancelled) return;
+      recordView(slug); // guest views: once per device (the owner isn't counted)
       await loadContent(b.id);
 
       // Live updates for messages/photos; name/date changes are picked up every 30s.
@@ -193,13 +195,13 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     const next = { ...bdayRef.current, ...patch };
     bdayRef.current = next;
     setBirthday(next);
-    if (patch.celebrateOn) setRevealAt(zonedMidnight(next.celebrateOn, next.timezone));
+    if (patch.celebrateOn || patch.timezone) setRevealAt(zonedMidnight(next.celebrateOn, next.timezone));
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       const b = bdayRef.current!;
       const { error } = await supabase().from("birthdays").update({
         first_name: b.firstName, last_name: b.lastName, birth_date: b.birthDate, tagline: b.tagline,
-        celebrate_on: b.celebrateOn,
+        celebrate_on: b.celebrateOn, timezone: b.timezone,
       }).eq("id", b.id);
       saveTimer.current = null;
       if (error) alert(`Couldn't save: ${error.message}`);

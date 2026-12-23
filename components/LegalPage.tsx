@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import LogoMark from "./LogoMark";
+import SignedInMenu from "./app/SignedInMenu";
 
 /** Simple, readable page for the privacy policy and terms (needed for Google brand verification too). */
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function LegalPage({ title, updated, children }: { title: string;
       <footer className="site-foot">
         <Link href="/">Home</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
       </footer>
+      <SignedInMenu />
     </main>
   );
 }

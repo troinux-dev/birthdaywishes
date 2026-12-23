@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { authSettings, isConfigured, supabase, type AuthSettings } from "@/lib/supabase";
 import GoogleButton from "./GoogleButton";
 import { siteOrigin } from "@/lib/site";
+import "@/lib/install"; // catch the browser’s install offer as early as possible
 
 type Ctx = { session: Session | null; isAdmin: boolean; authReady: boolean; recovery: boolean; clearRecovery: () => void };
 const AuthCtx = createContext<Ctx>({ session: null, isAdmin: false, authReady: false, recovery: false, clearRecovery: () => {} });

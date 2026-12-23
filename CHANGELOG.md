@@ -13,6 +13,18 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0) | [#55](https://github.com/troinux-dev/birthdaywishes/pull/55) | **Release**: v0.17.0-dev.1 to dev.11 for everyone: new look and floating menu, Calendar with saved birthdays, Alerts, guest views per page, try-before-sign-up, notifications (owners + guests), Add to Home Screen, no duplicate pages |
+| [v0.17.0-dev.11](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.11) | [#54](https://github.com/troinux-dev/birthdaywishes/pull/54) | **Dev only**: Calendar and Alerts offer Create page only for upcoming birthdays without a live page; New event refuses duplicates |
+| [v0.17.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.10) | [#53](https://github.com/troinux-dev/birthdaywishes/pull/53) | **Dev only**: Home Screen asked once; notifications card every 5 days until on (owners + guests who wished); device notifications in the daily job; menu on every signed-in screen; live view counts |
+| [v0.17.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.9) | [#52](https://github.com/troinux-dev/birthdaywishes/pull/52) | **Dev only**: Home shows guests per page (unique per device, private browsing included) + views pop-up |
+| [v0.17.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.8) | [#51](https://github.com/troinux-dev/birthdaywishes/pull/51) | **Dev only**: 1-hour drafts before sign-up; daily email/push reminder job; guests' Remind me; mark alerts viewed; Add to Home Screen |
+| [v0.17.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.7) | [#50](https://github.com/troinux-dev/birthdaywishes/pull/50) | **Dev only**: primary sky blue (#38B6FF) with navy text on it; header sky gradient |
+| [v0.17.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.6) | [#49](https://github.com/troinux-dev/birthdaywishes/pull/49) | **Dev only**: primary blue, secondary gold, tertiary purple; white panels |
+| [v0.17.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.5) | [#48](https://github.com/troinux-dev/birthdaywishes/pull/48) | **Dev only**: saved birthdays + Calendar (Create page, phone calendar .ics); Alerts reminders + Schedules; Account › Notifications; ERD/UML docs |
+| [v0.17.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.4) | [#47](https://github.com/troinux-dev/birthdaywishes/pull/47) | **Dev only**: `develop` replaces `dev`; app reads NEXT_APP_ENV / NEXT_SITE_DOMAIN / NEXT_SUPABASE_* / NEXT_GOOGLE_CLIENT_ID |
+| [v0.17.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.3) | [#46](https://github.com/troinux-dev/birthdaywishes/pull/46) | **Dev only**: floating notch menu; Home (Events/Memories), New event, Calendar, Alerts, Account; owner page menu with pop-ups (guests unchanged) |
+| [v0.17.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.2) | [#45](https://github.com/troinux-dev/birthdaywishes/pull/45) | **Dev only**: separate dev copy, wishwell-dev.vercel.app + its own Supabase project; production database protected from non-main builds |
+| [v0.17.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.1) | [#44](https://github.com/troinux-dev/birthdaywishes/pull/44) | **Dev only**: `dev` branch, checks and pre-releases on dev; dev preview keeps links on its own address |
 | [v0.16.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.7) | [#43](https://github.com/troinux-dev/birthdaywishes/pull/43) | **Fix**: celebration-day “Happy Birthday” was broken on every theme (admin .ch class collision); incident documented |
 | [v0.16.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.6) | [#42](https://github.com/troinux-dev/birthdaywishes/pull/42) | **Not-found everywhere**: every broken or mangled link shows “Couldn’t find this Wish Well page” (no default 404 or 500) |
 | [v0.16.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.16.5) | [#41](https://github.com/troinux-dev/birthdaywishes/pull/41) | Not-found page: “Couldn’t find this Wish Well page. Try the link again or [Start your own Wish Well]” |
@@ -57,6 +69,232 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0] - 2026-12-23 · Calendar, reminders, guest views, notifications and a new look · [PR #55](https://github.com/troinux-dev/birthdaywishes/pull/55)
+
+**Production release** of everything built and tested on dev in v0.17.0-dev.1 to dev.11 (PRs #44–#54).
+
+- **A new look:** sky blue as the main colour, gold second and purple third, with white sections. A floating bottom menu runs on every signed-in screen: Home, Calendar, New event, Alerts, Account. Owners on their own page get Home, Live, Customize, Invite and More. Guests keep today's page.
+- **Home:** Events and Memories tabs, search, a week strip, and cards showing **how many guests have seen each page**. Each device counts once, private browsing included, and the owner's own visits never count. A pop-up shows the last 7 days. The counts refresh by themselves.
+- **Calendar:** saved birthdays of friends and family alongside your pages. Add a birthday, move between months with arrows or a swipe, jump back to Today, and add everything to your phone calendar.
+- **Alerts:** reminders 30, 10 and 5 days before by default (changeable per page and per birthday). Mark one or all as viewed.
+- **No duplicate pages:** Calendar and Alerts offer Create page only for upcoming birthdays without a live page, and New event refuses a second live page for the same person and day.
+- **Try before signing up:** build a page first; the draft is kept in that browser for 1 hour and becomes a real page after sign-up.
+- **Notifications:** turned on from a gentle card or in Account. Owners get one a day at most, before birthdays, when pages open and when new wishes arrive. Guests who left a wish can choose to be told on the big day and when the Memories open 48 hours later, no account needed.
+- **Add to Home Screen:** asked once per device. The notification card comes back every 5 days until it's turned on.
+- **Daily reminder job** (email + notifications), switched on per environment once its keys are set (see `docs/process/todo.md`).
+- **Privacy policy** updated for view counting and notifications.
+
+**Database (applied to production before this merge, migration `release_v0170`):**
+- new tables `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders`, `reminder_log`, `page_views` and `push_subscriptions`;
+- functions `remind_me`, `forget_me`, `record_view`, `my_page_views`, `push_on` and `push_off`.
+
+All of it is new; nothing changes how existing pages, wishes or accounts behave. ERD and UML: `docs/architecture/data-model.md`.
+
+**Why it matters:** people come back without having to remember dates, owners can see whether their invite is landing, and guests see their wish arrive on the day.
+
+---
+
+## [0.17.0-dev.11] - 2026-12-23 · Create page only when there's no live page · [PR #54](https://github.com/troinux-dev/birthdaywishes/pull/54)
+
+**Dev only, not in production.** Requested: a page that's still live shouldn't get made again by mistake.
+
+- **Calendar:** the "Page made" label is gone. **Create page** shows only for saved birthdays whose upcoming birthday has no live page (counting down or celebrating). Once last year's page is in Memories, next year's birthday can get a new one.
+- **Alerts:** a saved birthday whose page is already live gets no "Create page" reminder (the page's own alerts cover it), and the badge counts the same way.
+- **New event refuses a duplicate.** Making a page for a name and date that already has a live page shows "Tumi already has a page for 24 December, and it's still live" with a link to it, and nothing is created. A different person on the same day works as normal.
+
+**Database:** none.
+
+**Why it matters:** guests only ever get one link per birthday, so no wishes get split across two pages.
+
+---
+
+## [0.17.0-dev.10] - 2026-12-23 · Gentle prompts, notifications on owners' devices, guest card, menu everywhere · [PR #53](https://github.com/troinux-dev/birthdaywishes/pull/53)
+
+**Dev only, not in production.** Requested after testing dev.
+
+- **Add to Home Screen: asked once.** The card shows only if Wish Well isn't installed, and only once ever on that device. Account keeps the Add to Home Screen row.
+- **"Never miss a birthday" card for owners:**
+  - It comes back every 5 days until notifications are on for that device, then never again.
+  - Turn on asks the browser's permission only at that tap.
+  - It never shows on the same visit as the Home Screen card.
+  - On iPhone it shows only once Wish Well is on the Home Screen (Apple's rule).
+- **Notifications on this device** switch in Account › Notifications.
+- **The daily job now also sends one notification a day per person** to each device they turned on. It carries the same items as the email (saved birthdays coming up, pages opening, new wishes) and works with email off. Dead devices are removed.
+- **Guests:** on a page where that browser left a wish, a gentle "See your wish on the big day" card offers two notifications, no account needed: one when the wishes open, one when the Memories are ready 48 hours later. It comes back every 5 days until it's on, and stops once the Memories begin. Right after leaving a wish, the sealed card still offers Remind me.
+- **The floating menu is now on every signed-in screen**, including admin (Account selected), privacy and terms. Signed-out visitors and guests on a page keep today's layout.
+- **Guest views (fix from testing):**
+  - Home refreshes the counts every 30 seconds and when you come back to the tab.
+  - The empty row says your own visits don't count. Visits while signed in as the owner aren't counted, which is why testing from your own account showed no change.
+- **Privacy policy** explains view counting and notifications.
+
+**Database (dev applied, production at release):**
+- table `push_subscriptions` (owners can read their own rows);
+- `push_on(endpoint, p256dh, auth)` and `push_off(endpoint)`.
+
+ERD and UML are updated.
+
+**Why it matters:** people come back without having to remember, guests see their wish land on the day, and the app feels like one app everywhere.
+
+---
+
+## [0.17.0-dev.9] - 2026-12-23 · Guest views per page on Home · [PR #52](https://github.com/troinux-dev/birthdaywishes/pull/52)
+
+**Dev only, not in production.** Requested: each page on Home shows how many guests have seen it, counted once per device, with private and normal browsing on one device counting as one.
+
+- **Home cards:** each card now has a row like “23 guests have seen it · +5 today”. Pages with no guests yet say so and offer Invite.
+- **Views pop-up:** tap the row to see guests, new today, wishes, and a bar for each of the last 7 days (in the page's time zone), plus **Invite more guests**. It's a bottom sheet on phones and a centred card on desktop.
+- **Unique per device:**
+  - A view is matched by either the browser's stable traits plus network, which a private window shares, or a random id kept in the browser, which survives a change of network.
+  - Refreshing, private windows and switching Wi-Fi to mobile data don't add to the count.
+  - The owner's own visits never count.
+- **Privacy:** only one-way hashes are stored, salted with the page id, so a device can't be followed from page to page. Nobody can read the table directly; owners only get counts. Admins see nothing new.
+
+**Database (dev applied, production at release):**
+- table `page_views`, row-level security on with no policies;
+- `record_view(slug, traits, local)` for guests (input checked; capped at 5,000 devices a page and 300 new a day);
+- `my_page_views()` for owners.
+
+ERD and UML are updated in `docs/architecture/data-model.md`.
+
+**Why it matters:** owners can see whether the invite is landing, and nudge more people before the big day.
+
+---
+
+## [0.17.0-dev.8] - 2026-12-23 · Try before sign-up, reminders job, guests' Remind me, Add to Home Screen · [PR #51](https://github.com/troinux-dev/birthdaywishes/pull/51)
+
+**Dev only, not in production.** The remaining user-journey decisions, plus two requests from testing.
+
+- **Try it first (no account).** “Start your own Wish Well” opens New event straight away for people who aren't signed in. The draft lives only in that browser for 1 hour: no link, photos or wishes, nothing in the database, so it can't touch real pages. **Save & create my account** opens sign-up. Once signed in (on the same device), the draft becomes a real page, is saved to the Calendar, and you land on it with Customize open. Expired drafts are dropped.
+- **Guests' “Remind me”** on the sealed-wish card, with no login. Two browser notifications: when the wishes open on the big day, and when Memories begin. They can turn it off again. On iPhone the card explains Add to Home Screen first. Hidden until the notification keys are set.
+- **Daily reminder job** (`/api/cron/reminders`, Vercel Cron at 09:00 SAST). One email per person per day listing saved birthdays on a reminder day, own pages opening on a reminder day, and new wishes from the last 24 hours. It also sends guests' two notifications. Every part is off until its server-only keys are set; it never sends twice, and retries after a failed send. Setup: [docs/process/reminders-setup.md](docs/process/reminders-setup.md).
+- **Mark alerts as viewed** (from testing): ✕ on each alert and **Mark all as viewed**. Viewed alerts leave the list; a “Viewed” toggle can restore them. The next reminder step for the same person shows up as new.
+- **Add to Home Screen** (from testing): a gentle card a few seconds in. It offers one-tap Install on Chrome, Edge and Android, or Share → Add to Home Screen on iPhone. It never shows once installed, and stays away for 14 days after “Not now”. Account has an **Add to Home Screen** row too. The app now has a full web manifest (192/512 icons, standalone).
+- **Sign-in page** uses the sky blue primary.
+
+**Database:** none (uses `guest_reminders`, `reminder_log`, `remind_me`, `forget_me` already on dev).
+
+**Why it matters:** fewer steps to a first page, a reason for guests and owners to come back, and Wish Well one tap away on the phone.
+
+---
+
+## [0.17.0-dev.7] - 2026-12-23 · Sky blue primary colour · [PR #50](https://github.com/troinux-dev/birthdaywishes/pull/50)
+
+**Dev only, not in production.** Owner feedback: use sky blue.
+
+- **Primary is now sky blue** (#38B6FF): buttons, the menu's selected circle and highlights. Text and icons on sky blue are dark navy (#0A2540) so they stay easy to read. Links use a deeper sky blue (#0B7BC1).
+- **Header** is a sky-to-deep-blue gradient. Gold stays second, purple a small accent, and panels stay white.
+
+**Database:** none.
+
+**Why it matters:** a lighter, friendlier blue that matches the logo, and still readable.
+
+---
+
+## [0.17.0-dev.6] - 2026-12-23 · Blue and gold app colours, white panels · [PR #49](https://github.com/troinux-dev/birthdaywishes/pull/49)
+
+**Dev only, not in production.** Owner feedback: the purple felt too “AI”.
+
+- **Primary blue** (#2563EB): the menu's selected circle, main buttons, links and focus rings. **Secondary gold** (#FFC94A): the selected tab underline, saved-birthday dots, celebration cards. **Tertiary purple** (#9B6BFF): small accents only (Memories chip, the logo).
+- **White panels**: sheets, the floating menu and pop-ups are plain white instead of cream.
+- **Deep blue header** gradient and navy text replace the purple ones. Birthday page themes are unchanged.
+
+**Database:** none.
+
+**Why it matters:** a calmer, more trustworthy look that matches the logo's blue and gold.
+
+---
+
+## [0.17.0-dev.5] - 2026-12-23 · Calendar, saved birthdays, Alerts › Schedules and Notifications · [PR #48](https://github.com/troinux-dev/birthdaywishes/pull/48)
+
+**Dev only, not in production.** Design boards 9–13, 16, 17 and 22.
+
+- **Saved birthdays.** Calendar → **Add a birthday**: name, surname, day and month, optional year born, who they are, and reminders. Use the account default or pick 30 / 10 / 5 / 1 days / on the day. You can edit or remove a birthday; the same person on the same day is only saved once.
+- **Easier month changes** (from testing on dev): big ‹ › buttons, swipe left/right on the grid, and a **Today** button.
+- **Calendar** shows saved birthdays as gold dots next to your pages, each with **Create page** (pre-fills New event), or “Page made” once there is one. **Add all to my phone calendar** downloads an .ics file: each birthday repeats yearly with an alarm on each reminder day.
+- **Alerts** now include saved-birthday reminders (“Mom's birthday is in 12 days” · Create page). The badge counts everything unseen.
+- **Alerts › Schedules:** the account default (a link to Account) and a schedule for each live page (reminders before it opens; new wishes as they come / daily / off) and each saved birthday.
+- **Account › Notifications pop-up:** before a birthday (30/10/5/1/on the day), new wishes (as they come / daily summary / off), send to (In Wish Well, Email, Phone calendar), and send time in your time zone.
+- **New event:** “Search saved birthdays by name” fills the form. A new birthday is saved to the Calendar automatically (“saved to your Calendar for next time”).
+- **Ask for 3 birthdays** (journey decision): a card on Home after your first page, and an optional link in the after-create steps. It can be skipped.
+- **ERD and UML:** [docs/architecture/data-model.md](docs/architecture/data-model.md), the data model, access rules, app structure and reminder flows. Updated with every database design from now on.
+
+**Database:** uses the v0.17.0 tables already on the dev project (`saved_birthdays`, `notification_prefs`, `page_alert_prefs`). No new migration. Email sending and guest notifications come in the next PR.
+
+**Why it matters:** people come back because Wish Well reminds them before birthdays they care about, with one tap to make a page.
+
+---
+
+## [0.17.0-dev.4] - 2026-12-23 · `develop` branch and short setting names · [PR #47](https://github.com/troinux-dev/birthdaywishes/pull/47)
+
+**Dev only, not in production.**
+
+- **`develop` replaces `dev`** as the integration branch, matching the dev Vercel project's Production Branch. The Changelog check, pre-release tags and the docs now name `develop`.
+- **Short setting names:** the app reads `NEXT_APP_ENV`, `NEXT_SITE_DOMAIN`, `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY` and `NEXT_GOOGLE_CLIENT_ID` (or the `NEXT_PUBLIC_` names, or no prefix). A name set in Vercel wins over `.env.production`. Mapped in `next.config.ts`.
+- **Docs** explain that these values are public by nature (the browser needs them), and where real secrets live instead.
+
+**Database:** none.
+
+**Why it matters:** the dev Vercel project builds `develop` with its own database using the names already set in Vercel.
+
+---
+
+## [0.17.0-dev.3] - 2026-12-23 · The new menu: Home, New event, owner menu and pop-ups · [PR #46](https://github.com/troinux-dev/birthdaywishes/pull/46)
+
+**Dev only, not in production.** Builds the v0.17.0 menu from the design canvas (“Menu” page, boards 1–22).
+
+- **Floating notch menu.** Five tabs on a rounded bar floating above the page. The selected tab sits in a notch with its icon in a purple circle, inside the bar. Phones use the full width less 12 px; desktop uses 560 px at the bottom centre.
+- **Dashboard menu** (signed in): Home · Calendar · New event · Alerts · Account.
+  - **Home:** **Events / Memories** tabs (Memories only once a page has ended), search, a week strip, and event cards with status, time left, wish count and progress. Each card's ⋯ has Invite, Copy link, Open and Delete. Notices, the hidden-page review request and the admin link stay.
+  - **New event:** name, surname, birthday (day, month, year born), and a theme with live preview. Create takes you straight to the new page. Reminder links can pre-fill it.
+  - **Calendar:** month view of your pages with Coming up. Saved birthdays arrive in the next update.
+  - **Alerts:** notices, hidden pages, pages opening soon and today's celebrations, each with one tap to act. The badge clears once seen.
+  - **Account:** name, email and sign-in (password reset link), plan & billing, Admin for admins, and log out.
+- **Owner's page menu:** Home · Live · Customize · Invite · More. Guests keep today's page and dock, unchanged.
+  - **Live:** Countdown, Celebrate and Slideshow, each only when it applies (previews during the countdown).
+  - **Customize:** opens pop-ups for Page details, Update theme, Photos & videos and Leave a wish, plus **All settings** (the full Customize panel, so nothing is lost).
+  - **Invite:** today's share sheet.
+  - **More:** Copy link, Fullscreen, All settings and Sign out.
+  - On desktop the menu hides while the screen is idle (countdown, celebration, slideshow) and comes back on mouse move.
+- **Where people land:** a new account with no pages goes to New event (once per visit). Returning users land on Home. After creating a page you land on it with “✓ … page is live” and Customize · next steps open (0 of 4).
+- **Page details pop-up:** name, surname, birthday and year, time zone, welcome line, the link (it stays the same), Save, and Delete this page. Changing the birthday during the countdown moves the countdown to the new date.
+
+**Database:** none. The page's time zone can now be changed from Page details, using the existing column and its validation.
+
+**Why it matters:** one simple menu for everything an owner does, with the first page made in three steps. Guests see no change.
+
+---
+
+## [0.17.0-dev.2] - 2026-12-23 · Dev environment: own database and address · [PR #45](https://github.com/troinux-dev/birthdaywishes/pull/45)
+
+**Dev only, not in production.** Dev is now a fully separate copy of Wish Well.
+
+- **Own database:** a new Supabase project, `wishwell-dev` (eu-west-1), built from `supabase/schema.sql`. Accounts, pages and photos made on dev never touch production.
+- **Own address:** https://wishwell-dev.vercel.app (its own Vercel project, deploying the `dev` branch). `NEXT_PUBLIC_APP_ENV=dev` turns on the “Dev” tag and `noindex`, and switches off old-address forwarding and subdomains.
+- **Safety catch:** a Vercel build of any branch other than `main` refuses production's database.
+- **Setup guide:** [docs/process/environments.md](docs/process/environments.md) lists the one-time Vercel, Supabase and Google settings.
+
+**Database:** dev project only. Full schema plus the new v0.17.0 tables: `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders`, `reminder_log`, and the functions `remind_me` and `forget_me`. All with row-level security: people see only their own rows, and guests' reminder sign-ups are reachable only through the functions. Production's database is unchanged until v0.17.0 is released.
+
+**Why it matters:** the new menu, Calendar and reminders can be tested end to end, including sign-up and database changes, with no risk to real pages.
+
+---
+
+## [0.17.0-dev.1] - 2026-12-23 · Dev branch and dev-only deploys · [PR #44](https://github.com/troinux-dev/birthdaywishes/pull/44)
+
+**Dev only, not in production.** Sets up the `dev` branch so the v0.17.0 menu work can be built and tested without touching production.
+
+- **`dev` branch**: feature branches merge into `dev`; `dev` merges into `main` in one release PR once approved. Process in [docs/process/branching-and-deploys.md](docs/process/branching-and-deploys.md).
+- **Checks on dev**: the **Changelog** check now also runs on PRs into `dev` (versions `0.x.y-dev.N`).
+- **Pre-releases**: merging into `dev` publishes a GitHub pre-release (never marked latest). The Release action refuses a `-dev` version on `main`.
+- **Dev preview stays on dev**: on Vercel preview builds, share links, sign-in, email links and “Start your own Wish Well” use the preview's own address, not production. Old-address forwarding and birthday subdomains are off on previews.
+- **Easy to tell apart**: a pink “Dev” tag on every page, and previews aren't indexed by search engines.
+
+**Database:** none.
+
+**Why it matters:** production keeps running v0.16.7 while the new menu, calendar and reminders are built and tested on dev.
 
 ---
 
@@ -888,6 +1126,18 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.11...v0.17.0
+[0.17.0-dev.11]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.10...v0.17.0-dev.11
+[0.17.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.9...v0.17.0-dev.10
+[0.17.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.8...v0.17.0-dev.9
+[0.17.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.7...v0.17.0-dev.8
+[0.17.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.6...v0.17.0-dev.7
+[0.17.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.5...v0.17.0-dev.6
+[0.17.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.4...v0.17.0-dev.5
+[0.17.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.3...v0.17.0-dev.4
+[0.17.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.2...v0.17.0-dev.3
+[0.17.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.1...v0.17.0-dev.2
+[0.17.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.7...v0.17.0-dev.1
 [0.16.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.16.4...v0.16.5

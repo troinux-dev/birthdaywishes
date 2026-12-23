@@ -1,0 +1,137 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { isConfigured, supabase } from "@/lib/supabase";
+import { birthdayFromRow, type Birthday } from "@/lib/types";
+import { CELEBRATION_HOURS, phaseAt, splitDuration, zonedMidnight, type Phase } from "@/lib/time";
+import { DEFAULT_PREFS, type Saved } from "@/lib/reminders";
+import { loadPrefs, loadSaved } from "./saved";
+import { savedAlertIds } from "./AlertsExtras";
+
+/** Guest views of one page: devices that opened it (each counts once, private browsing included). */
+export type Views = { guests: number; today: number; days: number[] };
+export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number; views: Views | null };
+export type Notice = { id: string; title: string; body: string; tone: string };
+
+/** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
+export function pageStatus(b: Birthday, now = Date.now()) {
+  const revealAt = zonedMidnight(b.celebrateOn, b.timezone);
+  const closesAt = revealAt + CELEBRATION_HOURS * 3600_000;
+  const phase: Phase = phaseAt(now, revealAt);
+  return { phase, revealAt, closesAt };
+}
+
+export function span(ms: number) {
+  const t = splitDuration(Math.max(0, ms));
+  return t.days >= 1 ? `${t.days} day${t.days === 1 ? "" : "s"}` : t.hours >= 1 ? `${t.hours} h` : `${t.minutes} min`;
+}
+
+/** Your own pages (admins included: reported pages live on /admin), with wish and photo counts. */
+export function useMyPages() {
+  const { session } = useAuth();
+  const uid = session?.user.id;
+  const [pages, setPages] = useState<PageRow[] | null>(null);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!uid || !isConfigured) return;
+    const sb = supabase();
+    const { data, error } = await sb.from("birthdays").select("*").eq("owner_id", uid).order("created_at", { ascending: false });
+    if (error) { setError(error.message); return; }
+    const rows = (data ?? []).map((r) => ({ ...birthdayFromRow(r), createdAt: r.created_at as string, wishCount: 0, mediaCount: 0, views: null as Views | null }));
+    const ids = rows.map((r) => r.id);
+    if (ids.length) {
+      const [w, m, v] = await Promise.all([
+        sb.from("wishes").select("birthday_id").in("birthday_id", ids).eq("hidden", false),
+        sb.from("media").select("birthday_id").in("birthday_id", ids),
+        sb.rpc("my_page_views"),
+      ]);
+      const count = (list: { birthday_id: string }[] | null, id: string) => (list ?? []).filter((x) => x.birthday_id === id).length;
+      const views = new Map<string, Views>(((v.data ?? []) as (Views & { birthday_id: string })[]).map((x) =>
+        [x.birthday_id, { guests: Number(x.guests) || 0, today: Number(x.today) || 0, days: (x.days ?? []).map(Number) }]));
+      rows.forEach((r) => { r.wishCount = count(w.data, r.id); r.mediaCount = count(m.data, r.id); r.views = v.error ? null : views.get(r.id) ?? { guests: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0] }; });
+    }
+    setPages(rows);
+    const { data: n } = await sb.from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });
+    setNotices(n ?? []);
+  }, [uid]);
+
+  useEffect(() => { load(); }, [load]);
+
+  // Guest views change while Home is open: refresh just the counts every 30 s and on coming back to the tab.
+  const refreshViews = useCallback(async () => {
+    if (!uid || !isConfigured || document.visibilityState !== "visible") return;
+    const { data, error } = await supabase().rpc("my_page_views");
+    if (error || !data) return;
+    const views = new Map<string, Views>(((data ?? []) as (Views & { birthday_id: string })[]).map((x) =>
+      [x.birthday_id, { guests: Number(x.guests) || 0, today: Number(x.today) || 0, days: (x.days ?? []).map(Number) }]));
+    setPages((rows) => rows?.map((r) => {
+      const v = views.get(r.id);
+      return v && (v.guests !== r.views?.guests || v.today !== r.views?.today || v.days.join() !== r.views?.days.join()) ? { ...r, views: v } : r;
+    }) ?? rows);
+  }, [uid]);
+  useEffect(() => {
+    const t = setInterval(refreshViews, 30_000);
+    document.addEventListener("visibilitychange", refreshViews);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refreshViews); };
+  }, [refreshViews]);
+  return { pages, notices, setNotices, error, reload: load };
+}
+
+const SEEN_KEY = "ww:alerts-seen";
+export const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]"); } catch { return []; } };
+export const writeSeen = (ids: string[]) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-300))); window.dispatchEvent(new Event("ww:alerts")); } catch { /* private mode */ } };
+
+const DONE_KEY = "ww:alerts-done";
+/** Alerts marked as viewed (removed from the list). Each reminder step has its own id, so the next one still shows. */
+export const readDone = (): string[] => { try { return JSON.parse(localStorage.getItem(DONE_KEY) ?? "[]"); } catch { return []; } };
+export const writeDone = (ids: string[]) => { try { localStorage.setItem(DONE_KEY, JSON.stringify([...new Set(ids)].slice(-500))); window.dispatchEvent(new Event("ww:alerts")); } catch { /* private mode */ } };
+
+/** Ids of what Alerts would show right now (same rules as the Alerts screen); the badge counts the unseen ones. */
+export async function alertIds(uid: string): Promise<string[]> {
+  const sb = supabase();
+  const ids: string[] = [];
+  const now = Date.now();
+  const [{ data: n }, { data: own }, saved, prefs] = await Promise.all([
+    sb.from("owner_notices").select("id"),
+    sb.from("birthdays").select("id,first_name,celebrate_on,timezone,moderation").eq("owner_id", uid),
+    loadSaved().catch(() => [] as Saved[]),
+    loadPrefs(uid).catch(() => DEFAULT_PREFS),
+  ]);
+  (n ?? []).forEach((x) => ids.push(`notice:${x.id}`));
+  for (const r of own ?? []) {
+    if (r.moderation === "hidden") ids.push(`hidden:${r.id}`);
+    const revealAt = zonedMidnight(r.celebrate_on, r.timezone);
+    const ph = phaseAt(now, revealAt);
+    if (ph === "celebration") ids.push(`today:${r.id}:${r.celebrate_on}`);
+    else if (ph === "countdown" && revealAt - now < 10 * 86400_000) ids.push(`soon:${r.id}:${r.celebrate_on}`);
+  }
+  // Same rule as the Alerts list: a saved birthday with a live page has no separate reminder.
+  const live = (own ?? []).filter((r) => phaseAt(now, zonedMidnight(r.celebrate_on, r.timezone)) !== "memories")
+    .map((r) => `${String(r.first_name).trim().toLowerCase()}|${String(r.celebrate_on).slice(5)}`);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  ids.push(...savedAlertIds(saved.filter((s) => !live.includes(`${s.first_name.trim().toLowerCase()}|${pad(s.birth_month)}-${pad(s.birth_day)}`)), prefs.remind_days));
+  return ids;
+}
+
+export function useAlertCount() {
+  const { session } = useAuth();
+  const uid = session?.user.id;
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!uid || !isConfigured) return;
+    let live = true;
+    const run = async () => {
+      const ids = await alertIds(uid).catch(() => []);
+      const seen = new Set([...readSeen(), ...readDone()]);
+      if (live) setN(ids.filter((i) => !seen.has(i)).length);
+    };
+    run();
+    window.addEventListener("ww:alerts", run);
+    window.addEventListener("ww:saved", run);
+    return () => { live = false; window.removeEventListener("ww:alerts", run); window.removeEventListener("ww:saved", run); };
+  }, [uid]);
+  return n;
+}

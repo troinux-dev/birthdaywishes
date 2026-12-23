@@ -1066,3 +1066,239 @@ begin
 end $$;
 revoke execute on function public.admin_accounts() from public, anon;
 grant execute on function public.admin_accounts() to authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- v0.17.0 · Calendar, Alerts and reminders (built on dev first)
+-- Everything here is new: nothing changes how today's pages behave.
+-- ─────────────────────────────────────────────────────────────
+
+-- Friends' and family birthdays you save, with your own reminder schedule for each (null = account default).
+create table if not exists public.saved_birthdays (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  first_name text not null check (length(btrim(first_name)) between 1 and 60),
+  last_name text not null default '' check (length(last_name) <= 60),
+  birth_month int not null check (birth_month between 1 and 12),
+  birth_day int not null check (birth_day between 1 and 31),
+  birth_year int check (birth_year between 1900 and 2100),
+  relation text not null default '' check (length(relation) <= 40),
+  remind_days int[] check (remind_days is null or remind_days <@ array[30, 10, 5, 1, 0]),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists saved_birthdays_owner_idx on public.saved_birthdays (owner_id, birth_month, birth_day);
+create unique index if not exists saved_birthdays_once on public.saved_birthdays (owner_id, lower(first_name), lower(last_name), birth_month, birth_day);
+alter table public.saved_birthdays enable row level security;
+revoke all on table public.saved_birthdays from anon;
+grant select, insert, update, delete on table public.saved_birthdays to authenticated;
+drop policy if exists "saved own" on public.saved_birthdays;
+create policy "saved own" on public.saved_birthdays for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+
+-- Account-wide notification defaults (Account › Notifications). No row = the defaults below.
+create table if not exists public.notification_prefs (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  remind_days int[] not null default '{30,10,5}' check (remind_days <@ array[30, 10, 5, 1, 0]),
+  wishes text not null default 'daily' check (wishes in ('instant', 'daily', 'off')),
+  channels text[] not null default '{app,email}' check (channels <@ array['app', 'email', 'calendar']),
+  send_hour int not null default 9 check (send_hour between 0 and 23),
+  timezone text not null default 'UTC',
+  updated_at timestamptz not null default now()
+);
+alter table public.notification_prefs enable row level security;
+revoke all on table public.notification_prefs from anon;
+grant select, insert, update, delete on table public.notification_prefs to authenticated;
+drop policy if exists "prefs own" on public.notification_prefs;
+create policy "prefs own" on public.notification_prefs for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Per-page schedule (Alerts › Per page). Null columns = use the account default.
+create table if not exists public.page_alert_prefs (
+  birthday_id uuid primary key references public.birthdays(id) on delete cascade,
+  remind_days int[] check (remind_days is null or remind_days <@ array[30, 10, 5, 1, 0]),
+  wishes text check (wishes in ('instant', 'daily', 'off')),
+  updated_at timestamptz not null default now()
+);
+alter table public.page_alert_prefs enable row level security;
+revoke all on table public.page_alert_prefs from anon;
+grant select, insert, update, delete on table public.page_alert_prefs to authenticated;
+drop policy if exists "page prefs owner" on public.page_alert_prefs;
+create policy "page prefs owner" on public.page_alert_prefs for all to authenticated
+  using (exists (select 1 from public.birthdays b where b.id = birthday_id and b.owner_id = (select auth.uid())))
+  with check (exists (select 1 from public.birthdays b where b.id = birthday_id and b.owner_id = (select auth.uid())));
+
+-- Guests' "Remind me" (browser notifications, no login): one when wishes open, one when Memories begin.
+-- Only the functions below and the server job touch it.
+create table if not exists public.guest_reminders (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  endpoint text not null check (endpoint ~ '^https://' and length(endpoint) <= 1000),
+  p256dh text not null check (length(p256dh) <= 200),
+  auth text not null check (length(auth) <= 100),
+  created_at timestamptz not null default now(),
+  sent_open_at timestamptz,
+  sent_memories_at timestamptz,
+  unique (birthday_id, endpoint)
+);
+alter table public.guest_reminders enable row level security;   -- no policies: functions only
+revoke all on table public.guest_reminders from anon, authenticated;
+
+create or replace function public.remind_me(p_slug text, p_endpoint text, p_p256dh text, p_auth text)
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare bid uuid; ends timestamptz;
+begin
+  select b.id, (b.celebrate_on::timestamp at time zone b.timezone) + interval '48 hours' into bid, ends
+  from public.birthdays b where b.slug = lower(p_slug) and b.moderation <> 'hidden';
+  if bid is null then return 'missing'; end if;
+  if now() >= ends then return 'closed'; end if;   -- Memories already began: nothing left to remind about
+  if (select count(*) from public.guest_reminders where birthday_id = bid) >= 2000 then return 'limit'; end if;
+  insert into public.guest_reminders (birthday_id, endpoint, p256dh, auth) values (bid, p_endpoint, p_p256dh, p_auth)
+  on conflict (birthday_id, endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth;
+  return 'ok';
+end $$;
+revoke execute on function public.remind_me(text, text, text, text) from public;
+grant execute on function public.remind_me(text, text, text, text) to anon, authenticated;
+
+create or replace function public.forget_me(p_slug text, p_endpoint text)
+returns void language sql volatile security definer set search_path = public as $$
+  delete from public.guest_reminders g using public.birthdays b
+  where g.birthday_id = b.id and b.slug = lower(p_slug) and g.endpoint = p_endpoint;
+$$;
+revoke execute on function public.forget_me(text, text) from public;
+grant execute on function public.forget_me(text, text) to anon, authenticated;
+
+-- What the reminder job has already sent, so a re-run never sends twice. Server job only.
+create table if not exists public.reminder_log (
+  kind text not null,
+  ref text not null,
+  sent_on date not null,
+  created_at timestamptz not null default now(),
+  primary key (kind, ref, sent_on)
+);
+alter table public.reminder_log enable row level security;
+revoke all on table public.reminder_log from anon, authenticated;
+-- ---------------------------------------------------------------------------
+-- v0.17.0-dev.9 · Guest views per page
+--   Each phone or computer counts once per page, private browsing included.
+--   A device is matched by EITHER key:
+--     local_key = a random id kept in that browser (survives network changes)
+--     device    = the browser's stable traits + network address (private and
+--                 normal windows on the same device share these)
+--   Both are stored only as one-way hashes, salted with the page id, so a
+--   device can't be followed from one page to another. Nobody can read this
+--   table directly: owners get counts from my_page_views(), never rows.
+-- ---------------------------------------------------------------------------
+create table if not exists public.page_views (
+  id bigint generated always as identity primary key,
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  device text not null,
+  local_key text,
+  first_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  visits int not null default 1
+);
+create index if not exists page_views_device on public.page_views (birthday_id, device);
+create index if not exists page_views_local on public.page_views (birthday_id, local_key);
+create index if not exists page_views_first on public.page_views (birthday_id, first_at);
+alter table public.page_views enable row level security;
+revoke all on public.page_views from public, anon, authenticated;
+
+-- A guest opened a page. p_traits and p_local are SHA-256 hex digests made in the browser.
+-- Returns: counted (new device) | seen (same device again) | owner | skip
+create or replace function public.record_view(p_slug text, p_traits text, p_local text default null)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare
+  b public.birthdays%rowtype;
+  ip text;
+  d text;
+  l text;
+  hit bigint;
+begin
+  if p_traits !~ '^[0-9a-f]{64}$' or (p_local is not null and p_local !~ '^[0-9a-f]{64}$') then return 'skip'; end if;
+  select * into b from public.birthdays where slug = lower(p_slug);
+  if not found or b.moderation = 'hidden' then return 'skip'; end if;
+  if auth.uid() is not null and auth.uid() = b.owner_id then return 'owner'; end if;
+  ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
+  d := encode(digest(b.id::text || '|' || p_traits || '|' || trim(ip), 'sha256'), 'hex');
+  l := case when p_local is null then null else encode(digest(b.id::text || '|' || p_local, 'sha256'), 'hex') end;
+
+  select id into hit from public.page_views
+    where birthday_id = b.id and (device = d or (l is not null and local_key = l))
+    order by first_at limit 1;
+  if hit is not null then
+    update public.page_views set
+      visits = visits + case when last_at < now() - interval '30 minutes' then 1 else 0 end,
+      last_at = now(), device = d, local_key = coalesce(local_key, l)
+      where id = hit;
+    return 'seen';
+  end if;
+  -- Guard against a script inflating the count: at most 5,000 devices a page, 300 new a day.
+  if (select count(*) from public.page_views where birthday_id = b.id) >= 5000
+     or (select count(*) from public.page_views where birthday_id = b.id and first_at > now() - interval '1 day') >= 300 then
+    return 'skip';
+  end if;
+  insert into public.page_views (birthday_id, device, local_key) values (b.id, d, l);
+  return 'counted';
+end $$;
+revoke execute on function public.record_view(text, text, text) from public;
+grant execute on function public.record_view(text, text, text) to anon, authenticated;
+
+-- Counts for the signed-in owner's pages: guests, new today and new per day for the last 7 days
+-- (days in each page's own time zone, oldest first, today last).
+create or replace function public.my_page_views()
+returns table (birthday_id uuid, guests int, today int, days int[])
+language sql stable security definer set search_path = public as $$
+  with mine as (
+    select id, coalesce(nullif(timezone, ''), 'Africa/Johannesburg') as tz
+    from public.birthdays where owner_id = auth.uid()
+  )
+  select m.id,
+    (select count(*)::int from public.page_views v where v.birthday_id = m.id),
+    (select count(*)::int from public.page_views v where v.birthday_id = m.id
+       and (v.first_at at time zone m.tz)::date = (now() at time zone m.tz)::date),
+    array(select (select count(*)::int from public.page_views v where v.birthday_id = m.id
+                    and (v.first_at at time zone m.tz)::date = (now() at time zone m.tz)::date - g)
+          from generate_series(6, 0, -1) g)
+  from mine m;
+$$;
+revoke execute on function public.my_page_views() from public, anon;
+grant execute on function public.my_page_views() to authenticated;
+-- ---------------------------------------------------------------------------
+-- v0.17.0-dev.10 · Owners' notifications on their devices (web push)
+--   One row per browser that said yes. Written only through push_on / push_off,
+--   so an endpoint moves to whoever signs in on that browser. Owners can list
+--   their own; the daily job reads them with the service role.
+-- ---------------------------------------------------------------------------
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  endpoint text not null unique check (endpoint ~ '^https://' and length(endpoint) < 1000),
+  p256dh text not null check (length(p256dh) < 200),
+  auth text not null check (length(auth) < 100),
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
+alter table public.push_subscriptions enable row level security;
+revoke all on public.push_subscriptions from public, anon, authenticated;
+grant select on public.push_subscriptions to authenticated;
+drop policy if exists "own push subscriptions" on public.push_subscriptions;
+create policy "own push subscriptions" on public.push_subscriptions for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.push_on(p_endpoint text, p_p256dh text, p_auth text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return 'signin'; end if;
+  if (select count(*) from public.push_subscriptions where user_id = auth.uid() and endpoint <> p_endpoint) >= 20 then return 'limit'; end if;
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (auth.uid(), p_endpoint, p_p256dh, p_auth)
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+  return 'ok';
+end $$;
+revoke execute on function public.push_on(text, text, text) from public, anon;
+grant execute on function public.push_on(text, text, text) to authenticated;
+
+create or replace function public.push_off(p_endpoint text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.push_subscriptions where endpoint = p_endpoint and user_id = auth.uid();
+$$;
+revoke execute on function public.push_off(text) from public, anon;
+grant execute on function public.push_off(text) to authenticated;

@@ -18,7 +18,7 @@ errors=0
 fail() { echo "::error title=Changelog::$*"; errors=$((errors + 1)); }
 
 if [[ "$version" == "$base_version" || "$(printf '%s\n%s\n' "$base_version" "$version" | sort -V | tail -1)" != "$version" ]]; then
-  fail "Bump the version in package.json: it's $version, and main is already at $base_version. Feature → 0.x.0, fix/housekeeping → 0.x.y."
+  fail "Bump the version in package.json: it's $version, and the base branch is already at $base_version. Feature → 0.x.0, fix/housekeeping → 0.x.y, on develop → 0.x.y-dev.N."
 fi
 
 entry="$(grep -m1 -E "^## \[$esc\]" CHANGELOG.md || true)"
@@ -37,4 +37,4 @@ elif ! grep -q "/pull/$PR)" <<<"$row"; then
 fi
 
 if (( errors )); then exit 1; fi
-echo "v$version is versioned and documented for PR #$PR (main is at v$base_version)."
+echo "v$version is versioned and documented for PR #$PR (the base branch is at v$base_version)."
