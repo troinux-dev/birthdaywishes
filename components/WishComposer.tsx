@@ -8,6 +8,7 @@ import { longDate } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
 import ShareSheet from "./ShareSheet";
 import RemindMe from "./RemindMe";
+import { wishedKey } from "@/lib/push";
 
 const NAME_KEY = "bw:guest-name";
 const LAST_KEY = "bw:last-wish-at";
@@ -95,6 +96,7 @@ export default function WishComposer({ onClose, onSent }: { onClose: () => void;
           if (error) { setErr(error); return; }
           write(NAME_KEY, name);
           write(LAST_KEY, String(Date.now()));
+          if (birthday) write(wishedKey(birthday.slug), String(Date.now())); // lets the guest reminder card offer itself later
           const r = form.getBoundingClientRect();
           fireConfetti(r.left + r.width / 2, r.top + r.height / 2, 110);
           if (truePhase === "countdown") { setSealed({ text: body, from: name, color }); return; }

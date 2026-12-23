@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.17.0-dev.9** (guest views per page). New in dev.9 is `page_views`, with the functions `record_view` and `my_page_views`. Earlier v0.17.0 work: Calendar, Alerts and reminders. New in v0.17.0 are `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders` and `reminder_log`, plus the functions `remind_me` and `forget_me`.
+Last updated: **v0.17.0-dev.10** (notifications on owners' devices). New in dev.10 is `push_subscriptions`, with `push_on` and `push_off`. dev.9 added `page_views`, with `record_view` and `my_page_views`. Earlier v0.17.0 work: Calendar, Alerts and reminders. New in v0.17.0 are `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders` and `reminder_log`, plus the functions `remind_me` and `forget_me`.
 
 ## ERD
 
@@ -13,6 +13,7 @@ erDiagram
   AUTH_USERS ||--o{ OWNER_NOTICES : "receives"
   AUTH_USERS ||--o{ SAVED_BIRTHDAYS : "saves (v0.17)"
   AUTH_USERS ||--o| NOTIFICATION_PREFS : "defaults (v0.17)"
+  AUTH_USERS ||--o{ PUSH_SUBSCRIPTIONS : "devices with notifications on (v0.17 dev.10)"
   BIRTHDAYS ||--o{ WISHES : "collects"
   BIRTHDAYS ||--o{ MEDIA : "shows"
   BIRTHDAYS ||--o{ PAGE_REPORTS : "reported in"
@@ -70,6 +71,7 @@ erDiagram
     timestamptz last_at
     int visits "repeat visits 30+ min apart"
   }
+  PUSH_SUBSCRIPTIONS { uuid id PK  uuid user_id FK  text endpoint UK "https push endpoint"  text p256dh  text auth  timestamptz created_at }
 ```
 
 ### Who can read and write (row-level security)
@@ -85,6 +87,7 @@ erDiagram
 | page_alert_prefs | — | rows for own pages | deleted with the page |
 | guest_reminders | via `remind_me` / `forget_me` | via the same functions | no direct read by anyone; server job only |
 | reminder_log | — | — | server job only |
+| push_subscriptions | — | read own rows; write via `push_on` / `push_off` | an endpoint moves to whoever signs in on that browser; the daily job reads all with the service role |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
 ## UML: app structure (v0.17.0)
@@ -101,6 +104,10 @@ classDiagram
   class HomeScreen { Events | Memories · search · week strip · EventCard · ViewsRow }
   class ViewsSheet { guests · new today · wishes · 7-day bars }
   class device_ts { traits() recordView() }
+  class push_ts { deviceOn() deviceOff() guestRemind() dueToAsk() claimCard() }
+  class NotifyPrompt { owner card · every 5 days until on }
+  class GuestRemindCard { guest card on pages they wished on }
+  class InstallPrompt { asked once per device }
   class NewEventForm { search saved · name · birthday · theme · create }
   class CalendarPage { month grid · Coming up · BirthdaySheet }
   class AlertsPage { Alerts | Schedules }
@@ -118,6 +125,12 @@ classDiagram
   HomeScreen --> data_ts
   HomeScreen --> ViewsSheet
   BirthdayShell --> device_ts : on load
+  BirthdayShell --> GuestRemindCard : guest
+  AppShell --> InstallPrompt
+  AppShell --> NotifyPrompt
+  NotifyPrompt --> push_ts
+  GuestRemindCard --> push_ts
+  AccountPage --> push_ts : device switch
   CalendarPage --> saved_ts
   AlertsPage --> saved_ts
   AlertsPage --> data_ts
@@ -187,3 +200,23 @@ sequenceDiagram
 ```
 
 Matching rules: a private window has no stored id but shares traits and network with the normal window, so it matches on `device`. The same phone on another network keeps its stored id, so it matches on `local_key`. Limits: two identical phones on the same Wi-Fi can count as one, and a private window on a different network from any earlier visit counts as new.
+
+## UML: gentle prompts and notifications (sequence, v0.17.0-dev.10)
+
+```mermaid
+sequenceDiagram
+  participant U as Owner's browser
+  participant G as Guest's browser
+  participant DB as Supabase
+  participant J as Daily job (09:00)
+  Note over U: Max one card per visit
+  U->>U: visit 1: "Add to Home Screen" (only if not installed; asked once per device)
+  U->>U: a later visit: "Never miss a birthday" (every 5 days until on)
+  U->>DB: Turn on → push_on(endpoint, keys)
+  G->>G: left a wish here earlier, page not in Memories yet
+  G->>G: "See your wish on the big day" (every 5 days until on)
+  G->>DB: Notify me → remind_me(slug, endpoint, keys)
+  J->>DB: read push_subscriptions, saved birthdays, pages, prefs (service role)
+  J-->>U: one notification a day per person (same items as the email)
+  J-->>G: big day (wishes open) · Memories (48 h later)
+```

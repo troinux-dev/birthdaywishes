@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.10) | [#53](https://github.com/troinux-dev/birthdaywishes/pull/53) | **Dev only**: Home Screen asked once; notifications card every 5 days until on (owners + guests who wished); device notifications in the daily job; menu on every signed-in screen; live view counts |
 | [v0.17.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.9) | [#52](https://github.com/troinux-dev/birthdaywishes/pull/52) | **Dev only**: Home shows guests per page (unique per device, private browsing included) + views pop-up |
 | [v0.17.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.8) | [#51](https://github.com/troinux-dev/birthdaywishes/pull/51) | **Dev only**: 1-hour drafts before sign-up; daily email/push reminder job; guests' Remind me; mark alerts viewed; Add to Home Screen |
 | [v0.17.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.7) | [#50](https://github.com/troinux-dev/birthdaywishes/pull/50) | **Dev only**: primary sky blue (#38B6FF) with navy text on it; header sky gradient |
@@ -66,6 +67,35 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.10] - 2026-12-23 · Gentle prompts, notifications on owners' devices, guest card, menu everywhere · [PR #53](https://github.com/troinux-dev/birthdaywishes/pull/53)
+
+**Dev only, not in production.** Requested after testing dev.
+
+- **Add to Home Screen: asked once.** The card shows only if Wish Well isn't installed, and only once ever on that device. Account keeps the Add to Home Screen row.
+- **"Never miss a birthday" card for owners:**
+  - It comes back every 5 days until notifications are on for that device, then never again.
+  - Turn on asks the browser's permission only at that tap.
+  - It never shows on the same visit as the Home Screen card.
+  - On iPhone it shows only once Wish Well is on the Home Screen (Apple's rule).
+- **Notifications on this device** switch in Account › Notifications.
+- **The daily job now also sends one notification a day per person** to each device they turned on. It carries the same items as the email (saved birthdays coming up, pages opening, new wishes) and works with email off. Dead devices are removed.
+- **Guests:** on a page where that browser left a wish, a gentle "See your wish on the big day" card offers two notifications, no account needed: one when the wishes open, one when the Memories are ready 48 hours later. It comes back every 5 days until it's on, and stops once the Memories begin. Right after leaving a wish, the sealed card still offers Remind me.
+- **The floating menu is now on every signed-in screen**, including admin (Account selected), privacy and terms. Signed-out visitors and guests on a page keep today's layout.
+- **Guest views (fix from testing):**
+  - Home refreshes the counts every 30 seconds and when you come back to the tab.
+  - The empty row says your own visits don't count. Visits while signed in as the owner aren't counted, which is why testing from your own account showed no change.
+- **Privacy policy** explains view counting and notifications.
+
+**Database (dev applied, production at release):**
+- table `push_subscriptions` (owners can read their own rows);
+- `push_on(endpoint, p256dh, auth)` and `push_off(endpoint)`.
+
+ERD and UML are updated.
+
+**Why it matters:** people come back without having to remember, guests see their wish land on the day, and the app feels like one app everywhere.
 
 ---
 
@@ -1055,6 +1085,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.9...v0.17.0-dev.10
 [0.17.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.8...v0.17.0-dev.9
 [0.17.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.7...v0.17.0-dev.8
 [0.17.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.6...v0.17.0-dev.7

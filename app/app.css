@@ -375,3 +375,37 @@
 .vw-bars li.today span, .vw-bars li.today small { color: var(--w-ink); font-weight: 700; }
 .vw-note { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--w-card); font-size: 13px; line-height: 1.45; color: var(--w-muted-2); }
 .vw-note svg { flex: none; color: var(--w-purple-d); margin-top: 1px; }
+
+/* v0.17.0-dev.10 · Gentle notifications prompt + device switch (board 26) */
+.ntf { position: fixed; z-index: 41; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: #fff; color: var(--w-ink); box-shadow: 0 12px 36px rgba(8, 42, 79, 0.32); font-family: var(--sans); animation: ntfIn 0.35s ease-out; }
+@keyframes ntfIn { from { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ntf { animation: none; } }
+@media (min-width: 900px) { .ntf { left: auto; right: 24px; bottom: 24px; width: 380px; } }
+.ntf-top { display: flex; gap: 12px; align-items: flex-start; }
+.ntf-ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--w-lilac); color: var(--w-purple-d); }
+.ntf-txt { display: grid; gap: 4px; }
+.ntf-txt b { font-size: 15px; }
+.ntf-txt small { font-size: 13px; line-height: 1.45; color: var(--w-muted-2); }
+.ntf-btns { display: flex; gap: 10px; }
+.ntf-btns button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; font: 700 14px var(--sans); cursor: pointer; }
+.ntf-no { background: var(--w-card); color: var(--w-ink); }
+.ntf-go { background: var(--w-purple); color: var(--w-on-primary); }
+.ntf-go:disabled { opacity: 0.7; }
+.ntf-row { margin: 0 0 16px; padding: 4px 14px; border: 1px solid #E3E9F4; border-radius: 16px; }
+.ntf-sw { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; }
+.ntf-sw-txt { flex: 1; display: grid; gap: 2px; }
+.ntf-sw-txt b { font-size: 15px; color: var(--w-ink); }
+.ntf-sw-txt small { font-size: 13px; line-height: 1.4; color: var(--w-muted-2); }
+.ntf-sw input { position: absolute; right: 0; width: 52px; height: 32px; margin: 0; opacity: 0; cursor: pointer; }
+.ntf-sw i { position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; background: #C9D6EA; transition: background 0.2s; pointer-events: none; }
+.ntf-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left 0.2s; }
+.ntf-sw input:checked + i { background: var(--w-purple); }
+.ntf-sw input:checked + i::after { left: 23px; }
+.ntf-sw input:focus-visible + i { outline: 2px solid var(--w-purple-d); outline-offset: 2px; }
+.ntf-sw input:disabled + i { opacity: 0.5; }
+
+/* Floating menu on screens outside AppShell (admin, privacy, terms) */
+body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.ntf-guest { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 45; }
+@media (min-width: 900px) { .ntf-guest { bottom: 24px; } }
+.ev-views.none small { font-size: 12px; color: var(--w-muted); }

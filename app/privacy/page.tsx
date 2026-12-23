@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="11 December 2026">
+    <LegalPage title="Privacy Policy" updated="23 December 2026">
       <p>{BRAND.name} lets people make birthday pages and lets their friends and family leave wishes, photos and videos. This policy explains what we collect, why, and the choices you have. We keep it short and plain.</p>
 
       <h2>What we collect</h2>
@@ -16,6 +16,8 @@ export default function Privacy() {
         <li><strong>Wishes from guests</strong>: the name a guest types (optional) and their message. Guests don’t need an account.</li>
         <li><strong>Reactions</strong>: counts only (for example “12 ❤️”). We don’t record who reacted.</li>
         <li><strong>Reports</strong>: if you report a page, the reason, your note and (only if you give it) your email, plus a one-way code made from a random key in your browser so the same browser can’t report a page more than once a day. Page owners never see who reported their page.</li>
+        <li><strong>Page views</strong>: when someone opens a birthday page, we count their device once so the page owner can see how many guests have seen it. We store only one-way codes made from the browser’s settings (such as screen size, language and time zone), the network address and a random key in the browser, mixed with the page so a device can’t be followed from page to page. We never store the network address itself, and owners see numbers only, never who visited.</li>
+        <li><strong>Notifications</strong>: if you turn on notifications (as a guest with “Remind me”, or as a page owner on your phone or computer), we keep the address your browser gives us for sending them. Turning them off deletes it.</li>
         <li><strong>On your device</strong>: your sign-in session, and small notes so the page remembers your own reactions and wish drafts. These stay in your browser’s storage.</li>
       </ul>
 

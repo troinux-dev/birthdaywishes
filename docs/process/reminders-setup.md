@@ -51,3 +51,10 @@ npx web-push generate-vapid-keys
 - **iPhone:** web notifications only work once Wish Well is added to the Home Screen (Share → Add to Home Screen). The Remind me card says so on iPhones.
 - **Send time:** the job runs once a day (Vercel Hobby allows daily cron jobs), so the “Send at” choice in Account › Notifications is stored for later. Today everyone gets reminders at about 09:00 South African time.
 - **New wishes “as they come”** is sent in the daily email for now, along with the daily summary.
+
+
+## Notifications on owners' devices (v0.17.0-dev.10)
+
+Same VAPID keys as guests' Remind me, nothing extra to set. Owners turn them on from the gentle card on Home (it comes back every 5 days until they do) or with **Account › Notifications › Notifications on this device**. The daily job sends at most one notification a day per person, to every device they turned on, with the same items as the reminder email. It works even if email is switched off. Dead devices (404/410 from the push service) are removed automatically.
+
+On iPhone, notifications need Wish Well on the Home Screen first (Apple's rule); the switch explains this.
