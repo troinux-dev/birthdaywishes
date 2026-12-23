@@ -9,6 +9,7 @@ import { ageOn } from "@/lib/types";
 import { browserTimeZone, longDate, nextBirthdayIso } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
 import { useSaved, savedChanged } from "./saved";
+import { readDraft, saveDraft, type Draft } from "@/lib/draft";
 import { fullName } from "@/lib/reminders";
 import { Icon } from "./icons";
 
@@ -34,7 +35,12 @@ function slugPreview(date: string, first: string) {
 }
 
 /** New event: who, when, theme. Then you land on the new page with Customize open (v0.17.0, board 14). */
-export default function NewEventForm({ onCreated }: { onCreated?: (slug: string) => void }) {
+export default function NewEventForm({ onCreated, draft = false, onDraft }: {
+  onCreated?: (slug: string) => void;
+  /** Signed out: build the event as a 1-hour draft in this browser, then sign up to save it. */
+  draft?: boolean;
+  onDraft?: (d: Draft) => void;
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const [first, setFirst] = useState("");
@@ -51,13 +57,20 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
   const [picked, setPicked] = useState<string | null>(null);
 
   // From a reminder or the Calendar: "Create page" arrives already filled in.
+  // A draft from before signing up fills it too.
   useEffect(() => {
+    const saved = draft ? readDraft() : null;
+    if (saved) {
+      setFirst(saved.first); setLast(saved.last); setYear(saved.date.slice(0, 4)); setMonth(String(Number(saved.date.slice(5, 7)))); setDay(String(Number(saved.date.slice(8, 10))));
+      setTheme(saved.theme); setThemeOptions(saved.themeOptions ?? {});
+      return;
+    }
     const f = params.get("first"), l = params.get("last"), d = params.get("date");
     if (f) setFirst(f.slice(0, 60));
     if (l) setLast(l.slice(0, 60));
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { setYear(d.slice(0, 4)); setMonth(String(Number(d.slice(5, 7)))); setDay(String(Number(d.slice(8, 10)))); }
     else if (d && /^\d{2}-\d{2}$/.test(d)) { setMonth(String(Number(d.slice(0, 2)))); setDay(String(Number(d.slice(3, 5)))); }
-  }, [params]);
+  }, [params, draft]);
 
   const date = birthIso(day, month, year);
   const ready = !!first.trim() && !!date;
@@ -71,6 +84,10 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
   const create = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!ready || !theme) return;
+    if (draft) {
+      onDraft?.(saveDraft({ first: first.trim(), last: last.trim(), date, theme, themeOptions: theme === "sports-bar" ? themeOptions : {} }));
+      return;
+    }
     setBusy(true); setErr(null);
     const { data, error } = await supabase().from("birthdays")
       .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, theme_options: theme === "sports-bar" ? themeOptions : {}, timezone: browserTimeZone() })
@@ -91,7 +108,7 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
 
   return (
     <form className="ne" onSubmit={create}>
-      {!!saved?.length && (
+      {!draft && !!saved?.length && (
         <div className="ne-search">
           <label className="home-search ne-find"><Icon name="search" size={16} />
             <input type="search" placeholder="Search saved birthdays by name" value={q} onChange={(e) => { setQ(e.target.value); setPicked(null); }} aria-label="Search saved birthdays by name" />
@@ -129,7 +146,7 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
         </label>
       </div>
       {yearBad && <p className="errors">That date doesn’t exist or is in the future. Check the day, month and year.</p>}
-      {date && !known && <p className="ne-note">New birthday: saved to your Calendar for next time.</p>}
+      {date && !known && !draft && <p className="ne-note">New birthday: saved to your Calendar for next time.</p>}
       {date && <p className="ne-note">Turning <b>{ageOn(date, nextBirthdayIso(date))}</b> on {longDate(nextBirthdayIso(date))}. The countdown runs until then.</p>}
 
       <span className="fld-label">3 · Pick a theme <small>(tap to preview)</small></span>
@@ -144,9 +161,9 @@ export default function NewEventForm({ onCreated }: { onCreated?: (slug: string)
         }}
         onApply={(id, opts) => { setTheme(id); setThemeOptions(opts); }}
       />
-      {preview && <p className="ne-link">Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}<span className="slug-code">k7q2z9</span></code></p>}
+      {preview && !draft && <p className="ne-link">Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}<span className="slug-code">k7q2z9</span></code></p>}
       {err && <p className="errors">{err}</p>}
-      <button className="ne-go" disabled={busy || !ready || !theme}>{busy ? "Creating…" : !ready ? "Add a name and birthday" : !theme ? "Pick a theme to create" : "Create event →"}</button>
+      <button className="ne-go" disabled={busy || !ready || !theme}>{busy ? "Creating…" : !ready ? "Add a name and birthday" : !theme ? "Pick a theme to create" : draft ? "Save & create my account →" : "Create event →"}</button>
     </form>
   );
 }

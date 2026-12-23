@@ -313,3 +313,12 @@
 .cal-swipe { color: var(--w-muted); }
 @media (hover: hover) { .cal-swipe { display: none; } }
 .cal-grid { touch-action: pan-y; }
+/* Try before signing up */
+.draft-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--w-lilac); color: var(--w-ink); font: 500 13px/1.45 var(--sans); max-width: 760px; }
+.draft-note svg { flex: none; margin-top: 2px; color: var(--w-purple-d); }
+.draft-note.good { background: #E3F8EF; }
+.draft-note.good svg { color: #0d6b4f; }
+.draft-signup { max-width: 480px; }
+.draft-card { background: #140f2b; border-radius: 22px; padding: 20px; }
+.draft-back { margin-top: 12px; background: none; border: 0; color: var(--w-purple-d); font: 700 13px var(--sans); cursor: pointer; }
+.draft-saving { color: var(--w-cream); text-align: center; margin-top: 40vh; font: 600 15px var(--sans); }
