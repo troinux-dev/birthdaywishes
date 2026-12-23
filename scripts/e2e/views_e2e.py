@@ -48,7 +48,7 @@ with sync_playwright() as p:
     t=pg.inner_text(".ps")
     ok("sheet: guests, new today, wishes", "2" in pg.inner_text(".vw-stats div >> nth=0") and "+2" in pg.inner_text(".vw-stats .hl"))
     ok("sheet: 7 days of bars, today last", pg.locator(".vw-bars li").count()==7 and "Today" in pg.inner_text(".vw-bars li.today"))
-    ok("sheet explains private browsing and privacy", "even in private browsing" in t and "never see who" in t)
+    ok("privacy note removed from the pop-up", "even in private browsing" not in t and pg.locator(".vw-note").count()==0)
     pg.wait_for_timeout(700); pg.screenshot(path=S+"views-sheet.png")
     pg.click(".ps-go"); pg.wait_for_selector(".share-sheet, .ss, [role=dialog]"); ok("Invite more guests opens the share sheet", pg.locator(".vw-stats").count()==0)
     pg.keyboard.press("Escape")

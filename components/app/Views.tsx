@@ -62,7 +62,6 @@ export function ViewsSheet({ p, onClose, onInvite }: { p: PageRow; onClose: () =
           </li>
         ))}
       </ol>
-      <p className="vw-note"><Icon name="lock" size={18} />Each phone or computer counts once, even in private browsing. You never see who they are, and your own visits don’t count.</p>
     </Sheet>
   );
 }
