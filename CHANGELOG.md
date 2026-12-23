@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.11](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.11) | [#54](https://github.com/troinux-dev/birthdaywishes/pull/54) | **Dev only**: Calendar and Alerts offer Create page only for upcoming birthdays without a live page; New event refuses duplicates |
 | [v0.17.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.10) | [#53](https://github.com/troinux-dev/birthdaywishes/pull/53) | **Dev only**: Home Screen asked once; notifications card every 5 days until on (owners + guests who wished); device notifications in the daily job; menu on every signed-in screen; live view counts |
 | [v0.17.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.9) | [#52](https://github.com/troinux-dev/birthdaywishes/pull/52) | **Dev only**: Home shows guests per page (unique per device, private browsing included) + views pop-up |
 | [v0.17.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.8) | [#51](https://github.com/troinux-dev/birthdaywishes/pull/51) | **Dev only**: 1-hour drafts before sign-up; daily email/push reminder job; guests' Remind me; mark alerts viewed; Add to Home Screen |
@@ -67,6 +68,20 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.11] - 2026-12-23 · Create page only when there's no live page · [PR #54](https://github.com/troinux-dev/birthdaywishes/pull/54)
+
+**Dev only, not in production.** Requested: a page that's still live shouldn't get made again by mistake.
+
+- **Calendar:** the "Page made" label is gone. **Create page** shows only for saved birthdays whose upcoming birthday has no live page (counting down or celebrating). Once last year's page is in Memories, next year's birthday can get a new one.
+- **Alerts:** a saved birthday whose page is already live gets no "Create page" reminder (the page's own alerts cover it), and the badge counts the same way.
+- **New event refuses a duplicate.** Making a page for a name and date that already has a live page shows "Tumi already has a page for 24 December, and it's still live" with a link to it, and nothing is created. A different person on the same day works as normal.
+
+**Database:** none.
+
+**Why it matters:** guests only ever get one link per birthday, so no wishes get split across two pages.
 
 ---
 
@@ -1085,6 +1100,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.11]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.10...v0.17.0-dev.11
 [0.17.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.9...v0.17.0-dev.10
 [0.17.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.8...v0.17.0-dev.9
 [0.17.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.7...v0.17.0-dev.8

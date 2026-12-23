@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import ThemePicker from "@/components/ThemePicker";
 import { fireConfetti } from "@/components/Confetti";
 import { supabase } from "@/lib/supabase";
-import { ageOn } from "@/lib/types";
-import { browserTimeZone, longDate, nextBirthdayIso } from "@/lib/time";
+import { ageOn, birthdayFromRow } from "@/lib/types";
+import { browserTimeZone, longDate, nextBirthdayIso, phaseAt, zonedMidnight } from "@/lib/time";
 import { shareUrl } from "@/lib/links";
 import { useSaved, savedChanged } from "./saved";
 import { readDraft, saveDraft, type Draft } from "@/lib/draft";
@@ -52,6 +52,7 @@ export default function NewEventForm({ onCreated, draft = false, onDraft }: {
   const [themeOptions, setThemeOptions] = useState<{ teamA?: string; teamB?: string }>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [dup, setDup] = useState<{ slug: string; name: string; when: string } | null>(null);
   const saved = useSaved();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -88,7 +89,17 @@ export default function NewEventForm({ onCreated, draft = false, onDraft }: {
       onDraft?.(saveDraft({ first: first.trim(), last: last.trim(), date, theme, themeOptions: theme === "sports-bar" ? themeOptions : {} }));
       return;
     }
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setDup(null);
+    // Never make a second live page for the same person and birthday by mistake (from Calendar, Alerts or by hand).
+    const { data: u } = await supabase().auth.getUser();
+    const mmdd = date.slice(5);
+    const { data: mine } = await supabase().from("birthdays").select("*").eq("owner_id", u.user?.id ?? "").ilike("first_name", first.trim().replace(/[%_\\]/g, (c) => `\\${c}`));
+    const live = (mine ?? []).map(birthdayFromRow).find((b) => b.celebrateOn.slice(5) === mmdd && phaseAt(Date.now(), zonedMidnight(b.celebrateOn, b.timezone)) !== "memories");
+    if (live) {
+      setBusy(false);
+      setDup({ slug: live.slug, name: live.firstName, when: new Date(`${live.celebrateOn}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long" }) });
+      return;
+    }
     const { data, error } = await supabase().from("birthdays")
       .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, theme_options: theme === "sports-bar" ? themeOptions : {}, timezone: browserTimeZone() })
       .select().single();
@@ -162,6 +173,12 @@ export default function NewEventForm({ onCreated, draft = false, onDraft }: {
         onApply={(id, opts) => { setTheme(id); setThemeOptions(opts); }}
       />
       {preview && !draft && <p className="ne-link">Link: <code>{shareUrl(preview).replace(/^https?:\/\//, "")}<span className="slug-code">k7q2z9</span></code></p>}
+      {dup && (
+        <p className="ne-dup" role="alert">
+          <b>{dup.name} already has a page for {dup.when}</b>, and it’s still live. We didn’t make another one.{" "}
+          <a href={`/b/${dup.slug}`}>Open {dup.name}’s page</a>
+        </p>
+      )}
       {err && <p className="errors">{err}</p>}
       <button className="ne-go" disabled={busy || !ready || !theme}>{busy ? "Creating…" : !ready ? "Add a name and birthday" : !theme ? "Pick a theme to create" : draft ? "Save & create my account →" : "Create event →"}</button>
     </form>

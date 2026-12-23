@@ -96,7 +96,7 @@ export async function alertIds(uid: string): Promise<string[]> {
   const now = Date.now();
   const [{ data: n }, { data: own }, saved, prefs] = await Promise.all([
     sb.from("owner_notices").select("id"),
-    sb.from("birthdays").select("id,celebrate_on,timezone,moderation").eq("owner_id", uid),
+    sb.from("birthdays").select("id,first_name,celebrate_on,timezone,moderation").eq("owner_id", uid),
     loadSaved().catch(() => [] as Saved[]),
     loadPrefs(uid).catch(() => DEFAULT_PREFS),
   ]);
@@ -108,7 +108,11 @@ export async function alertIds(uid: string): Promise<string[]> {
     if (ph === "celebration") ids.push(`today:${r.id}:${r.celebrate_on}`);
     else if (ph === "countdown" && revealAt - now < 10 * 86400_000) ids.push(`soon:${r.id}:${r.celebrate_on}`);
   }
-  ids.push(...savedAlertIds(saved, prefs.remind_days));
+  // Same rule as the Alerts list: a saved birthday with a live page has no separate reminder.
+  const live = (own ?? []).filter((r) => phaseAt(now, zonedMidnight(r.celebrate_on, r.timezone)) !== "memories")
+    .map((r) => `${String(r.first_name).trim().toLowerCase()}|${String(r.celebrate_on).slice(5)}`);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  ids.push(...savedAlertIds(saved.filter((s) => !live.includes(`${s.first_name.trim().toLowerCase()}|${pad(s.birth_month)}-${pad(s.birth_day)}`)), prefs.remind_days));
   return ids;
 }
 

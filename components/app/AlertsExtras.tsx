@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./icons";
 import { Chips, DAY_OPTIONS } from "./Chips";
-import { createHref } from "./CalendarExtras";
+import { activePageFor, createHref } from "./CalendarExtras";
 import BirthdaySheet from "./BirthdaySheet";
 import Sheet from "@/components/owner/Sheet";
 import { usePrefs, useSaved } from "./saved";
@@ -34,22 +34,25 @@ export function savedAlertIds(saved: Saved[], defaults: number[]): string[] {
   });
 }
 
-/** Saved birthdays whose reminder is due: "Mom's birthday is in 14 days" with Create page. */
-export function useSavedAlerts(): AlertItem[] {
+/**
+ * Saved birthdays whose reminder is due: "Mom's birthday is in 14 days" with Create page.
+ * Skipped when that birthday already has a live page: the page's own alerts cover it, and nobody makes it twice.
+ */
+export function useSavedAlerts(pages: PageRow[] | null = null): AlertItem[] {
   const saved = useSaved();
   const { prefs } = usePrefs();
   return useMemo(() => (saved ?? []).flatMap((s): AlertItem[] => {
     const next = nextDate(s.birth_month, s.birth_day);
     const left = daysUntilDate(next);
     const step = dueStep(left, s.remind_days ?? prefs.remind_days);
-    if (step === null) return [];
+    if (step === null || activePageFor(s, pages ?? [])) return [];
     return [{
       id: `saved:${s.id}:${step}:${next.getFullYear()}`, tone: left === 0 ? "good" : "info", icon: left === 0 ? "party" : "bell",
       title: left === 0 ? `It’s ${s.first_name}’s birthday today!` : `${fullName(s)}’s birthday is ${whenText(left)}`,
       body: `${s.relation ? `${s.relation} · ` : ""}${next.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}. Make a Wish Well page and invite people to leave wishes.`,
       at: next.getTime(), href: createHref(s), cta: "Create page",
     }];
-  }), [saved, prefs.remind_days]);
+  }), [saved, prefs.remind_days, pages]);
 }
 
 /** Alerts › Schedules (board 16): the account default (set in Account) and a schedule per page or saved birthday. */
