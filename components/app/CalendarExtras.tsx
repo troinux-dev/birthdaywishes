@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { PageRow } from "./data";
+import { pageStatus, type PageRow } from "./data";
 import BirthdaySheet from "./BirthdaySheet";
 import { Icon } from "./icons";
 import { usePrefs, useSaved } from "./saved";
@@ -29,6 +29,16 @@ export const createHref = (s: Saved) => {
   return `/new?first=${encodeURIComponent(s.first_name)}&last=${encodeURIComponent(s.last_name)}&date=${s.birth_year ? `${year}-${mmdd(s)}` : mmdd(s)}`;
 };
 
+/**
+ * The page for this person's upcoming birthday that is still live (counting down or celebrating), if any.
+ * Pages in Memories don't count, so next year's birthday can get a new page.
+ */
+export function activePageFor(s: Pick<Saved, "first_name" | "birth_month" | "birth_day">, pages: PageRow[], now = Date.now()): PageRow | undefined {
+  const md = `${String(s.birth_month).padStart(2, "0")}-${String(s.birth_day).padStart(2, "0")}`;
+  return pages.find((p) => p.firstName.trim().toLowerCase() === s.first_name.trim().toLowerCase()
+    && p.celebrateOn.slice(5) === md && pageStatus(p, now).phase !== "memories");
+}
+
 export function useCalendarSaved(pages: PageRow[] = []): CalEntry[] {
   const saved = useSaved();
   const { prefs } = usePrefs();
@@ -36,13 +46,13 @@ export function useCalendarSaved(pages: PageRow[] = []): CalEntry[] {
     const days = s.remind_days ?? prefs.remind_days;
     const left = daysUntilDate(nextDate(s.birth_month, s.birth_day));
     const step = dueStep(left, days);
-    const hasPage = pages.some((p) => p.firstName.toLowerCase() === s.first_name.toLowerCase() && p.celebrateOn.slice(5) === mmdd(s));
+    const live = activePageFor(s, pages);
     return {
       kind: "saved" as const, key: s.id, mmdd: mmdd(s), title: fullName(s), sub: s.relation || "saved birthday",
       note: `${scheduleLabel(s.remind_days, `${scheduleLabel(prefs.remind_days)} (default)`)}${step !== null ? " · reminder due" : ""}`,
       action: (
         <span className="cal-acts">
-          {hasPage ? <span className="cal-btn soft">Page made</span> : <Link className="cal-btn" href={createHref(s)}>Create page</Link>}
+          {!live && <Link className="cal-btn" href={createHref(s)}>Create page</Link>}
           <button type="button" className="cal-more" aria-label={`Edit ${s.first_name}’s birthday`} onClick={() => open(s)}><Icon name="pen" size={16} /></button>
         </span>
       ),

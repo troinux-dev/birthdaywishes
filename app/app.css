@@ -409,3 +409,5 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .ntf-guest { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 45; }
 @media (min-width: 900px) { .ntf-guest { bottom: 24px; } }
 .ev-views.none small { font-size: 12px; color: var(--w-muted); }
+.ne-dup { margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; background: #FFF6DF; color: var(--w-ink); font-size: 14px; line-height: 1.5; }
+.ne-dup a { font-weight: 700; color: var(--w-purple-d); white-space: nowrap; }

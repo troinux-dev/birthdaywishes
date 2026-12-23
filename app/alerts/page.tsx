@@ -19,7 +19,7 @@ export default function AlertsPage() {
 
 function AlertsBody() {
   const { pages, notices, setNotices } = useMyPages();
-  const saved = useSavedAlerts();
+  const saved = useSavedAlerts(pages);
   const now = Date.now();
 
   const items = useMemo<AlertItem[]>(() => {
