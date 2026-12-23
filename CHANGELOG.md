@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.17.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.7) | [#50](https://github.com/troinux-dev/birthdaywishes/pull/50) | **Dev only**: primary sky blue (#38B6FF) with navy text on it; header sky gradient |
 | [v0.17.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.6) | [#49](https://github.com/troinux-dev/birthdaywishes/pull/49) | **Dev only**: primary blue, secondary gold, tertiary purple; white panels |
 | [v0.17.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.5) | [#48](https://github.com/troinux-dev/birthdaywishes/pull/48) | **Dev only**: saved birthdays + Calendar (Create page, phone calendar .ics); Alerts reminders + Schedules; Account › Notifications; ERD/UML docs |
 | [v0.17.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.4) | [#47](https://github.com/troinux-dev/birthdaywishes/pull/47) | **Dev only**: `develop` replaces `dev`; app reads NEXT_APP_ENV / NEXT_SITE_DOMAIN / NEXT_SUPABASE_* / NEXT_GOOGLE_CLIENT_ID |
@@ -63,6 +64,19 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.17.0-dev.7] - 2026-12-23 · Sky blue primary colour · [PR #50](https://github.com/troinux-dev/birthdaywishes/pull/50)
+
+**Dev only, not in production.** Owner feedback: use sky blue.
+
+- **Primary is now sky blue** (#38B6FF): buttons, the menu's selected circle and highlights. Text and icons on sky blue are dark navy (#0A2540) so they stay easy to read. Links use a deeper sky blue (#0B7BC1).
+- **Header** is a sky-to-deep-blue gradient. Gold stays second, purple a small accent, and panels stay white.
+
+**Database:** none.
+
+**Why it matters:** a lighter, friendlier blue that matches the logo, and still readable.
 
 ---
 
@@ -999,6 +1013,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.17.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.6...v0.17.0-dev.7
 [0.17.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.5...v0.17.0-dev.6
 [0.17.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.4...v0.17.0-dev.5
 [0.17.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.3...v0.17.0-dev.4
