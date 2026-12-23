@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.17.0** (Calendar, Alerts and reminders). New in v0.17.0 are `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders` and `reminder_log`, plus the functions `remind_me` and `forget_me`.
+Last updated: **v0.17.0-dev.9** (guest views per page). New in dev.9 is `page_views`, with the functions `record_view` and `my_page_views`. Earlier v0.17.0 work: Calendar, Alerts and reminders. New in v0.17.0 are `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders` and `reminder_log`, plus the functions `remind_me` and `forget_me`.
 
 ## ERD
 
@@ -18,6 +18,7 @@ erDiagram
   BIRTHDAYS ||--o{ PAGE_REPORTS : "reported in"
   BIRTHDAYS ||--o| PAGE_ALERT_PREFS : "schedule (v0.17)"
   BIRTHDAYS ||--o{ GUEST_REMINDERS : "guests to remind (v0.17)"
+  BIRTHDAYS ||--o{ PAGE_VIEWS : "seen by devices (v0.17 dev.9)"
   ADMINS }o..o{ AUTH_USERS : "by email"
 
   AUTH_USERS { uuid id PK  text email  timestamptz created_at  timestamptz last_sign_in_at }
@@ -60,6 +61,15 @@ erDiagram
   PAGE_ALERT_PREFS { uuid birthday_id PK  int_array remind_days "null = default"  text wishes "null = default" }
   GUEST_REMINDERS { uuid id PK  uuid birthday_id FK  text endpoint "https push endpoint"  text p256dh  text auth  timestamptz sent_open_at  timestamptz sent_memories_at }
   REMINDER_LOG { text kind PK  text ref PK  date sent_on PK }
+  PAGE_VIEWS {
+    bigint id PK
+    uuid birthday_id FK
+    text device "sha256(page id + browser traits + network), one-way"
+    text local_key "sha256(page id + random browser id), optional"
+    timestamptz first_at "counts as new guest that day"
+    timestamptz last_at
+    int visits "repeat visits 30+ min apart"
+  }
 ```
 
 ### Who can read and write (row-level security)
@@ -75,6 +85,7 @@ erDiagram
 | page_alert_prefs | — | rows for own pages | deleted with the page |
 | guest_reminders | via `remind_me` / `forget_me` | via the same functions | no direct read by anyone; server job only |
 | reminder_log | — | — | server job only |
+| page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
 ## UML: app structure (v0.17.0)
 
@@ -87,7 +98,9 @@ classDiagram
   class OwnerMenu { Home · Live · Customize · Invite · More }
   class Controls { guest dock (unchanged) }
   class BirthdayShell { +PageMenu() }
-  class HomeScreen { Events | Memories · search · week strip · EventCard }
+  class HomeScreen { Events | Memories · search · week strip · EventCard · ViewsRow }
+  class ViewsSheet { guests · new today · wishes · 7-day bars }
+  class device_ts { traits() recordView() }
   class NewEventForm { search saved · name · birthday · theme · create }
   class CalendarPage { month grid · Coming up · BirthdaySheet }
   class AlertsPage { Alerts | Schedules }
@@ -103,6 +116,8 @@ classDiagram
   BirthdayShell --> Controls : guest
   OwnerMenu --> Sheets
   HomeScreen --> data_ts
+  HomeScreen --> ViewsSheet
+  BirthdayShell --> device_ts : on load
   CalendarPage --> saved_ts
   AlertsPage --> saved_ts
   AlertsPage --> data_ts
@@ -146,3 +161,29 @@ sequenceDiagram
   J->>SW: push "Wishes are open" and later "Memories are here"
   J->>DB: mark sent_open_at / sent_memories_at
 ```
+
+## UML: a guest's view is counted once per device (sequence, v0.17.0-dev.9)
+
+```mermaid
+sequenceDiagram
+  participant G as Guest's browser (normal or private window)
+  participant P as /b/slug (BirthdayProvider)
+  participant DB as Supabase: record_view()
+  participant O as Owner's Home
+  G->>P: open the page
+  P->>P: once per browser session (sessionStorage)
+  P->>P: traits = sha256(browser, screen, time zone, languages, GPU, cores)
+  P->>P: local = sha256(random id in localStorage; new in each private window)
+  P->>DB: record_view(slug, traits, local)
+  DB->>DB: owner signed in? → "owner" (not counted)
+  DB->>DB: device = sha256(page id + traits + network address); local_key = sha256(page id + local)
+  alt a row matches device OR local_key
+    DB-->>P: "seen" (refresh last_at; same device, any window or network)
+  else no match (cap: 5,000 a page, 300 new a day)
+    DB-->>P: "counted" (new row)
+  end
+  O->>DB: my_page_views()
+  DB-->>O: per page: guests, new today, new per day × 7 (page's time zone)
+```
+
+Matching rules: a private window has no stored id but shares traits and network with the normal window, so it matches on `device`. The same phone on another network keeps its stored id, so it matches on `local_key`. Limits: two identical phones on the same Wi-Fi can count as one, and a private window on a different network from any earlier visit counts as new.

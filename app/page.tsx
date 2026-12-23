@@ -12,6 +12,7 @@ import { themeById } from "@/lib/themes";
 import { BRAND } from "@/lib/brand";
 import LogoMark from "@/components/LogoMark";
 import ShareSheet from "@/components/ShareSheet";
+import { ViewsRow } from "@/components/app/Views";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages, type PageRow } from "@/components/app/data";
@@ -264,6 +265,7 @@ function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
           </div>
         )}
       </div>
+      {p.moderation !== "hidden" && <ViewsRow p={p} onInvite={onShare} />}
       {p.moderation === "hidden" && <HiddenNotice p={p} onDone={onChanged} />}
     </li>
   );

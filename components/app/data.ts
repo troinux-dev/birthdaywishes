@@ -9,7 +9,9 @@ import { DEFAULT_PREFS, type Saved } from "@/lib/reminders";
 import { loadPrefs, loadSaved } from "./saved";
 import { savedAlertIds } from "./AlertsExtras";
 
-export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number };
+/** Guest views of one page: devices that opened it (each counts once, private browsing included). */
+export type Views = { guests: number; today: number; days: number[] };
+export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number; views: Views | null };
 export type Notice = { id: string; title: string; body: string; tone: string };
 
 /** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
@@ -38,15 +40,18 @@ export function useMyPages() {
     const sb = supabase();
     const { data, error } = await sb.from("birthdays").select("*").eq("owner_id", uid).order("created_at", { ascending: false });
     if (error) { setError(error.message); return; }
-    const rows = (data ?? []).map((r) => ({ ...birthdayFromRow(r), createdAt: r.created_at as string, wishCount: 0, mediaCount: 0 }));
+    const rows = (data ?? []).map((r) => ({ ...birthdayFromRow(r), createdAt: r.created_at as string, wishCount: 0, mediaCount: 0, views: null as Views | null }));
     const ids = rows.map((r) => r.id);
     if (ids.length) {
-      const [w, m] = await Promise.all([
+      const [w, m, v] = await Promise.all([
         sb.from("wishes").select("birthday_id").in("birthday_id", ids).eq("hidden", false),
         sb.from("media").select("birthday_id").in("birthday_id", ids),
+        sb.rpc("my_page_views"),
       ]);
       const count = (list: { birthday_id: string }[] | null, id: string) => (list ?? []).filter((x) => x.birthday_id === id).length;
-      rows.forEach((r) => { r.wishCount = count(w.data, r.id); r.mediaCount = count(m.data, r.id); });
+      const views = new Map<string, Views>(((v.data ?? []) as (Views & { birthday_id: string })[]).map((x) =>
+        [x.birthday_id, { guests: Number(x.guests) || 0, today: Number(x.today) || 0, days: (x.days ?? []).map(Number) }]));
+      rows.forEach((r) => { r.wishCount = count(w.data, r.id); r.mediaCount = count(m.data, r.id); r.views = v.error ? null : views.get(r.id) ?? { guests: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0] }; });
     }
     setPages(rows);
     const { data: n } = await sb.from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });

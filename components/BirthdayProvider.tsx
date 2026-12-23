@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { prepareImage } from "@/lib/image";
+import { recordView } from "@/lib/device";
 import { ageOn, birthdayFromRow, type Birthday, type MediaView, type ReactionKind, type Wish, type WishColor } from "@/lib/types";
 import { CELEBRATION_HOURS, phaseAt, zonedMidnight, type Phase } from "@/lib/time";
 import { fireCannons } from "./Confetti";
@@ -140,6 +141,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     (async () => {
       const b = await loadBirthday();
       if (!b || cancelled) return;
+      recordView(slug); // guest views: once per device (the owner isn't counted)
       await loadContent(b.id);
 
       // Live updates for messages/photos; name/date changes are picked up every 30s.
