@@ -70,6 +70,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 **Dev only, not in production.** Design boards 9–13, 16, 17 and 22.
 
 - **Saved birthdays.** Calendar → **Add a birthday**: name, surname, day and month, optional year born, who they are, and reminders. Use the account default or pick 30 / 10 / 5 / 1 days / on the day. You can edit or remove a birthday; the same person on the same day is only saved once.
+- **Easier month changes** (from testing on dev): big ‹ › buttons, swipe left/right on the grid, and a **Today** button.
 - **Calendar** shows saved birthdays as gold dots next to your pages, each with **Create page** (pre-fills New event), or “Page made” once there is one. **Add all to my phone calendar** downloads an .ics file: each birthday repeats yearly with an alarm on each reminder day.
 - **Alerts** now include saved-birthday reminders (“Mom's birthday is in 12 days” · Create page). The badge counts everything unseen.
 - **Alerts › Schedules:** the account default (a link to Account) and a schedule for each live page (reminders before it opens; new wishes as they come / daily / off) and each saved birthday.

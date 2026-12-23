@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages } from "@/components/app/data";
@@ -9,7 +9,6 @@ import { CalendarAside, CalendarExtras, useCalendarSaved, type CalEntry } from "
 import { shortDate } from "@/lib/time";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Calendar: your pages, plus friends' and family birthdays you save (board 9). */
@@ -29,6 +28,8 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
   const today = new Date();
   const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   const [sel, setSel] = useState<string | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const isNow = ym.y === today.getFullYear() && ym.m === today.getMonth();
 
   // Everything keyed by MM-DD (birthdays repeat every year).
   const entries = useMemo(() => {
@@ -66,11 +67,22 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
   return (
     <div className="cal">
       <div className="cal-head">
-        <button type="button" onClick={prev} aria-label="Previous month">‹ {SHORT[(ym.m + 11) % 12]}</button>
-        <span className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays</span>
-        <button type="button" onClick={next} aria-label="Next month">{SHORT[(ym.m + 1) % 12]} ›</button>
+        <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
+        <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
+          {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
+        </span>
+        <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
       </div>
-      <div className="cal-grid" role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}>
+      <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays <span className="cal-swipe">· swipe to change month</span></p>
+      <div className="cal-grid" role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}
+        onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchEnd={(e) => {
+          const t0 = touch.current; touch.current = null;
+          if (!t0) return;
+          const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev)();
+        }}
+        onKeyDown={(e) => { if (e.key === "PageDown") next(); if (e.key === "PageUp") prev(); }}>
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="cal-dow" aria-hidden>{d}</span>)}
         {cells.map((d, i) => {
           if (!d) return <span key={i} />;

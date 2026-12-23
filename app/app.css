@@ -299,3 +299,14 @@
 .ne-matches button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--w-ink); text-align: left; cursor: pointer; font: inherit; }
 .ne-matches button:hover { background: var(--w-lilac); }
 .ne-matches small { color: var(--w-muted-2); font-size: 12px; }
+.cal-head { margin-bottom: 4px; }
+.cal-nav { width: 44px; height: 44px; min-height: 44px; padding: 0 !important; border-radius: 50%; background: #fff !important; box-shadow: 0 0 0 1px var(--w-field); display: grid; place-items: center; color: var(--w-ink) !important; }
+.cal-nav:hover { box-shadow: 0 0 0 2px var(--w-purple); }
+.cal-nav .flip { transform: rotate(180deg); }
+.cal-month { display: flex; align-items: center; gap: 8px; font: 600 15px var(--sans); color: var(--w-muted-2); }
+.cal-month b { font: 800 17px var(--sans); color: var(--w-ink); }
+.cal-today { min-height: 30px !important; padding: 0 10px !important; border-radius: 99px; background: var(--w-lilac) !important; color: var(--w-purple-d) !important; font: 700 11.5px var(--sans) !important; }
+.cal-legend { margin: 0 0 8px; justify-content: center; flex-wrap: wrap; }
+.cal-swipe { color: var(--w-muted); }
+@media (hover: hover) { .cal-swipe { display: none; } }
+.cal-grid { touch-action: pan-y; }
