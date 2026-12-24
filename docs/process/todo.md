@@ -23,6 +23,8 @@ Notifications and reminder emails stay switched off until these are set. Nothing
 
 ## Features
 
+- [ ] **Onboarding ad (looping 9:16 video):** first cut done, in [docs/marketing/onboarding-ad](../marketing/onboarding-ad/README.md). Next: add sound, post on TikTok, Reels and WhatsApp Status, and swap the "Coming soon" transfer card for the real flow once transfer ships.
+
 - [ ] **Transfer a page to the birthday person** (with all photos, videos and wishes). Proposed flow below; design board first, then build on `develop`.
 
 ### Page transfer: proposed flow

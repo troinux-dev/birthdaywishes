@@ -440,6 +440,9 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .wb-tip i.g { background: #5FB6F0; } .wb-tip i.w { background: var(--wb-w); }
 .wb-col:first-child .wb-tip { left: 0; transform: none; }
 .wb-col:last-child .wb-tip { left: auto; right: 0; transform: none; }
+.wb-col .wb-tip.side { transform: none; }
+.wb-col .wb-tip.side.r { left: calc(50% + 22px); right: auto; }
+.wb-col .wb-tip.side.l { left: auto; right: calc(50% + 22px); }
 .wb-x { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 8px; font-size: 11px; color: var(--w-muted-2); text-align: center; }
 .wb-x > span { display: grid; gap: 1px; }
 .wb-x small { font-size: 10px; }
