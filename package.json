@@ -1,6 +1,6 @@
 {
   "name": "birthdaywishes",
-  "version": "0.18.0-dev.2",
+  "version": "0.18.0-dev.3",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
