@@ -89,7 +89,9 @@ export function WeekBars({ guests, wishes, now = new Date() }: { guests: number[
                 <span className="wb-bar w">{wv > 0 ? <i style={{ height: h(wv) }} /> : <i className="zero" />}{i === wPeak && on !== i && <em aria-hidden style={{ bottom: h(wv) + 4 }}>{wv}</em>}</span>
               </span>
               {on === i && (
-                <span className="wb-tip" aria-hidden style={{ bottom: h(Math.max(gv, wv)) + 12 }}>
+                // Above the bars when there's room; beside them (towards the middle) when the day is tall.
+                <span className={`wb-tip ${h(Math.max(gv, wv)) + 12 + 66 > 128 ? (i < n / 2 ? "side r" : "side l") : ""}`} aria-hidden
+                  style={{ bottom: h(Math.max(gv, wv)) + 12 + 66 > 128 ? Math.max(0, 128 - 66 - 4) : h(Math.max(gv, wv)) + 12 }}>
                   <small>{long(i)}</small>
                   <span><i className="g" /><b>{gv}</b> {gv === 1 ? "guest" : "guests"}</span>
                   <span><i className="w" /><b>{wv}</b> {wv === 1 ? "wish" : "wishes"}</span>
