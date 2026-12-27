@@ -447,3 +447,38 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .wb-x > span { display: grid; gap: 1px; }
 .wb-x small { font-size: 10px; }
 .wb-x .today { color: var(--w-ink); font-weight: 700; }
+
+/* v0.18.0-dev.5 · Hide, show or delete photos, videos and wishes (board 27) */
+.sf { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.sf button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--w-card); color: var(--w-ink); font: 700 13px var(--sans); cursor: pointer; }
+.sf button.on { background: var(--w-ink); color: #fff; }
+.sf button:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: 2px; }
+.sf-empty { margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--w-muted-2); }
+.media-list li.is-hidden .thumb img, .media-list li.is-hidden .thumb video { filter: grayscale(.6) brightness(.7); }
+.media-list li.is-hidden .media-meta { opacity: .7; }
+.media-list li .thumb { position: relative; }
+.hid-tag { position: absolute; left: 6px; top: 6px; z-index: 1; padding: 2px 8px; border-radius: 10px; background: var(--w-ink); color: #fff; font: 700 11px var(--sans); letter-spacing: .02em; }
+.hid-tag.inline { position: static; margin-left: 8px; vertical-align: 1px; }
+.im { position: relative; flex: none; align-self: flex-start; }
+.im-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--w-card); color: var(--w-ink); cursor: pointer; }
+.im-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--w-purple-d); }
+.im-menu { position: fixed; z-index: 120; min-width: 220px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(8, 42, 79, .28); }
+.im-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--w-ink); font: 500 15px var(--sans); text-align: left; cursor: pointer; }
+.im-menu button:hover, .im-menu button:focus-visible { background: var(--w-card); }
+.im-menu button.danger { color: #C2334D; }
+.im-menu hr { margin: 4px 8px; border: 0; border-top: 1px solid #E3E9F4; }
+.wm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.wm-list li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 10px 12px 14px; border-radius: 16px; background: var(--w-card); }
+.wm-list li.w-pink { background: #FFE3EC; } .wm-list li.w-sky { background: #E3F4FF; } .wm-list li.w-sun { background: #FFF3D6; }
+.wm-list li.w-mint { background: #E2F6EC; } .wm-list li.w-lilac { background: #EEE7FF; }
+.wm-list li.is-hidden { opacity: .7; }
+.wm-list li .im-btn { background: rgba(255, 255, 255, .85); }
+.wm-txt { flex: 1; min-width: 0; }
+.wm-txt b { font-size: 14px; color: var(--w-ink); }
+.wm-txt p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--w-ink); overflow-wrap: anywhere; }
+.undo-note { position: fixed; z-index: 90; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(420px, calc(100vw - 28px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--w-ink); color: #fff; font: 500 14px var(--sans); box-shadow: 0 10px 26px rgba(8, 42, 79, .35); animation: ntfIn .25s ease-out; }
+.undo-note span { flex: 1; }
+.undo-note button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--w-purple); color: var(--w-on-primary); font: 700 14px var(--sans); cursor: pointer; }
+.nm-step.manage .nm-step-ico { background: var(--w-card); color: var(--w-ink); }
+body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 130; }
+@media (min-width: 700px) { body.sheet-open .undo-note { bottom: 32px; } }
