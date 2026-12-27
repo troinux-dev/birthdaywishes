@@ -18,6 +18,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.18.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.3) | [#59](https://github.com/troinux-dev/birthdaywishes/pull/59) | **Docs**: page transfer added to the to-do list with a proposed secure flow |
 | [v0.18.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.2) | [#58](https://github.com/troinux-dev/birthdaywishes/pull/58) | **Dev only**: views pop-up shows guests vs wishes per day as a grouped bar chart with legend, totals, busiest day and tooltips |
 | [v0.18.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.1) | [#56](https://github.com/troinux-dev/birthdaywishes/pull/56) | **Dev only**: views chart with total, busiest day, thin bars, labels on peak and today, tap/hover/keyboard tooltip; privacy note removed from the pop-up |
+| [v0.17.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.1) | [#57](https://github.com/troinux-dev/birthdaywishes/pull/57) | **Fix**: privacy note removed from the views pop-up |
 | [v0.17.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0) | [#55](https://github.com/troinux-dev/birthdaywishes/pull/55) | **Release**: v0.17.0-dev.1 to dev.11 for everyone: new look and floating menu, Calendar with saved birthdays, Alerts, guest views per page, try-before-sign-up, notifications (owners + guests), Add to Home Screen, no duplicate pages |
 | [v0.17.0-dev.11](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.11) | [#54](https://github.com/troinux-dev/birthdaywishes/pull/54) | **Dev only**: Calendar and Alerts offer Create page only for upcoming birthdays without a live page; New event refuses duplicates |
 | [v0.17.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.17.0-dev.10) | [#53](https://github.com/troinux-dev/birthdaywishes/pull/53) | **Dev only**: Home Screen asked once; notifications card every 5 days until on (owners + guests who wished); device notifications in the daily job; menu on every signed-in screen; live view counts |
@@ -163,6 +164,18 @@ Wishes already had `hidden`. ERD and UML are updated.
 **Database:** none.
 
 **Why it matters:** an owner sees at a glance whether the invite is working and which day it took off.
+
+---
+
+## [0.17.1] - 2026-12-23 · Views pop-up: privacy note removed · [PR #57](https://github.com/troinux-dev/birthdaywishes/pull/57)
+
+**Production fix**, from a design comment on board 25.
+
+- The note at the bottom of the views pop-up ("Each phone or computer counts once…") is removed. How views are counted is still explained in the privacy policy, and the "No guests yet" row still says your own visits don't count.
+
+**Database:** none.
+
+**Why it matters:** a cleaner pop-up, with the numbers and the Invite button front and centre.
 
 ---
 
@@ -1225,6 +1238,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 [0.18.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.2...v0.18.0-dev.3
 [0.18.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.1...v0.18.0-dev.2
 [0.18.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0...v0.18.0-dev.1
+[0.17.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.11...v0.17.0
 [0.17.0-dev.11]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.10...v0.17.0-dev.11
 [0.17.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.0-dev.9...v0.17.0-dev.10
