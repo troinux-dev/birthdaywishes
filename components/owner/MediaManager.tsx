@@ -3,10 +3,20 @@
 import { useRef, useState } from "react";
 import { MAX_FILE_MB, MAX_VIDEO_SECONDS, useBirthday } from "../BirthdayProvider";
 import { REACTIONS } from "@/lib/types";
+import { ItemMenu, ShowFilter, useUndo } from "./useUndo";
 
-/** Upload photos and short videos, then caption, float or delete them. Used in Customize and its Photos & videos pop-up. */
+/**
+ * Upload photos and short videos, then caption, float, hide or delete them (board 27).
+ * Hidden items stay here for the owner and never reach the public page. Delete waits 6 s for Undo.
+ */
 export default function MediaManager() {
-  const { media, addMedia, updateMedia, removeMedia } = useBirthday();
+  const { allMedia, addMedia, updateMedia, removeMedia } = useBirthday();
+  const [filter, setFilter] = useState<"all" | "shown" | "hidden">("all");
+  const { later, done, pending, toast } = useUndo();
+  const live = allMedia.filter((m) => !pending.has(m.id));
+  const hiddenCount = live.filter((m) => m.hidden).length;
+  const media = live.filter((m) => filter === "all" || (filter === "hidden" ? m.hidden : !m.hidden));
+  const what = (m: { kind: string }) => (m.kind === "video" ? "Video" : "Photo");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [drag, setDrag] = useState(false);
@@ -36,11 +46,14 @@ export default function MediaManager() {
         </div>
         {errors.length > 0 && <ul className="errors">{errors.map((er) => <li key={er}>{er}</li>)}</ul>}
 
+        {live.length > 0 && <ShowFilter value={filter} onChange={setFilter} total={live.length} hidden={hiddenCount} />}
+        {filter === "hidden" && media.length === 0 && <p className="sf-empty">Nothing hidden. Hidden photos and videos stay here for you; guests never see them.</p>}
         {media.length > 0 && (
           <ul className="media-list">
             {media.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} className={m.hidden ? "is-hidden" : ""}>
                 <div className="thumb">
+                  {m.hidden && <span className="hid-tag">Hidden</span>}
                   {m.kind === "image"
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={m.url} alt="" />
@@ -68,11 +81,18 @@ export default function MediaManager() {
                     </label>
                   )}
                 </div>
-                <button className="del" onClick={() => confirm("Delete this file?") && removeMedia(m)} aria-label="Remove">×</button>
+                <ItemMenu label={m.caption || what(m)} hidden={m.hidden}
+                  onHide={() => {
+                    const to = !m.hidden;
+                    void updateMedia(m.id, { hidden: to });
+                    done(to ? `${what(m)} hidden from the page` : `${what(m)} back on the page`, () => void updateMedia(m.id, { hidden: !to }), to ? "eyeOff" : "eye");
+                  }}
+                  onDelete={() => later(m.id, `${what(m)} deleted`, () => removeMedia(m))} />
               </li>
             ))}
           </ul>
         )}
+        {toast}
     </>
   );
 }

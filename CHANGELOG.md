@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
 | [v0.18.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.4) | [#60](https://github.com/troinux-dev/birthdaywishes/pull/60) | **Dev only**: looping 9:16 onboarding ad (docs/marketing) + to-do; views tooltip beside tall bars |
 | [v0.18.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.3) | [#59](https://github.com/troinux-dev/birthdaywishes/pull/59) | **Docs**: page transfer added to the to-do list with a proposed secure flow |
 | [v0.18.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.2) | [#58](https://github.com/troinux-dev/birthdaywishes/pull/58) | **Dev only**: views pop-up shows guests vs wishes per day as a grouped bar chart with legend, totals, busiest day and tooltips |
@@ -73,6 +74,32 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0-dev.5] - 2026-12-27 · Hide, show or delete photos, videos and wishes · [PR #61](https://github.com/troinux-dev/birthdaywishes/pull/61)
+
+**Dev only, not in production; waiting for user testing.** Owners can now take any photo, video or wish off their public page.
+
+- **Photos & videos:**
+  - Each item has a ⋯ menu: **Hide from the page** / **Show on the page**, and **Delete for good**.
+  - Hidden items stay in the list for the owner, dimmed with a "Hidden" tag.
+  - Filters show All · Shown · Hidden, with counts.
+- **Wishes:** a new Customize row opens a pop-up listing every wish (sealed ones too), with the same menu and filters.
+- **Hide is instant:**
+  - The item leaves the page, balloons, slideshow and Memories straight away.
+  - A note confirms it, with **Undo**.
+  - Guests never see hidden items, or a gap where they were.
+- **Delete waits 6 seconds for Undo** before really removing the item, and the file too for photos and videos. Closing the pop-up finishes it straight away.
+- Works on phones (bottom sheet, 44 px targets) and desktop (centred card; the menu never gets cut off).
+
+**Database (dev applied; production only at release, after your go-ahead):**
+- new column `media.hidden` (default false);
+- the public read rule for media now skips hidden rows, while owners still see them.
+
+Wishes already had `hidden`. ERD and UML are updated.
+
+**Why it matters:** owners stay in control of what everyone sees on the big day.
 
 ---
 
@@ -1193,6 +1220,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
 [0.18.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.3...v0.18.0-dev.4
 [0.18.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.2...v0.18.0-dev.3
 [0.18.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.1...v0.18.0-dev.2

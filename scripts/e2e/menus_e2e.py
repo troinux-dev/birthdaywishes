@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ok("copy link copies the page address", "/b/19951225amara" in pg.evaluate("navigator.clipboard.readText()"))
     pg.wait_for_timeout(900)
     pg.click(".nm-page >> text=Customize"); pg.wait_for_selector(".nm-sub.wide")
-    ok("Customize: 4 options + all settings", pg.locator(".nm-step").count()==4 and pg.is_visible(".nm-allset"))
+    ok("Customize: 4 steps + Wishes + all settings", pg.locator(".nm-step:not(.manage)").count()==4 and pg.locator(".nm-step.manage").count()==1 and pg.is_visible(".nm-allset"))
     pg.click("text=Update theme"); pg.wait_for_selector(".ps .tp")
     ok("theme pop-up with picker", pg.is_visible(".ps .tp-trigger"))
     pg.screenshot(path=S+"e2e-theme-desk.png"); pg.click(".ps-cancel"); pg.wait_for_timeout(300)

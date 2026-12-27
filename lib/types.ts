@@ -48,6 +48,8 @@ export type MediaView = {
   url: string;
   caption: string;
   inBalloons: boolean;
+  /** Hidden by the owner: kept for them, never shown on the public page (v0.18.0-dev.5). */
+  hidden: boolean;
   createdAt: string;
   reactions: Partial<Record<ReactionKind, number>>;
 };

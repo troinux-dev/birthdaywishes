@@ -7,13 +7,13 @@ import NotchMenu, { SubItem, SubMenu, type MenuItem } from "../app/NotchMenu";
 import { Icon } from "../app/icons";
 import ShareSheet from "../ShareSheet";
 import WishComposer from "../WishComposer";
-import { DetailsSheet, MediaSheet, ThemeSheet } from "./OwnerSheets";
+import { DetailsSheet, MediaSheet, ThemeSheet, WishesSheet } from "./OwnerSheets";
 import { shareUrl, useBasePath } from "@/lib/links";
 import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
 type Sub = "live" | "cust" | "more" | null;
-type Pop = "details" | "theme" | "media" | "wish" | "invite" | null;
+type Pop = "details" | "theme" | "media" | "wish" | "wishes" | "invite" | null;
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -79,7 +79,7 @@ export default function OwnerMenu() {
   const open = (p: Pop) => { setSub(null); setPop(p); };
   const go = (to: string, preview: boolean) => { setPreviewReveal(preview); setSub(null); router.push(to || "/"); };
   const steps = [
-    { key: "media", icon: "upload", title: "Add photos & videos", note: "Upload, then scroll your photos", done: media.length > 0, onClick: () => open("media") },
+    { key: "media", icon: "upload", title: "Add photos & videos", note: "Upload, caption, hide or delete", done: media.length > 0, onClick: () => open("media") },
     { key: "wish", icon: "pen", title: "Leave a wish", note: "The first one sets the tone", done: wishCount > 0, onClick: () => open("wish") },
     { key: "details", icon: "sliders", title: "Page details", note: "Name, birthday, time zone, welcome line", done: flag(`ww:step-details:${birthday.id}`), onClick: () => open("details") },
     { key: "theme", icon: "palette", title: "Update theme", note: "Preview, search, Use this theme", done: flag(`ww:step-theme:${birthday.id}`), onClick: () => open("theme") },
@@ -128,6 +128,11 @@ export default function OwnerMenu() {
                 <Icon name="chevron" size={14} stroke={2.4} className="nm-sub-chev" />
               </button>
             ))}
+            <button type="button" role="menuitem" className="nm-step manage" onClick={() => open("wishes")}>
+              <span className="nm-step-ico"><Icon name="eyeOff" size={17} stroke={2} /></span>
+              <span className="nm-sub-txt"><b>Wishes</b><small>{wishCount ? `${wishCount} so far · hide or delete any wish` : "Hide or delete any wish"}</small></span>
+              <Icon name="chevron" size={14} stroke={2.4} className="nm-sub-chev" />
+            </button>
             {created && (
               <a role="menuitem" className="nm-allset add3-link" href={`${siteOrigin()}/calendar?add=1`}>
                 <Icon name="calendar" size={16} />Optional: add 3 friends’ birthdays so Wish Well can remind you
@@ -151,6 +156,7 @@ export default function OwnerMenu() {
       {pop === "details" && <DetailsSheet onClose={() => { setPop(null); bump((n) => n + 1); }} />}
       {pop === "theme" && <ThemeSheet onClose={() => { setPop(null); bump((n) => n + 1); }} />}
       {pop === "media" && <MediaSheet onClose={() => setPop(null)} />}
+      {pop === "wishes" && <WishesSheet onClose={() => setPop(null)} />}
       {pop === "wish" && <WishComposer onClose={() => setPop(null)} />}
     </>
   );
