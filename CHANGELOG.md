@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.5: hide/show/delete photos, videos and wishes; guests vs wishes chart; onboarding ad and to-dos |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
 | [v0.18.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.4) | [#60](https://github.com/troinux-dev/birthdaywishes/pull/60) | **Dev only**: looping 9:16 onboarding ad (docs/marketing) + to-do; views tooltip beside tall bars |
 | [v0.18.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.3) | [#59](https://github.com/troinux-dev/birthdaywishes/pull/59) | **Docs**: page transfer added to the to-do list with a proposed secure flow |
@@ -75,6 +76,33 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0] - 2026-12-27 · Guests vs wishes chart, hide or delete content, onboarding ad · [PR #62](https://github.com/troinux-dev/birthdaywishes/pull/62)
+
+**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.5 (PRs #56, #58, #59, #60, #61). **Merge only after user testing on dev and the owner's go-ahead.**
+
+- **Hide, show or delete photos, videos and wishes:**
+  - From Customize, each item has a ⋯ menu.
+  - Hidden items leave the public page, balloons, slideshow and Memories at once but stay for the owner, tagged "Hidden".
+  - Delete gives 6 seconds to Undo.
+  - Customize has a new **Wishes** pop-up that lists every wish, sealed ones included.
+- **Views pop-up:**
+  - **Guests vs wishes:** two bars per day for the last 7 days, with a legend, totals, the busiest day, and a tooltip on tap, hover or keyboard. Each day is a labelled button.
+  - On a tall day, the tooltip sits beside the bar instead of covering the text.
+  - The privacy note was already removed in v0.17.1.
+- **Marketing and planning:**
+  - A looping 9:16 onboarding ad, with the files to rebuild it, in `docs/marketing/onboarding-ad/`.
+  - The to-do list now has page transfer (with a proposed secure flow) and the ad's next steps.
+
+**Database (apply to production before merging):** migration `media_hidden_v0180`:
+- `media.hidden boolean not null default false`;
+- the public read rule for media skips hidden rows, while owners still see them.
+
+Only this one addition; nothing existing changes or is removed.
+
+**Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
 
 ---
 
@@ -1233,6 +1261,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
 [0.18.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.3...v0.18.0-dev.4
 [0.18.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.2...v0.18.0-dev.3
