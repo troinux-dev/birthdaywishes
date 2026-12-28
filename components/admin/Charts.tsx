@@ -94,6 +94,68 @@ export function BarChart({ data, unit, color, noun, height = 220 }: {
   );
 }
 
+/** Counts per day stacked from two or more parts (bottom first), with a legend, hover/tap tooltip and a table for screen readers. */
+export function StackedBarChart({ data, parts, unit, noun, height = 220 }: {
+  data: { t: string; v: number[] }[]; parts: { name: string; color: string }[]; unit: Unit; noun: [string, string]; height?: number;
+}) {
+  const [ref, w] = useWidth<HTMLDivElement>();
+  const [hi, setHi] = useState<number | null>(null);
+  const pl = 36, pr = 8, pt = 10, pb = 24, gap = 2;
+  const iw = Math.max(0, w - pl - pr), ih = height - pt - pb;
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const { max, ticks } = axis(Math.max(0, ...data.map((d) => sum(d.v))));
+  const bw = data.length ? iw / data.length : 0;
+  const every = Math.max(1, Math.ceil(data.length / Math.max(1, Math.floor(iw / 48))));
+  const y = (v: number) => pt + ih - (ih * v) / max;
+  const tip: Tip = hi === null || !data[hi] ? null : {
+    x: pl + hi * bw + bw / 2, y: y(sum(data[hi].v)) - 64, title: bucketLabel(data[hi].t, unit, true),
+    lines: [...parts.map((p, k) => ({ color: p.color, text: `${p.name}: ${data[hi].v[k]}` })).reverse(),
+      { text: `${sum(data[hi].v)} ${sum(data[hi].v) === 1 ? noun[0] : noun[1]} in all` }],
+  };
+  return (
+    <>
+      <div className="adm-legend" aria-hidden>{parts.map((p) => <span key={p.name}><i style={{ background: p.color }} />{p.name}</span>)}</div>
+      <div className="adm-chart" ref={ref} onMouseLeave={() => setHi(null)}>
+        {w > 0 && (
+          <svg width={w} height={height} role="img" aria-label={`${noun[1]} per ${unit}: ${parts.map((p) => p.name).join(" and ")}`}>
+            {ticks.map((v) => (
+              <g key={v}><line x1={pl} x2={w - pr} y1={y(v)} y2={y(v)} stroke={GRID} />
+                <text x={pl - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill={MUTED}>{v}</text></g>
+            ))}
+            {data.map((d, i) => {
+              const bwid = Math.max(3, Math.min(26, bw * 0.62)), x = pl + i * bw + (bw - bwid) / 2;
+              const top = d.v.reduce((k, n, j) => (n > 0 ? j : k), -1);
+              let acc = 0;
+              return (
+                <g key={d.t} className="adm-sbar" opacity={hi === null || hi === i ? 1 : 0.45}>
+                  {d.v.map((n, k) => {
+                    if (n <= 0) return null;
+                    const y0 = y(acc), y1 = y(acc + n); acc += n;
+                    const b = y0 - (k > 0 ? gap : 0), h = Math.max(1, b - y1);
+                    if (k !== top) return <rect key={k} x={x} y={b - h} width={bwid} height={h} fill={parts[k].color} />;
+                    const r = Math.min(4, bwid / 2, h);
+                    return <path key={k} fill={parts[k].color}
+                      d={`M${x} ${b}V${b - h + r}Q${x} ${b - h} ${x + r} ${b - h}H${x + bwid - r}Q${x + bwid} ${b - h} ${x + bwid} ${b - h + r}V${b}Z`} />;
+                  })}
+                  {i % every === 0 && <text x={pl + i * bw + bw / 2} y={height - 6} textAnchor="middle" fontSize="11" fill={MUTED}>{bucketLabel(d.t, unit)}</text>}
+                  <rect x={pl + i * bw} y={pt} width={bw} height={ih} fill="transparent" data-day={d.t}
+                    onMouseEnter={() => setHi(i)} onClick={() => setHi(i)} />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        <Tooltip tip={tip} w={w} />
+      </div>
+      <table className="sr-only">
+        <caption>{noun[1]} per {unit}</caption>
+        <thead><tr><th scope="col">Day</th>{parts.map((p) => <th key={p.name} scope="col">{p.name}</th>)}<th scope="col">All</th></tr></thead>
+        <tbody>{data.map((d) => <tr key={d.t}><th scope="row">{bucketLabel(d.t, unit, true)}</th>{d.v.map((n, k) => <td key={k}>{n}</td>)}<td>{sum(d.v)}</td></tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
 /** Two or more series over time, as lines with end labels and a crosshair tooltip. */
 export function LineChart({ labels, unit, series, noun, height = 220 }: {
   labels: string[]; unit: Unit; series: { name: string; color: string; values: number[] }[]; noun: string; height?: number;

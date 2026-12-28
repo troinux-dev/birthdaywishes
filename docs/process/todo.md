@@ -28,6 +28,8 @@ Notifications and reminder emails stay switched off until these are set. Nothing
 - [x] **Transfer a page to the birthday person** (built in v0.19.0-dev.1, on `develop` for user testing). Magic link shown in the app only, bound to one email, one use, 24 hours, undo for 24 hours; the old owner can keep a view-only copy. User stories and requirements: [docs/features/page-transfer.md](../features/page-transfer.md).
   - [ ] Later: co-host option, email confirmations.
 
+- [x] **App look and feel on phones** (#78, v0.20.0-dev.1, on `develop` for testing): full screen on the first touch, keeping the time and battery; bars tuck away on scroll; Wish Well blue. [docs/features/full-screen-app.md](../features/full-screen-app.md)
+
 - [ ] **Wish Well on the Google Play Store (Android).** Plan:
   1. **Package the web app, don't rewrite it.** Wish Well already installs as an app from the browser. Wrap that in a *Trusted Web Activity* using Google's Bubblewrap tool (or PWABuilder). One codebase keeps updating the Play app with every release, with no separate Android code.
   2. **Get the web app ready:**

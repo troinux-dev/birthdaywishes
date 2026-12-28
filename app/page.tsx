@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
+import { useStuck } from "@/components/app/useStuck";
 import { blockedProdDatabase, isConfigured, MEDIA_BUCKET, supabase } from "@/lib/supabase";
 import { ageOn } from "@/lib/types";
 import { shortDate, type Phase } from "@/lib/time";
@@ -98,13 +99,12 @@ export default function Home() {
 type Tab = "events" | "memories";
 
 function HomeScreen({ welcome }: { welcome: boolean }) {
-  const { session, isAdmin } = useAuth();
+  const { session } = useAuth();
   const { pages, reload, error, transfers } = useMyPages();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("events");
   const [q, setQ] = useState("");
   const [sharing, setSharing] = useState<{ p: PageRow; phase: Phase } | null>(null);
-  const [queue, setQueue] = useState(0);
   const now = Date.now();
   const name = (session?.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "";
 
@@ -116,10 +116,6 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
       router.replace("/new");
     }
   }, [pages, router]);
-  useEffect(() => {
-    if (!isAdmin) return;
-    supabase().rpc("admin_reports").then(({ data }) => setQueue(Array.isArray(data) ? data.length : 0));
-  }, [isAdmin]);
 
   const [month, setMonth] = useState<string>("all");
   const rows = useMemo(() => (pages ?? []).map((p) => ({ p, st: pageStatus(p, now) })), [pages, now]);
@@ -165,13 +161,6 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
           <Icon name="check" size={18} stroke={2.4} />
           <span><strong>Email verified. Welcome{name ? `, ${name}` : ""}!</strong> Let’s make your first birthday page.</span>
         </p>
-      )}
-      {isAdmin && (
-        <Link href={queue ? "/admin?tab=reports" : "/admin"} className="home-admin">
-          <Icon name="shield" size={18} />
-          <span><b>Admin</b>{queue ? <em className="adm-count">{queue} to review</em> : null}<small>Analytics, accounts, finance and reported pages</small></span>
-          <Icon name="chevron" size={16} />
-        </Link>
       )}
       {shownTab === "events" ? (
         <>
@@ -221,9 +210,10 @@ function monthName(mm: string) {
 
 /** Memories tab: pick a month, from every year (board 28). Replaces the week strip there. */
 function MonthFilter({ months, value, total, onChange }: { months: [string, number][]; value: string; total: number; onChange: (v: string) => void }) {
+  const [ref, stuck] = useStuck<HTMLDivElement>();
   if (months.length < 2) return null; // one month: nothing to choose
   return (
-    <div className="mf" role="tablist" aria-label="Filter memories by month">
+    <div ref={ref} className={`mf${stuck ? " stuck" : ""}`} role="tablist" aria-label="Filter memories by month">
       <button type="button" role="tab" aria-selected={value === "all"} className={value === "all" ? "on" : ""} onClick={() => onChange("all")}>All <small>{total}</small></button>
       {months.map(([k, n]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} className={value === k ? "on" : ""} onClick={() => onChange(k)}>
@@ -245,8 +235,9 @@ function WeekStrip({ dots }: { dots: Record<string, ("page" | "saved")[]> }) {
     }
     return out;
   }, []);
+  const [ref, stuck] = useStuck<HTMLOListElement>();
   return (
-    <ol className="week" aria-label="This week">
+    <ol ref={ref} className={`week${stuck ? " stuck" : ""}`} aria-label="This week">
       {days.map((x) => (
         <li key={x.iso} className={`${x.today ? "today" : ""} ${x.wknd ? "wknd" : ""}`}>
           <b>{x.d}</b>

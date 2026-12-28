@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import LogoMark from "@/components/LogoMark";
 import NotchMenu, { type MenuItem } from "./NotchMenu";
 import { useAlertCount } from "./data";
+import { supabase } from "@/lib/supabase";
 import InstallPrompt from "./InstallPrompt";
 import NotifyPrompt from "./NotifyPrompt";
 
@@ -25,14 +26,42 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
   requireAuth?: boolean;
 }) {
   const { session, authReady } = useAuth();
+  // Daily active users (#86): count this signed-in person once a day (the server keeps only a one-way code).
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (!uid) return;
+    const day = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+    try { if (localStorage.getItem("ww:active-day") === `${uid.slice(0, 8)}|${day}`) return; } catch { /* storage off: count anyway */ }
+    supabase().rpc("touch_activity").then(({ error }) => {
+      if (!error) try { localStorage.setItem("ww:active-day", `${uid.slice(0, 8)}|${day}`); } catch { /* ignore */ }
+    });
+  }, [uid]);
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
     if (requireAuth && authReady && !session) router.replace(`/?next=${encodeURIComponent(path)}`);
   }, [requireAuth, authReady, session, router, path]);
+  // App look and feel on phones (v0.20.0): the browser colour matches the blue header.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = meta?.content;
+    if (meta) meta.content = "#1A86D9";
+    return () => { if (meta && before) meta.content = before; };
+  }, []);
+
+  // Header that shrinks on scroll (v0.20.0, #84): full at the top, a slim bar once the content scrolls.
+  // Two thresholds (shrink past 40px, grow back under 8px) so it never flickers at one point.
+  const sheet = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const el = sheet.current; if (!el) return;
+    const on = () => setCompact((c) => (c ? el.scrollTop > 8 : el.scrollTop > 40));
+    el.addEventListener("scroll", on, { passive: true }); on();
+    return () => el.removeEventListener("scroll", on);
+  }, []);
 
   return (
-    <div className="app">
+    <div className={`app${compact ? " compact" : ""}`}>
       <div className="app-glow" aria-hidden />
       <div className="app-scroll">
         <header className="app-head">
@@ -46,7 +75,7 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
             {aside}
           </div>
         </header>
-        <main className="app-sheet">{(!requireAuth || session) ? children : <p className="hint">Loading…</p>}</main>
+        <main className="app-sheet" ref={sheet}>{(!requireAuth || session) ? children : <p className="hint">Loading…</p>}</main>
       </div>
       {session && <DashMenu tab={tab} />}
       {session && <><InstallPrompt /><NotifyPrompt /></>}

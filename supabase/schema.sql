@@ -1217,6 +1217,10 @@ begin
   if p_traits !~ '^[0-9a-f]{64}$' or (p_local is not null and p_local !~ '^[0-9a-f]{64}$') then return 'skip'; end if;
   select * into b from public.birthdays where slug = lower(p_slug);
   if not found or b.moderation = 'hidden' then return 'skip'; end if;
+  ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
+  -- Daily active users (#86): signed in counts as an account user, otherwise a guest by this browser's one-way key.
+  if auth.uid() is not null then perform public.note_activity('account', auth.uid()::text);
+  else perform public.note_activity('guest', coalesce(p_local, p_traits || '|' || trim(ip))); end if;
   if auth.uid() is not null and auth.uid() = b.owner_id then return 'owner'; end if;
   ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
   d := encode(digest(b.id::text || '|' || p_traits || '|' || trim(ip), 'sha256'), 'hex');
@@ -1710,3 +1714,64 @@ end $$;
 revoke execute on function public.undo_page_transfer(uuid) from public, anon;
 grant execute on function public.undo_page_transfer(uuid) to authenticated;
 
+-- ---------------------------------------------------------------------------
+-- v0.20.0-dev.5 · Daily active users for the admin Accounts tab (#86)
+--   One row per person per day (Africa/Johannesburg days), kind 'account' or 'guest'.
+--   who is a one-way SHA-256 code: never a user id, email, name or IP.
+--   Account users are counted when they open the app or a page signed in;
+--   guests when they open a birthday page (record_view). Rows older than 400 days are dropped.
+--   Nobody reads the table directly; admins get daily counts only from admin_daily_active.
+-- ---------------------------------------------------------------------------
+create table if not exists public.daily_activity (
+  day date not null,
+  kind text not null check (kind in ('account', 'guest')),
+  who text not null check (who ~ '^[0-9a-f]{64}$'),
+  primary key (day, kind, who)
+);
+alter table public.daily_activity enable row level security;
+revoke all on public.daily_activity from public, anon, authenticated;
+
+-- Internal: count one person for today. Not callable from the browser.
+create or replace function public.note_activity(p_kind text, p_key text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare d date := (now() at time zone 'Africa/Johannesburg')::date;
+begin
+  if p_key is null or p_key = '' then return; end if;
+  -- A cap on guests a day, so a script can't flood the table.
+  if p_kind = 'guest' and (select count(*) from public.daily_activity where day = d and kind = 'guest') >= 50000 then return; end if;
+  insert into public.daily_activity (day, kind, who)
+    values (d, p_kind, encode(digest(p_kind || '|' || p_key, 'sha256'), 'hex'))
+    on conflict do nothing;
+  if random() < 0.01 then delete from public.daily_activity where day < d - 400; end if;
+end $$;
+revoke execute on function public.note_activity(text, text) from public, anon, authenticated;
+
+-- The signed-in user opened the app today. Called once a day per browser.
+create or replace function public.touch_activity()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  perform public.note_activity('account', auth.uid()::text);
+end $$;
+revoke execute on function public.touch_activity() from public, anon;
+grant execute on function public.touch_activity() to authenticated;
+
+-- Admins only: active people per day, oldest first, every day present (zeros included).
+create or replace function public.admin_daily_active(p_days int default 30)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare n int := least(greatest(coalesce(p_days, 30), 1), 365);
+        today date := (now() at time zone 'Africa/Johannesburg')::date;
+        res jsonb;
+begin
+  if not public.is_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('t', g.day, 'accounts', coalesce(a.accounts, 0), 'guests', coalesce(a.guests, 0)) order by g.day), '[]'::jsonb)
+    into res
+  from (select (today - i) as day from generate_series(n - 1, 0, -1) i) g
+  left join (
+    select day, count(*) filter (where kind = 'account')::int as accounts, count(*) filter (where kind = 'guest')::int as guests
+    from public.daily_activity where day > today - n group by day
+  ) a on a.day = g.day;
+  return res;
+end $$;
+revoke execute on function public.admin_daily_active(int) from public, anon;
+grant execute on function public.admin_daily_active(int) to authenticated;

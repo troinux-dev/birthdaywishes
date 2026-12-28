@@ -12,14 +12,11 @@ import { DetailsSheet, MediaSheet, ThemeSheet, WishesSheet } from "./OwnerSheets
 import { shareUrl, useBasePath } from "@/lib/links";
 import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
+import { toggleFullscreen } from "@/lib/fullscreen";
 
 type Sub = "live" | "cust" | "more" | null;
 type Pop = "details" | "theme" | "media" | "wish" | "wishes" | "invite" | "transfer" | null;
 
-function toggleFullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen?.().catch(() => {});
-}
 const flag = (k: string) => { try { return !!localStorage.getItem(k); } catch { return false; } };
 
 /**

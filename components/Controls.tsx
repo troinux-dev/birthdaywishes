@@ -11,12 +11,9 @@ import ShareSheet from "./ShareSheet";
 import LogoMark from "./LogoMark";
 import { shareUrl } from "@/lib/links";
 import { siteOrigin } from "@/lib/site";
+import { toggleFullscreen } from "@/lib/fullscreen";
 
 
-function toggleFullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen?.().catch(() => {});
-}
 
 export default function Controls() {
   const path = usePathname();

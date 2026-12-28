@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages } from "@/components/app/data";
 import { CalendarAside, CalendarExtras, useCalendarSaved, type CalEntry } from "@/components/app/CalendarExtras";
 import { shortDate } from "@/lib/time";
+import { useStuck } from "@/components/app/useStuck";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -16,7 +17,7 @@ export default function CalendarPage() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   return (
-    <AppShell tab="cal" title={<h1>{MONTHS[ym.m]} <span>{ym.y}</span></h1>} aside={<CalendarAside />}>
+    <AppShell tab="cal" title={<h1>Event <span>calendar</span></h1>} aside={<CalendarAside />}>
       <CalendarBody ym={ym} setYm={setYm} />
     </AppShell>
   );
@@ -64,17 +65,40 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
   }, [entries]);
   const shown = sel ? coming.filter((x) => x.e.mmdd === sel.slice(5)) : coming;
 
-  return (
-    <div className="cal">
-      <div className="cal-head">
-        <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
-        <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
-          {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
-        </span>
-        <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
-      </div>
-      <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays <span className="cal-swipe">· swipe to change month</span></p>
-      <div className="cal-grid" role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}
+  // Show / hide the month (board 33, #98):
+  //  - it starts open only if the month and the events fit on the screen, so nothing needs scrolling;
+  //    otherwise it starts folded to one week;
+  //  - it folds as soon as you start scrolling; "Show month" opens it again.
+  const topRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  const chose = useRef(false); // once you tap Show / Hide month, we stop deciding for you
+  const openedAt = useRef(0);
+  const sheetOf = () => topRef.current?.closest(".app-sheet") as HTMLElement | null;
+  useLayoutEffect(() => {
+    const sheet = sheetOf();
+    if (chose.current || !open || !sheet || pages === null) return;
+    if (sheet.scrollHeight > sheet.clientHeight + 2) setOpen(false);
+  });
+  useEffect(() => {
+    const sheet = sheetOf();
+    if (!sheet) return;
+    const on = () => { if (Math.abs(sheet.scrollTop - openedAt.current) > 12) setOpen(false); };
+    sheet.addEventListener("scroll", on, { passive: true });
+    return () => sheet.removeEventListener("scroll", on);
+  }, []);
+  const toggle = () => {
+    chose.current = true;
+    openedAt.current = sheetOf()?.scrollTop ?? 0;
+    setOpen(!open);
+  };
+  const [stuckRef, stuck] = useStuck<HTMLDivElement>();
+  const setTop = (el: HTMLDivElement | null) => { topRef.current = el; stuckRef.current = el; };
+  // The week shown when folded: the picked day's, else today's in this month, else the month's first week.
+  const focusDay = sel && sel.startsWith(`${ym.y}-${pad(ym.m + 1)}`) ? Number(sel.slice(8)) : isNow ? today.getDate() : 1;
+  const focusRow = Math.floor((lead + focusDay - 1) / 7);
+
+  const grid = (week: boolean) => (
+      <div className="cal-grid" role="grid" aria-label={`${week ? "This week of " : ""}${MONTHS[ym.m]} ${ym.y}`}
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
           const t0 = touch.current; touch.current = null;
@@ -85,6 +109,7 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
         onKeyDown={(e) => { if (e.key === "PageDown") next(); if (e.key === "PageUp") prev(); }}>
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="cal-dow" aria-hidden>{d}</span>)}
         {cells.map((d, i) => {
+          if (week && Math.floor(i / 7) !== focusRow) return null;
           if (!d) return <span key={i} />;
           const iso = `${ym.y}-${pad(ym.m + 1)}-${pad(d)}`;
           const list = byDay[iso.slice(5)] ?? [];
@@ -98,6 +123,27 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
             </button>
           );
         })}
+      </div>
+
+  );
+
+  return (
+    <div className="cal">
+      <div ref={setTop} className={`cal-top${open ? " open" : ""}${stuck ? " stuck" : ""}`}>
+        <div className="cal-head">
+          <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
+          <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
+            {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
+          </span>
+          <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
+        </div>
+        <div className="cal-tools">
+          <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved</p>
+          <button type="button" className="cal-fold" aria-expanded={open} onClick={toggle}>
+            {open ? "Hide month" : "Show month"} <Icon name="chevron" size={14} stroke={2.6} />
+          </button>
+        </div>
+        {grid(!open)}
       </div>
 
       <CalendarExtras />

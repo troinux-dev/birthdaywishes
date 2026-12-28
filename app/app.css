@@ -577,3 +577,75 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .al-ok { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: #F1F5FC; color: var(--w-ink); font: 700 12.5px var(--ui-sans); cursor: pointer; }
 .al-undo { background: var(--w-purple); color: var(--w-on-primary); }
 .al-acts .errors { flex-basis: 100%; text-align: right; font: 600 12px var(--ui-sans); font-style: normal; }
+
+/* ── App look and feel on phones (v0.20.0, board 30) ──
+   A fixed app frame (v0.20.0-dev.2, #81): the blue header and the menu stay put; only the cream
+   content area scrolls, with its own momentum, like a native app. */
+.app-scroll { overflow: hidden; }
+.app-head { flex: none; }
+.app-sheet { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* edge to edge (Home Screen app): keep clear of the notch and status bar */
+.app-head { padding-top: calc(22px + env(safe-area-inset-top)); }
+.fs-hint { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 22px; background: rgba(10, 37, 64, .86); color: #fff; font: 600 13px var(--ui-sans); white-space: nowrap; pointer-events: none; animation: fsHint 6s ease forwards; }
+@keyframes fsHint { 0% { opacity: 0; transform: translate(-50%, -8px); } 8%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* ── Header that shrinks on scroll (v0.20.0-dev.3, #84, board 32) ──
+   Full at the top. Once the content scrolls: the date hides, the logo stays, the title moves up beside it
+   and gets smaller, and the search or action gets compact. Scrolling back to the top restores it. */
+.app-head { transition: padding .28s ease; }
+.app-logo svg, .app-logo img { transition: width .28s ease, height .28s ease; }
+.app-kicker { max-height: 24px; overflow: hidden; transition: max-height .28s ease, opacity .2s ease, margin .28s ease; }
+.app-title h1, .home-tabs button { transition: font-size .28s ease, padding .28s ease; }
+.app-title-row { transition: padding .28s ease, margin .28s ease; }
+.home-search { transition: height .28s ease; }
+.app.compact .app-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+.app.compact .app-kicker { max-height: 0; opacity: 0; margin: 0; }
+.app.compact .app-top { position: relative; z-index: 1; pointer-events: none; }
+.app.compact .app-top > * { pointer-events: auto; }
+/* the title rises into the logo row, between the logo and the account */
+.app.compact .app-title-row { margin-top: -38px; padding: 0 0 12px 50px; gap: 10px; align-items: center; }
+.app.compact .app-title { min-height: 38px; display: flex; align-items: center; padding-right: 52px; }
+.app.compact .app-title h1, .app.compact .home-tabs button { font-size: 21px; }
+.app.compact .home-tabs { gap: 18px; }
+.app.compact .home-tabs button { padding-bottom: 4px; border-bottom-width: 2px; }
+.app.compact .app-title-row > :not(.app-title) { flex-basis: 100%; max-width: none; }
+.app.compact .home-search { height: 40px; }
+.app.compact .app-title-row .cal-add, .app.compact .app-title-row .ps-go, .app.compact .app-title-row button:not(.home-tabs button) { min-height: 38px; padding-top: 0; padding-bottom: 0; }
+.app.compact .app-logo svg, .app.compact .app-logo img { width: 32px; height: 32px; }
+.app.compact .app-avatar { width: 34px !important; height: 34px !important; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .app-head, .app-kicker, .app-title h1, .home-tabs button, .app-title-row, .home-search { transition: none; } }
+
+/* Dates (Events) and month filters (Memories) stay pinned while the list scrolls under them (v0.20.0-dev.4).
+   The sheet's padding counts toward sticky offsets, so top is minus that padding: flush with the sheet's edge. */
+.app-sheet > .week, .app-sheet > .mf { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+.app-sheet > .week { padding-top: 6px; padding-bottom: 6px; }
+.app-sheet > .mf { padding-top: 8px; padding-bottom: 8px; }
+.app-sheet > .week.stuck, .app-sheet > .mf.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
+@media (min-width: 900px) { .app-sheet > .week, .app-sheet > .mf { top: -26px; margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; } }
+
+/* Calendar: the month folds to one week when you scroll (or when it wouldn't fit with your events); Show month opens it (v0.20.0-dev.10, #98) */
+.cal-top { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 0 18px 8px; transition: box-shadow .2s; }
+.cal-top.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); border-radius: 0 0 22px 22px; }
+.cal-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-tools .cal-legend { margin: 0; }
+.cal-fold { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--w-purple-d); font: 700 12px var(--sans); cursor: pointer; }
+.cal-fold svg { transform: rotate(90deg); transition: transform .2s; }
+.cal-fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.cal-top .cal-grid { animation: calPin .2s ease-out; }
+@keyframes calPin { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) { .cal-top { top: -26px; margin: 0 -32px; padding: 0 32px 8px; } }
+@media (prefers-reduced-motion: reduce) { .cal-top, .cal-fold svg { transition: none; } .cal-top .cal-grid { animation: none; } }
+
+/* Account: name and email stay pinned while you scroll; Plan & billing folds (v0.20.0-dev.6, #90) */
+.ac-me { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 0 18px 14px; transition: padding .2s, box-shadow .2s; }
+.ac-me .ac-avatar { transition: width .2s, height .2s, font-size .2s; }
+.ac-me.stuck { padding-top: 8px; padding-bottom: 8px; box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
+.ac-me.stuck .ac-avatar { width: 40px; height: 40px; font-size: 16px; }
+.ac-me.stuck .ac-txt b { font-size: 15px; }
+@media (min-width: 900px) { .ac-me { top: -26px; margin: 0 -32px; padding: 0 32px 14px; } }
+.ac-fold { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--w-line); background: none; cursor: pointer; text-align: left; }
+.ac-fold em { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); letter-spacing: 0; text-transform: none; font-style: normal; color: var(--w-purple-d); }
+.ac-fold svg { transform: rotate(90deg); transition: transform .2s; }
+.ac-fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.ac-fold-body { animation: calPin .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ac-me, .ac-me .ac-avatar, .ac-fold svg { transition: none; } .ac-fold-body { animation: none; } }
