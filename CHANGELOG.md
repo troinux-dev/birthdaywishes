@@ -82,7 +82,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 ## [0.18.0] - 2026-12-28 · Hide or delete content, guests vs wishes, Memories by month, security scans · [PR #62](https://github.com/troinux-dev/birthdaywishes/pull/62)
 
-**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.7 (PRs #56, #58, #59, #60, #61, #63, #64). Released on 2026-12-28 after user testing on dev and the owner's go-ahead.
+**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.7 (PRs #56, #58, #59, #60, #61, #63, #64). Released on 2026-12-28 after user testing on dev and the owner's go-ahead. Deployment record: [docs/releases/v0.18.0.md](docs/releases/v0.18.0.md).
 
 - **Hide, show or delete photos, videos and wishes:**
   - From Customize, each item has a ⋯ menu.
@@ -101,7 +101,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
   - A looping 9:16 onboarding ad, with the files to rebuild it, in `docs/marketing/onboarding-ad/`.
   - The to-do list now has page transfer (with a proposed secure flow) and the ad's next steps.
 
-**Database (apply to production before merging):** migration `media_hidden_v0180`:
+**Database (applied to production before the merge, row counts unchanged):** migration `media_hidden_v0180`:
 - `media.hidden boolean not null default false`;
 - the public read rule for media skips hidden rows, while owners still see them.
 
