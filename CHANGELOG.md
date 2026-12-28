@@ -13,7 +13,8 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
-| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.6: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month; onboarding ad and to-dos |
+| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.18.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.7) | [#64](https://github.com/troinux-dev/birthdaywishes/pull/64) | **Dev only**: Security workflow (guards, npm audit, gitleaks, CodeQL) on every PR/release to DEV and PRD; UAT stage in the release flow; Memories months across years |
 | [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
 | [v0.18.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.4) | [#60](https://github.com/troinux-dev/birthdaywishes/pull/60) | **Dev only**: looping 9:16 onboarding ad (docs/marketing) + to-do; views tooltip beside tall bars |
@@ -79,9 +80,9 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 ---
 
-## [0.18.0] - 2026-12-28 · Hide or delete content, guests vs wishes, Memories by month, one app font · [PR #62](https://github.com/troinux-dev/birthdaywishes/pull/62)
+## [0.18.0] - 2026-12-28 · Hide or delete content, guests vs wishes, Memories by month, security scans · [PR #62](https://github.com/troinux-dev/birthdaywishes/pull/62)
 
-**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.6 (PRs #56, #58, #59, #60, #61, #63). **Merge only after user testing on dev and the owner's go-ahead.**
+**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.7 (PRs #56, #58, #59, #60, #61, #63, #64). Released on 2026-12-28 after user testing on dev and the owner's go-ahead.
 
 - **Hide, show or delete photos, videos and wishes:**
   - From Customize, each item has a ⋯ menu.
@@ -94,7 +95,8 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
   - The privacy note was already removed in v0.17.1.
 - **One app font:** every app control (menus, pop-ups, guest controls, the wish form) is DM Sans on every theme, while theme fonts stay on the birthday page itself.
 - **Theme pill on Home:** the theme shows as a pill with its colours beside the person's name.
-- **Memories by month:** month filters (All, then each month with counts) replace the dates on the Memories tab, grouped by month and sorted by name.
+- **Memories by month, across years:** month filters (All, then each month with counts, most recent first) replace the dates on the Memories tab. Each month gathers every year, names are A–Z, each card shows its year, and you can search memories by name.
+- **Security scanning on every release:** a Security workflow runs on every PR and push to develop and main, plus weekly. It covers app guards (secrets, row-level security, definer functions, browser bundle), npm audit, review of new packages, gitleaks over the whole history, and CodeQL. The release flow now has a UAT stage on the dev site before production.
 - **Marketing and planning:**
   - A looping 9:16 onboarding ad, with the files to rebuild it, in `docs/marketing/onboarding-ad/`.
   - The to-do list now has page transfer (with a proposed secure flow) and the ad's next steps.
@@ -106,6 +108,36 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.18.0-dev.7] - 2026-12-28 · Security scans on every release, UAT stage, Memories across years · [PR #64](https://github.com/troinux-dev/birthdaywishes/pull/64)
+
+**Dev only, not in production; waiting for user testing.**
+
+- **Security scanning on every release to DEV and PRD.** A new **Security** workflow runs on every pull request and every push to `develop` and `main`, plus weekly. A failing job blocks the change.
+  - **App guards** (`scripts/security/check.sh`):
+    - server secrets stay in server code and never get a browser name;
+    - committed env files hold only public values;
+    - no secret-shaped strings are in the repo;
+    - every table has row-level security, and every definer function pins its `search_path`;
+    - `anon` has no direct writes;
+    - HTML injection only where reviewed;
+    - the built browser bundle contains no secrets.
+  - **Dependencies:** npm audit (high in production packages, critical in any), plus review of newly added packages.
+  - **Secrets:** gitleaks over the whole git history.
+  - **Code scanning:** CodeQL, security-extended.
+  - Each guard was proven against planted problems before switching on. The release checklist adds the Supabase security advisors for the environment being released. Runbook: `docs/process/security.md`.
+- **Release flow updated** (README "How a change reaches production", and `docs/process/branching-and-deploys.md`): every change lands on `develop` → dev site for **UAT** → a bug sends it back as a fix PR → only when there are no bugs and the owner says go does the draft release PR go to `main`. The production database is migrated first, with security gates at both stages.
+- **Memories across years (board 28):**
+  - Month filters show just the month, and each one gathers that month from every year ("September · all years").
+  - Months are ordered most recent first, with names A–Z within each.
+  - Each card shows the year, and the search box reads "Search memories by name" to narrow it down.
+- Reviewed `dangerouslySetInnerHTML` in `Decor.tsx` (built-in theme artwork only), now annotated.
+
+**Database:** none.
+
+**Why it matters:** a release can't quietly leak data, nothing reaches production without being tested on dev first, and owners can find any past birthday by month and name.
 
 ---
 
@@ -1274,6 +1306,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.18.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.6...v0.18.0-dev.7
 [0.18.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0-dev.6
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
 [0.18.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.3...v0.18.0-dev.4

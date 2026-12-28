@@ -11,11 +11,12 @@ Wish Well has two long-lived branches. `main` is production. `develop` is where 
 ```mermaid
 flowchart LR
   subgraph work [Feature work]
-    F1["feature/… branch"] -->|"PR into develop · checks: Changelog, PR visuals, Vercel"| D
+    F1["feature/… branch"] -->|"PR into develop · checks: Changelog, PR visuals, Vercel, 🔒 Security"| D
   end
-  D["develop\n0.x.y-dev.N"] -->|"Vercel"| DP["Dev preview\n(own address, 'Dev' tag, not indexed)"]
+  D["develop\n0.x.y-dev.N"] -->|"Vercel"| DP["Dev site = UAT\n(own address + database, 'Dev' tag, not indexed)"]
   D -->|"Release action"| PR1["GitHub pre-release\nv0.x.y-dev.N"]
-  D -->|"Release PR into main\n(set the final version 0.x.y)"| M["main\n0.x.y"]
+  DP -->|"owner tests · bug → new fix PR into develop"| U{"UAT passed\nno bugs, owner says go"}
+  U -->|"Draft release PR into main\n(final version 0.x.y · 🔒 Security · prod DB migration first)"| M["main\n0.x.y"]
   M -->|"Vercel"| P["Production\nwishwellhq.vercel.app"]
   M -->|"Release action"| R["GitHub release\nv0.x.y (latest)"]
 ```
@@ -29,8 +30,11 @@ flowchart LR
    - a `CHANGELOG.md` entry linking the PR (features, database change, why it matters) and a row at the top of the Summary table;
    - design images or an end-to-end diagram in the description (the **PR visuals** check).
 4. **Review and squash-merge into `develop`.** Vercel deploys the dev preview, and the Release action publishes a pre-release tag.
-5. **Test on the dev preview** (phone and desktop).
-6. **Release PR from `develop` into `main`** once dev is approved. It sets the final version (`0.x.y`, no `-dev`). The Release action refuses to release a `-dev` version from `main`.
+5. **User acceptance testing (UAT) on the dev site** (phone and desktop) by the owner. A bug goes back to step 2 as a fix PR into `develop`; nothing is patched on `main` directly.
+6. **Draft release PR from `develop` into `main`**, prepared as soon as there's something to release and kept up to date. It sets the final version (`0.x.y`, no `-dev`), lists every change since the last release, and stays a **draft** until UAT has passed with no bugs and the owner says go. The Release action refuses to release a `-dev` version from `main`.
+7. **Release:** production database migrations first (checked by role and by row counts before and after), Supabase security advisors on production, then merge.
+
+Every PR and every push to `develop` and `main` also runs the **Security** workflow; see [security.md](security.md).
 
 ## Database changes
 

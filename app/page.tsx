@@ -124,16 +124,17 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
   const shownTab: Tab = hasMemories ? tab : "events";
   const query = q.trim().toLowerCase();
   const matches = ({ p }: { p: PageRow }) => !query || `${p.firstName} ${p.lastName}`.toLowerCase().includes(query);
-  // Memories: newest month first, then by name within the month (board 28).
-  const months = useMemo(() => {
-    const m = new Map<string, number>();
-    memories.forEach(({ p }) => m.set(p.celebrateOn.slice(0, 7), (m.get(p.celebrateOn.slice(0, 7)) ?? 0) + 1));
-    return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
-  }, [memories]);
+  // Memories (board 28): one filter per calendar month, gathering that month from every year;
+  // most recent month first (counting back from this month), then A–Z by name; search narrows it further.
+  const thisMonth = new Date(now).getMonth() + 1;
+  const back = (mm: string) => (thisMonth - Number(mm) + 12) % 12;
+  const monthCounts = new Map<string, number>();
+  memories.forEach(({ p }) => { const k = p.celebrateOn.slice(5, 7); monthCounts.set(k, (monthCounts.get(k) ?? 0) + 1); });
+  const months = [...monthCounts.entries()].sort((a, b) => back(a[0]) - back(b[0]));
   const shownMonth = month !== "all" && months.some(([k]) => k === month) ? month : "all";
   const byName = (a: { p: PageRow }, b: { p: PageRow }) => `${a.p.firstName} ${a.p.lastName}`.localeCompare(`${b.p.firstName} ${b.p.lastName}`);
-  const memoryList = memories.filter(matches).filter(({ p }) => shownMonth === "all" || p.celebrateOn.startsWith(shownMonth))
-    .sort((a, b) => (a.p.celebrateOn.slice(0, 7) === b.p.celebrateOn.slice(0, 7) ? byName(a, b) : a.p.celebrateOn < b.p.celebrateOn ? 1 : -1));
+  const memoryList = memories.filter(matches).filter(({ p }) => shownMonth === "all" || p.celebrateOn.slice(5, 7) === shownMonth)
+    .sort((a, b) => { const ma = a.p.celebrateOn.slice(5, 7), mb = b.p.celebrateOn.slice(5, 7); return ma === mb ? byName(a, b) : back(ma) - back(mb); });
   const list = shownTab === "events" ? events.filter(matches) : memoryList;
   const dots = useWeekDots(pages ?? []);
 
@@ -149,7 +150,7 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
       aside={
         <label className="home-search">
           <Icon name="search" size={18} />
-          <input type="search" placeholder="Find a birthday" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a birthday" />
+          <input type="search" placeholder={shownTab === "memories" ? "Search memories by name" : "Find a birthday"} value={q} onChange={(e) => setQ(e.target.value)} aria-label={shownTab === "memories" ? "Search memories by name" : "Find a birthday"} />
         </label>
       }
     >
@@ -187,12 +188,12 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
       {pages === null ? <p className="hint">Loading…</p> : (
         <ul className="ev-grid">
           {list.map(({ p, st }, i) => {
-            const m = p.celebrateOn.slice(0, 7);
-            const heading = shownTab === "memories" && (i === 0 || list[i - 1].p.celebrateOn.slice(0, 7) !== m);
-            const n = list.filter((x) => x.p.celebrateOn.startsWith(m)).length;
+            const m = p.celebrateOn.slice(5, 7);
+            const heading = shownTab === "memories" && (i === 0 || list[i - 1].p.celebrateOn.slice(5, 7) !== m);
+            const n = list.filter((x) => x.p.celebrateOn.slice(5, 7) === m).length;
             return (
               <Fragment key={p.id}>
-                {heading && <li className="ev-month" role="presentation"><h2>{monthLabel(m, true)}</h2><span>{n} {n === 1 ? "memory" : "memories"} · A–Z</span></li>}
+                {heading && <li className="ev-month" role="presentation"><h2>{monthName(m)} · all years</h2><span>{n} {n === 1 ? "memory" : "memories"} · A–Z</span></li>}
                 <EventCard p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
                   onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />
               </Fragment>
@@ -213,13 +214,12 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
   );
 }
 
-/** "2026-12" → "Dec 2026" (or "December 2026" when long). */
-function monthLabel(ym: string, long = false) {
-  const [y, m] = ym.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: long ? "long" : "short", year: "numeric" });
+/** "12" → "December". */
+function monthName(mm: string) {
+  return new Date(2000, Number(mm) - 1, 1).toLocaleDateString(undefined, { month: "long" });
 }
 
-/** Memories tab: pick a month (board 28). Replaces the week strip there. */
+/** Memories tab: pick a month, from every year (board 28). Replaces the week strip there. */
 function MonthFilter({ months, value, total, onChange }: { months: [string, number][]; value: string; total: number; onChange: (v: string) => void }) {
   if (months.length < 2) return null; // one month: nothing to choose
   return (
@@ -227,7 +227,7 @@ function MonthFilter({ months, value, total, onChange }: { months: [string, numb
       <button type="button" role="tab" aria-selected={value === "all"} className={value === "all" ? "on" : ""} onClick={() => onChange("all")}>All <small>{total}</small></button>
       {months.map(([k, n]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} className={value === k ? "on" : ""} onClick={() => onChange(k)}>
-          {monthLabel(k)} <small>{n}</small>
+          {monthName(k)} <small>{n}</small>
         </button>
       ))}
     </div>
@@ -267,7 +267,7 @@ function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
   const url = shareUrl(p.slug);
   const created = Date.parse(p.createdAt) || now - 86400_000;
   const progress = phase === "countdown" ? (now - created) / Math.max(1, revealAt - created) : phase === "celebration" ? (now - revealAt) / (closesAt - revealAt) : 1;
-  const when = phase === "celebration" ? `TODAY · ${span(closesAt - now)} left` : phase === "countdown" ? `${shortDate(p.celebrateOn)} · in ${span(revealAt - now)}` : `${shortDate(p.celebrateOn)} · turned ${age}`;
+  const when = phase === "celebration" ? `TODAY · ${span(closesAt - now)} left` : phase === "countdown" ? `${shortDate(p.celebrateOn)} · in ${span(revealAt - now)}` : `${shortDate(p.celebrateOn)} ${p.celebrateOn.slice(0, 4)} · turned ${age}`;
   const chip = phase === "celebration" ? "Celebrating" : phase === "countdown" ? "Countdown" : "Memories";
 
   const remove = async () => {
