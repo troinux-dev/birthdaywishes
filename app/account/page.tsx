@@ -10,6 +10,7 @@ import { AccountNotificationsRow } from "@/components/app/AccountExtras";
 import { InstallRow } from "@/components/app/InstallPrompt";
 import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
+import { useStuck } from "@/components/app/useStuck";
 
 /** Account: profile, notifications, plan & billing, log out (+ Admin for admins). Board 17. */
 export default function AccountPage() {
@@ -38,7 +39,9 @@ function AccountBody() {
   const [plan, setPlan] = useState<string>("free");
   const [editing, setEditing] = useState(false);
   const [signin, setSignin] = useState(false);
-  const [queue, setQueue] = useState(0); // reported pages waiting for an admin
+  const [queue, setQueue] = useState(0);
+  const [meRef, meStuck] = useStuck<HTMLDivElement>(); // name and email stay pinned while you scroll
+  const [billing, setBilling] = useState(false); // Plan & billing is folded until tapped // reported pages waiting for an admin
   useEffect(() => {
     if (!isAdmin) return;
     supabase().rpc("admin_reports").then(({ data }) => setQueue(Array.isArray(data) ? data.length : 0));
@@ -54,7 +57,7 @@ function AccountBody() {
 
   return (
     <div className="ac">
-      <div className="ac-me">
+      <div ref={meRef} className={`ac-me${meStuck ? " stuck" : ""}`}>
         <span className="ac-avatar">{(name || email || "?")[0].toUpperCase()}</span>
         <span className="ac-txt"><b>{name || "Add your name"}</b><small>{email} · {google ? "Google sign-in" : "Email sign-in"}</small></span>
         <button type="button" className="ac-edit" onClick={() => setEditing(true)}>Edit</button>
@@ -66,13 +69,20 @@ function AccountBody() {
       <AccountNotificationsRow Row={Row} />
       <InstallRow Row={Row} />
 
-      <p className="ac-sec">Plan &amp; billing</p>
-      <div className="ac-plan">
-        <span className="ac-txt"><b>{plan === "paid" ? "Paid plan" : "Free plan"}</b><small>{plan === "paid" ? "Thank you for supporting Wish Well" : "Up to 25 pages · all themes"}</small></span>
-        <em className="ac-soon">{plan === "paid" ? "Active" : "Upgrade · soon"}</em>
-      </div>
-      <Row icon="grid" title="Billing history" note="No payments yet" onClick={() => {}} />
-      <Row icon="card" title="Payment method" note="Added when subscriptions launch" onClick={() => {}} />
+      <button type="button" className="ac-sec ac-fold" aria-expanded={billing} aria-controls="ac-billing" onClick={() => setBilling(!billing)}>
+        <span>Plan &amp; billing</span>
+        <em>{billing ? "Hide" : plan === "paid" ? "Paid plan" : "Free plan"} <Icon name="chevron" size={14} stroke={2.6} /></em>
+      </button>
+      {billing && (
+        <div id="ac-billing" className="ac-fold-body">
+          <div className="ac-plan">
+            <span className="ac-txt"><b>{plan === "paid" ? "Paid plan" : "Free plan"}</b><small>{plan === "paid" ? "Thank you for supporting Wish Well" : "Up to 25 pages · all themes"}</small></span>
+            <em className="ac-soon">{plan === "paid" ? "Active" : "Upgrade · soon"}</em>
+          </div>
+          <Row icon="grid" title="Billing history" note="No payments yet" onClick={() => {}} />
+          <Row icon="card" title="Payment method" note="Added when subscriptions launch" onClick={() => {}} />
+        </div>
+      )}
 
       <div className="ac-gap" />
       {isAdmin && <Row icon="shield" title="Admin" note="Admins only: overview, accounts, finance, reports" href={queue ? "/admin?tab=reports" : "/admin"} tone="admin" tag={queue ? `${queue} to review` : undefined} />}

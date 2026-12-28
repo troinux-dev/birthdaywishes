@@ -636,3 +636,17 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 @keyframes calPin { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (min-width: 900px) { .cal-pin { top: -26px; } .cal-pin-in { left: -32px; right: -32px; padding: 10px 32px 8px; } }
 @media (prefers-reduced-motion: reduce) { .cal-pin-in { animation: none; } .cal-pin-bar svg { transition: none; } }
+
+/* Account: name and email stay pinned while you scroll; Plan & billing folds (v0.20.0-dev.6, #90) */
+.ac-me { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 0 18px 14px; transition: padding .2s, box-shadow .2s; }
+.ac-me .ac-avatar { transition: width .2s, height .2s, font-size .2s; }
+.ac-me.stuck { padding-top: 8px; padding-bottom: 8px; box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
+.ac-me.stuck .ac-avatar { width: 40px; height: 40px; font-size: 16px; }
+.ac-me.stuck .ac-txt b { font-size: 15px; }
+@media (min-width: 900px) { .ac-me { top: -26px; margin: 0 -32px; padding: 0 32px 14px; } }
+.ac-fold { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--w-line); background: none; cursor: pointer; text-align: left; }
+.ac-fold em { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); letter-spacing: 0; text-transform: none; font-style: normal; color: var(--w-purple-d); }
+.ac-fold svg { transform: rotate(90deg); transition: transform .2s; }
+.ac-fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.ac-fold-body { animation: calPin .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ac-me, .ac-me .ac-avatar, .ac-fold svg { transition: none; } .ac-fold-body { animation: none; } }
