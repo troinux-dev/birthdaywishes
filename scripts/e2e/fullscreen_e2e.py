@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.locator(".nm-tab", has_text="More").first.tap(); pg.locator(".nm-sub-item", has_text="Fullscreen").tap(); pg.wait_for_timeout(400)
     ok("turning it back on clears the choice", pg.evaluate("!!document.fullscreenElement") and pg.evaluate("localStorage.getItem('ww:fs-off')") is None)
     # page scrolling on app screens
-    pg.goto(B+"/calendar"); pg.wait_for_timeout(1200)
+    pg.goto(B+"/"); pg.wait_for_selector(".ev-card"); pg.wait_for_timeout(800)  # Home scrolls; Calendar now folds to fit (#98)
     top0=pg.evaluate("document.querySelector('.app-head').getBoundingClientRect().top")
     pg.evaluate("window.scrollTo(0, 400)"); pg.evaluate("document.querySelector('.app-sheet').scrollTop = 300"); pg.wait_for_timeout(300)
     ok("fixed app frame: the page itself doesn't scroll", pg.evaluate("scrollY")==0)
