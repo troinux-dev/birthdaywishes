@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.19.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.1) | [#65](https://github.com/troinux-dev/birthdaywishes/pull/65) | **Page transfer**: one-use magic link shown in the app, bound to one email, view-only copy option, 24 h undo; Play Store plan in to-do |
 | [v0.18.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.7) | [#64](https://github.com/troinux-dev/birthdaywishes/pull/64) | **Dev only**: Security workflow (guards, npm audit, gitleaks, CodeQL) on every PR/release to DEV and PRD; UAT stage in the release flow; Memories months across years |
 | [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
@@ -108,6 +109,35 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.19.0-dev.1] - 2026-12-28 · Transfer a page with a magic link · [PR #65](https://github.com/troinux-dev/birthdaywishes/pull/65)
+
+**On dev for user testing.** Design: board 29. User stories and requirements: [docs/features/page-transfer.md](docs/features/page-transfer.md).
+
+- **Page › More › Transfer page:**
+  - The owner types the new owner's email and chooses **Keep it, view only** (the default) or **Remove it from my account**.
+  - The app then shows a one-use link with **Share** and **Copy**. Both include a short note explaining what the link does and how to accept it.
+  - Wish Well never sends the link by SMS or email.
+- **Opening the link (/t/…):**
+  - Signed out: sign in or sign up first. After verifying a new account, Home brings you back to the link.
+  - Right account: a preview of the page, then **Accept the page** and "It's yours now". Every photo, video and wish moves, and the guest link stays the same.
+  - Any other account sees "This link isn't for this account" and nothing about the page.
+- **After the transfer:**
+  - If the old owner kept a copy, the page stays on their Home (then in Memories) tagged **View only · owned by …**, with a slim View-only bar on the page.
+  - If they removed it, a **Transferred** card shows on Home for 24 hours.
+  - Either way the old owner can **Undo** for 24 hours, and both people get a notice on Home.
+- **Waiting transfers** show on the page's Home card with Cancel. Making a new link stops the old one.
+- **Safety:**
+  - The link works only for the invited, verified email, once, within 24 hours.
+  - Only a hash of its secret is stored.
+  - One pending transfer per page, at most 5 links per page per day.
+  - Hidden or reported pages can't be transferred, and the new owner can't pass the page on during the undo window.
+  - Ownership changes only inside the transfer functions.
+- **To-do:** a Google Play Store plan for Android.
+
+**Database (applied to dev):** migration `page_transfer_v0190`. New tables `page_transfers` and `page_viewers`, and new transfer functions. The owner guard now allows an owner change only inside a transfer. Nothing existing is removed. ERD and UML are updated.
 
 ---
 
@@ -1306,6 +1336,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.19.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.7...v0.19.0-dev.1
 [0.18.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.6...v0.18.0-dev.7
 [0.18.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0-dev.6
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5

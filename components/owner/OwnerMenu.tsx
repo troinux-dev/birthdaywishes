@@ -6,6 +6,7 @@ import { useBirthday } from "../BirthdayProvider";
 import NotchMenu, { SubItem, SubMenu, type MenuItem } from "../app/NotchMenu";
 import { Icon } from "../app/icons";
 import ShareSheet from "../ShareSheet";
+import TransferSheet from "./TransferSheet";
 import WishComposer from "../WishComposer";
 import { DetailsSheet, MediaSheet, ThemeSheet, WishesSheet } from "./OwnerSheets";
 import { shareUrl, useBasePath } from "@/lib/links";
@@ -13,7 +14,7 @@ import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
 type Sub = "live" | "cust" | "more" | null;
-type Pop = "details" | "theme" | "media" | "wish" | "wishes" | "invite" | null;
+type Pop = "details" | "theme" | "media" | "wish" | "wishes" | "invite" | "transfer" | null;
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -148,6 +149,7 @@ export default function OwnerMenu() {
             <SubItem icon="link" label={copied ? "Copied" : "Copy link"} onClick={() => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => { setCopied(false); setSub(null); }, 900); }} />
             <SubItem icon="expand" label="Fullscreen" note="F" onClick={() => { setSub(null); toggleFullscreen(); }} />
             <SubItem icon="gear" label="All settings" note="E" onClick={() => { setSub(null); setEditorOpen(true); }} />
+            <SubItem icon="transfer" label="Transfer page" note="New" onClick={() => open("transfer")} />
             <SubItem icon="logout" label="Sign out" danger onClick={() => { setSub(null); supabase().auth.signOut(); }} />
           </SubMenu>
         )}
@@ -157,6 +159,7 @@ export default function OwnerMenu() {
       {pop === "theme" && <ThemeSheet onClose={() => { setPop(null); bump((n) => n + 1); }} />}
       {pop === "media" && <MediaSheet onClose={() => setPop(null)} />}
       {pop === "wishes" && <WishesSheet onClose={() => setPop(null)} />}
+      {pop === "transfer" && <TransferSheet onClose={() => setPop(null)} />}
       {pop === "wish" && <WishComposer onClose={() => setPop(null)} />}
     </>
   );
