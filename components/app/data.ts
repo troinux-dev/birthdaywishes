@@ -11,8 +11,10 @@ import { savedAlertIds } from "./AlertsExtras";
 
 /** Guest views of one page: devices that opened it (each counts once, private browsing included). */
 export type Views = { guests: number; today: number; days: number[] };
-export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number; views: Views | null; /** New wishes per day, last 7 days in the page's time zone, today last. */ wishDays: number[] };
-export type Notice = { id: string; title: string; body: string; tone: string };
+/** A transfer you made: a pending link, or one accepted that you can still undo (board 29). */
+export type Transfer = { id: string; birthday_id: string; first_name: string; last_name: string; to_email: string; keep_copy: boolean; status: "pending" | "accepted"; expires_at: string; undo_until: string | null };
+export type PageRow = Birthday & { /** Set on pages you gave away and kept to watch: the new owner's first name. */ viewOnly?: string; createdAt: string; wishCount: number; mediaCount: number; views: Views | null; /** New wishes per day, last 7 days in the page's time zone, today last. */ wishDays: number[] };
+export type Notice = { id: string; title: string; body: string; tone: string; /** Set on "…’s page was transferred": Alerts offers Undo while the 24 hours last. */ transfer_id?: string | null };
 
 /** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
 export function pageStatus(b: Birthday, now = Date.now()) {
@@ -43,6 +45,7 @@ export function useMyPages() {
   const [pages, setPages] = useState<PageRow[] | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [transfers, setTransfers] = useState<Transfer[]>([]);
 
   const load = useCallback(async () => {
     if (!uid || !isConfigured) return;
@@ -63,8 +66,15 @@ export function useMyPages() {
       rows.forEach((r) => { r.wishDays = perDay(((w.data ?? []) as { birthday_id: string; created_at: string }[]).filter((x) => x.birthday_id === r.id).map((x) => x.created_at), r.timezone); });
       rows.forEach((r) => { r.wishCount = count(w.data, r.id); r.mediaCount = count(m.data, r.id); r.views = v.error ? null : views.get(r.id) ?? { guests: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0] }; });
     }
-    setPages(rows);
-    const { data: n } = await sb.from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });
+    // Pages you gave away but kept, view only, and your transfers (pending links, undo windows).
+    const [vp, tr] = await Promise.all([sb.rpc("my_view_pages"), sb.rpc("my_transfers")]);
+    type ViewRow = { id: string; slug: string; first_name: string; last_name: string; birth_date: string; celebrate_on: string; timezone: string; theme: string; tagline: string; created_at: string; owner_name: string; wish_count: number; media_count: number };
+    const viewRows: PageRow[] = ((vp.error ? [] : vp.data ?? []) as ViewRow[]).map((r) => ({
+      ...birthdayFromRow({ ...r, theme_options: {}, moderation: "ok" }), viewOnly: r.owner_name || "Someone", createdAt: r.created_at,
+      wishCount: Number(r.wish_count) || 0, mediaCount: Number(r.media_count) || 0, views: null, wishDays: [0, 0, 0, 0, 0, 0, 0] }));
+    setPages([...rows, ...viewRows]);
+    setTransfers((tr.error ? [] : tr.data ?? []) as Transfer[]);
+    const { data: n } = await sb.from("owner_notices").select("id,title,body,tone,transfer_id").order("created_at", { ascending: false });
     setNotices(n ?? []);
   }, [uid]);
 
@@ -87,7 +97,7 @@ export function useMyPages() {
     document.addEventListener("visibilitychange", refreshViews);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", refreshViews); };
   }, [refreshViews]);
-  return { pages, notices, setNotices, error, reload: load };
+  return { pages, notices, setNotices, error, reload: load, transfers };
 }
 
 const SEEN_KEY = "ww:alerts-seen";

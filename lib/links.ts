@@ -23,3 +23,6 @@ export function useBasePath(slug: string): string {
   }, [slug]);
   return base;
 }
+
+/** A transfer link being accepted, remembered while signing up (the verification email opens a new tab) so Home can bring you back. */
+export const TRANSFER_KEY = "ww:transfer";

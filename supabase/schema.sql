@@ -1312,3 +1312,401 @@ alter table public.media add column if not exists hidden boolean not null defaul
 drop policy if exists "media public read" on public.media;
 create policy "media public read" on public.media for select to anon, authenticated
   using ((public.birthday_public(birthday_id) and not hidden) or public.can_manage_birthday(birthday_id));
+
+-- ---------------------------------------------------------------------------
+-- v0.19.0-dev.1 · Page transfer with a magic link (board 29)
+--   The owner types the new owner's email and gets a one-use link, shown only in
+--   the app (never emailed or texted). It works only for that email, on a verified
+--   account, for 24 hours. Only a SHA-256 hash of the link's secret is stored.
+--   On accept, the page moves with everything on it. The old owner either keeps a
+--   view-only copy (page_viewers) or lets it go, and can undo for 24 hours.
+--   Hidden or reported pages can't be transferred. Nobody reads these tables
+--   directly: everything goes through the functions below.
+-- ---------------------------------------------------------------------------
+create table if not exists public.page_transfers (
+  id uuid primary key default gen_random_uuid(),
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  from_owner uuid references auth.users(id) on delete set null,
+  to_email text not null check (char_length(to_email) between 3 and 254),
+  token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  keep_copy boolean not null default true,
+  status text not null default 'pending' check (status in ('pending', 'cancelled', 'accepted', 'undone')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours',
+  to_owner uuid references auth.users(id) on delete set null,
+  accepted_at timestamptz,
+  undo_until timestamptz,
+  undone_at timestamptz
+);
+create unique index if not exists page_transfers_one_pending on public.page_transfers (birthday_id) where status = 'pending';
+create index if not exists page_transfers_from_idx on public.page_transfers (from_owner, created_at desc);
+alter table public.page_transfers enable row level security;
+revoke all on table public.page_transfers from anon, authenticated;
+
+-- Pages you gave away but kept to watch: view only, like a guest.
+create table if not exists public.page_viewers (
+  birthday_id uuid not null references public.birthdays(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (birthday_id, user_id)
+);
+create index if not exists page_viewers_user_idx on public.page_viewers (user_id);
+alter table public.page_viewers enable row level security;
+revoke insert, update, delete on table public.page_viewers from anon, authenticated;
+drop policy if exists "viewers own read" on public.page_viewers;
+create policy "viewers own read" on public.page_viewers for select to authenticated
+  using (user_id = (select auth.uid()));
+
+-- The owner guard keeps owner_id fixed, except inside a transfer below.
+create or replace function public.birthdays_owner_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;   -- SQL editor or migration
+  if tg_op = 'INSERT' then
+    new.owner_id := auth.uid();
+    new.moderation := 'ok'; new.moderation_reason := null; new.moderation_note := null; new.review_requested_at := null;
+    if not public.is_admin()
+       and (select count(*) from public.birthdays where owner_id = new.owner_id) >= 25 then
+      raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+    end if;
+  else
+    if coalesce(current_setting('wishwell.transferring', true), '') <> 'on' then
+      new.owner_id := old.owner_id;
+    end if;
+    if coalesce(current_setting('wishwell.moderating', true), '') <> 'on' then
+      new.moderation := old.moderation; new.moderation_reason := old.moderation_reason;
+      new.moderation_note := old.moderation_note; new.review_requested_at := old.review_requested_at;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.birthdays_owner_guard() from public, anon, authenticated;
+
+-- The signed-in account's email, only if verified.
+create or replace function public.my_verified_email()
+returns text language sql stable security definer set search_path = public as $$
+  select lower(email::text) from auth.users where id = auth.uid() and email_confirmed_at is not null;
+$$;
+revoke execute on function public.my_verified_email() from public, anon, authenticated;
+
+-- "Tumi" from the account's name, or "Someone".
+create or replace function public.first_name_of(p_user uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(split_part(trim(coalesce(raw_user_meta_data->>'full_name', raw_user_meta_data->>'name', '')), ' ', 1), ''), 'Someone')
+  from auth.users where id = p_user;
+$$;
+revoke execute on function public.first_name_of(uuid) from public, anon, authenticated;
+
+-- Can this page be handed over right now? Returns null if yes, or the reason.
+create or replace function public.transfer_blocked(p_birthday_id uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select case
+    when b.id is null then 'missing'
+    when b.moderation <> 'ok' then 'hidden'
+    when exists (select 1 from public.page_reports r where r.birthday_id = b.id and r.closed_at is null) then 'reported'
+    when exists (select 1 from public.page_transfers t where t.birthday_id = b.id and t.status = 'accepted' and t.undo_until > now()) then 'undo_window'
+    else null end
+  from (select 1) one left join public.birthdays b on b.id = p_birthday_id;
+$$;
+revoke execute on function public.transfer_blocked(uuid) from public, anon, authenticated;
+
+-- Owner: create a link. Replaces any pending one. Returns { token, expires_at }.
+-- The token is returned once and only its hash is kept.
+create or replace function public.create_page_transfer(p_birthday_id uuid, p_email text, p_keep_copy boolean default true)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_token text;
+  v_why text;
+  v_row public.page_transfers;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  if not exists (select 1 from public.birthdays where id = p_birthday_id and owner_id = auth.uid()) then
+    raise exception 'Only the page owner can transfer it.' using errcode = 'P0001';
+  end if;
+  v_why := public.transfer_blocked(p_birthday_id);
+  if v_why = 'hidden' or v_why = 'reported' then raise exception 'A hidden or reported page can''t be transferred.' using errcode = 'P0001'; end if;
+  if v_why = 'undo_window' then raise exception 'This page was just transferred. Try again after the 24-hour undo window.' using errcode = 'P0001'; end if;
+  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or char_length(v_email) > 254 then
+    raise exception 'Enter a valid email address.' using errcode = 'P0001';
+  end if;
+  if v_email = (select lower(email::text) from auth.users where id = auth.uid()) then
+    raise exception 'That''s your own email. Enter the new owner''s.' using errcode = 'P0001';
+  end if;
+  if (select count(*) from public.page_transfers where birthday_id = p_birthday_id and created_at > now() - interval '24 hours') >= 5 then
+    raise exception 'Too many transfer links today. Try again tomorrow.' using errcode = 'P0001';
+  end if;
+  update public.page_transfers set status = 'cancelled' where birthday_id = p_birthday_id and status = 'pending';
+  v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  insert into public.page_transfers (birthday_id, from_owner, to_email, token_hash, keep_copy)
+  values (p_birthday_id, auth.uid(), v_email, encode(sha256(convert_to(v_token, 'UTF8')), 'hex'), coalesce(p_keep_copy, true))
+  returning * into v_row;
+  return jsonb_build_object('token', v_token, 'expires_at', v_row.expires_at, 'to_email', v_row.to_email, 'keep_copy', v_row.keep_copy);
+end $$;
+revoke execute on function public.create_page_transfer(uuid, text, boolean) from public, anon;
+grant execute on function public.create_page_transfer(uuid, text, boolean) to authenticated;
+
+-- Owner: cancel the pending link.
+create or replace function public.cancel_page_transfer(p_birthday_id uuid)
+returns void language sql volatile security definer set search_path = public as $$
+  update public.page_transfers t set status = 'cancelled'
+  where t.birthday_id = p_birthday_id and t.status = 'pending' and t.from_owner = auth.uid()
+    and exists (select 1 from public.birthdays b where b.id = t.birthday_id and b.owner_id = auth.uid());
+$$;
+revoke execute on function public.cancel_page_transfer(uuid) from public, anon;
+grant execute on function public.cancel_page_transfer(uuid) to authenticated;
+
+-- New owner: what does this link offer me? Never reveals the page to the wrong account.
+-- state: signin | invalid | expired | used | cancelled | wrong_account | unverified | own | blocked | ok
+create or replace function public.peek_page_transfer(p_token text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+  v_me text;
+  v_mask text;
+begin
+  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then return jsonb_build_object('state', 'invalid'); end if;
+  select * into t from public.page_transfers where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+  if not found then return jsonb_build_object('state', 'invalid'); end if;
+  v_mask := left(t.to_email, 1) || '•••@' || split_part(t.to_email, '@', 2);
+  if auth.uid() is null then return jsonb_build_object('state', 'signin', 'to', v_mask); end if;
+  if t.status = 'accepted' or t.status = 'undone' then
+    return jsonb_build_object('state', 'used', 'to', v_mask, 'mine', t.to_owner = auth.uid(),
+      'slug', case when t.to_owner = auth.uid() then (select slug from public.birthdays where id = t.birthday_id) end);
+  end if;
+  if t.status = 'cancelled' then return jsonb_build_object('state', 'cancelled', 'to', v_mask); end if;
+  if t.expires_at <= now() then return jsonb_build_object('state', 'expired', 'to', v_mask); end if;
+  if t.from_owner = auth.uid() then return jsonb_build_object('state', 'own', 'to', v_mask); end if;
+  v_me := (select lower(email::text) from auth.users where id = auth.uid());
+  if v_me is distinct from t.to_email then
+    return jsonb_build_object('state', 'wrong_account', 'to', v_mask, 'me', v_me);
+  end if;
+  if public.my_verified_email() is null then return jsonb_build_object('state', 'unverified', 'to', v_mask); end if;
+  if public.transfer_blocked(t.birthday_id) is not null then return jsonb_build_object('state', 'blocked', 'to', v_mask); end if;
+  select * into b from public.birthdays where id = t.birthday_id;
+  return jsonb_build_object('state', 'ok', 'to', v_mask, 'from', public.first_name_of(t.from_owner),
+    'keep_copy', t.keep_copy, 'expires_at', t.expires_at,
+    'page', jsonb_build_object('first_name', b.first_name, 'last_name', b.last_name, 'celebrate_on', b.celebrate_on,
+      'theme', b.theme, 'slug', b.slug,
+      'wishes', (select count(*) from public.wishes w where w.birthday_id = b.id),
+      'media', (select count(*) from public.media m where m.birthday_id = b.id)));
+end $$;
+revoke execute on function public.peek_page_transfer(text) from public, anon;
+grant execute on function public.peek_page_transfer(text) to authenticated;
+
+-- New owner: accept. Moves the page and everything on it. Returns { slug }.
+create or replace function public.accept_page_transfer(p_token text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+  v_me text := public.my_verified_email();
+  v_from text;
+  v_to text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers
+   where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') for update;
+  if not found then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  if t.status <> 'pending' then raise exception 'This link has already been used or cancelled.' using errcode = 'P0001'; end if;
+  if t.expires_at <= now() then raise exception 'This link has expired. Ask for a new one.' using errcode = 'P0001'; end if;
+  if v_me is null or v_me <> t.to_email then raise exception 'This link isn''t for this account.' using errcode = 'P0001'; end if;
+  if public.transfer_blocked(t.birthday_id) is not null then raise exception 'This page can''t be transferred right now.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.from_owner then raise exception 'This page has changed hands. Ask for a new link.' using errcode = 'P0001'; end if;
+  if (select count(*) from public.birthdays where owner_id = auth.uid()) >= 25 and not public.is_admin() then
+    raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+  end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.keep_copy and t.from_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.from_owner) on conflict do nothing;
+  end if;
+  update public.page_transfers set status = 'accepted', to_owner = auth.uid(), accepted_at = now(),
+    undo_until = now() + interval '24 hours' where id = t.id;
+
+  v_from := public.first_name_of(t.from_owner);
+  v_to := public.first_name_of(auth.uid());
+  insert into public.owner_notices (owner_id, title, body, tone) values
+    (auth.uid(), b.first_name || '’s page is yours now', v_from || ' transferred it to you with every photo, video and wish. The guest link stays the same.', 'good');
+  if t.from_owner is not null then
+    insert into public.owner_notices (owner_id, title, body, tone) values
+      (t.from_owner, b.first_name || '’s page was transferred', v_to || ' accepted it. ' ||
+        case when t.keep_copy then 'You keep it view only. ' else '' end || 'You can undo this from Home for 24 hours.', 'info');
+  end if;
+  return jsonb_build_object('slug', b.slug, 'first_name', b.first_name);
+end $$;
+revoke execute on function public.accept_page_transfer(text) from public, anon;
+grant execute on function public.accept_page_transfer(text) to authenticated;
+
+-- Old owner: undo within 24 hours. Full ownership comes back; the new owner keeps it view only.
+create or replace function public.undo_page_transfer(p_transfer_id uuid)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers where id = p_transfer_id and from_owner = auth.uid() for update;
+  if not found or t.status <> 'accepted' then raise exception 'There''s nothing to undo.' using errcode = 'P0001'; end if;
+  if t.undo_until <= now() then raise exception 'The 24 hours to undo have passed.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.to_owner then raise exception 'This page has changed hands since.' using errcode = 'P0001'; end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.to_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.to_owner) on conflict do nothing;
+    insert into public.owner_notices (owner_id, title, body, tone) values
+      (t.to_owner, b.first_name || '’s page went back', public.first_name_of(auth.uid()) || ' undid the transfer. You can still view the page.', 'info');
+  end if;
+  update public.page_transfers set status = 'undone', undone_at = now() where id = t.id;
+  return jsonb_build_object('slug', b.slug);
+end $$;
+revoke execute on function public.undo_page_transfer(uuid) from public, anon;
+grant execute on function public.undo_page_transfer(uuid) to authenticated;
+
+-- Your transfers: pending links you made and transfers you can still undo.
+create or replace function public.my_transfers()
+returns table (id uuid, birthday_id uuid, first_name text, last_name text, to_email text, keep_copy boolean,
+               status text, expires_at timestamptz, undo_until timestamptz)
+language sql stable security definer set search_path = public as $$
+  select t.id, t.birthday_id, b.first_name, b.last_name, t.to_email, t.keep_copy,
+         case when t.status = 'pending' then 'pending' else 'accepted' end, t.expires_at, t.undo_until
+  from public.page_transfers t join public.birthdays b on b.id = t.birthday_id
+  where t.from_owner = auth.uid()
+    and ((t.status = 'pending' and t.expires_at > now()) or (t.status = 'accepted' and t.undo_until > now()))
+  order by t.created_at desc;
+$$;
+revoke execute on function public.my_transfers() from public, anon;
+grant execute on function public.my_transfers() to authenticated;
+
+-- Pages you can view only (you gave them away and kept a copy), with counts for Home.
+create or replace function public.my_view_pages()
+returns table (id uuid, slug text, first_name text, last_name text, birth_date date, celebrate_on date, timezone text,
+               theme text, tagline text, created_at timestamptz, owner_name text, wish_count bigint, media_count bigint)
+language sql stable security definer set search_path = public as $$
+  select b.id, b.slug, b.first_name, b.last_name, b.birth_date, b.celebrate_on, b.timezone, b.theme, b.tagline, b.created_at,
+         public.first_name_of(b.owner_id),
+         (select count(*) from public.wishes w where w.birthday_id = b.id and not w.hidden),
+         (select count(*) from public.media m where m.birthday_id = b.id and not m.hidden)
+  from public.page_viewers v join public.birthdays b on b.id = v.birthday_id
+  where v.user_id = auth.uid() and b.owner_id is distinct from auth.uid() and b.moderation = 'ok';
+$$;
+revoke execute on function public.my_view_pages() from public, anon;
+grant execute on function public.my_view_pages() to authenticated;
+
+-- On the page itself: am I a view-only viewer? Returns the owner's first name, or null.
+create or replace function public.view_only_owner(p_birthday_id uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select public.first_name_of(b.owner_id) from public.page_viewers v join public.birthdays b on b.id = v.birthday_id
+  where v.birthday_id = p_birthday_id and v.user_id = auth.uid() and b.owner_id is distinct from auth.uid();
+$$;
+revoke execute on function public.view_only_owner(uuid) from public, anon;
+grant execute on function public.view_only_owner(uuid) to authenticated;
+
+-- Remove a view-only page from your account.
+create or replace function public.leave_view_only(p_birthday_id uuid)
+returns void language sql volatile security definer set search_path = public as $$
+  delete from public.page_viewers where birthday_id = p_birthday_id and user_id = auth.uid();
+$$;
+revoke execute on function public.leave_view_only(uuid) from public, anon;
+grant execute on function public.leave_view_only(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- v0.19.0-dev.5 · Transfer notices live in Alerts with OK and Undo
+--   The old owner's "page was transferred" notice carries its transfer, so Alerts
+--   can offer Undo while the 24 hours last. Undoing clears that notice.
+-- ---------------------------------------------------------------------------
+alter table public.owner_notices add column if not exists transfer_id uuid references public.page_transfers(id) on delete set null;
+
+-- New owner: accept. Moves the page and everything on it. Returns { slug }.
+create or replace function public.accept_page_transfer(p_token text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+  v_me text := public.my_verified_email();
+  v_from text;
+  v_to text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers
+   where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') for update;
+  if not found then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  if t.status <> 'pending' then raise exception 'This link has already been used or cancelled.' using errcode = 'P0001'; end if;
+  if t.expires_at <= now() then raise exception 'This link has expired. Ask for a new one.' using errcode = 'P0001'; end if;
+  if v_me is null or v_me <> t.to_email then raise exception 'This link isn''t for this account.' using errcode = 'P0001'; end if;
+  if public.transfer_blocked(t.birthday_id) is not null then raise exception 'This page can''t be transferred right now.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.from_owner then raise exception 'This page has changed hands. Ask for a new link.' using errcode = 'P0001'; end if;
+  if (select count(*) from public.birthdays where owner_id = auth.uid()) >= 25 and not public.is_admin() then
+    raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+  end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.keep_copy and t.from_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.from_owner) on conflict do nothing;
+  end if;
+  update public.page_transfers set status = 'accepted', to_owner = auth.uid(), accepted_at = now(),
+    undo_until = now() + interval '24 hours' where id = t.id;
+
+  v_from := public.first_name_of(t.from_owner);
+  v_to := public.first_name_of(auth.uid());
+  insert into public.owner_notices (owner_id, title, body, tone, transfer_id) values
+    (auth.uid(), b.first_name || '’s page is yours now', v_from || ' transferred it to you with every photo, video and wish. The guest link stays the same.', 'good', null);
+  if t.from_owner is not null then
+    insert into public.owner_notices (owner_id, title, body, tone, transfer_id) values
+      (t.from_owner, b.first_name || '’s page was transferred', v_to || ' accepted it. ' ||
+        case when t.keep_copy then 'You keep it view only. ' else '' end || 'You can undo this from Alerts for 24 hours.', 'info', t.id);
+  end if;
+  return jsonb_build_object('slug', b.slug, 'first_name', b.first_name);
+end $$;
+revoke execute on function public.accept_page_transfer(text) from public, anon;
+grant execute on function public.accept_page_transfer(text) to authenticated;
+
+-- Old owner: undo within 24 hours. Full ownership comes back; the new owner keeps it view only.
+create or replace function public.undo_page_transfer(p_transfer_id uuid)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers where id = p_transfer_id and from_owner = auth.uid() for update;
+  if not found or t.status <> 'accepted' then raise exception 'There''s nothing to undo.' using errcode = 'P0001'; end if;
+  if t.undo_until <= now() then raise exception 'The 24 hours to undo have passed.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.to_owner then raise exception 'This page has changed hands since.' using errcode = 'P0001'; end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.to_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.to_owner) on conflict do nothing;
+    insert into public.owner_notices (owner_id, title, body, tone) values
+      (t.to_owner, b.first_name || '’s page went back', public.first_name_of(auth.uid()) || ' undid the transfer. You can still view the page.', 'info');
+  end if;
+  update public.page_transfers set status = 'undone', undone_at = now() where id = t.id;
+  update public.owner_notices set read_at = now() where transfer_id = t.id and owner_id = auth.uid() and read_at is null;
+  return jsonb_build_object('slug', b.slug);
+end $$;
+revoke execute on function public.undo_page_transfer(uuid) from public, anon;
+grant execute on function public.undo_page_transfer(uuid) to authenticated;
+
