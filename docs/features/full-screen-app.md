@@ -24,6 +24,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 | US5 | Phone user | a fixed app frame where only the content scrolls | it feels like an app, not a website |
 | US6 | Phone user | the browser colour to match the blue header | what's left of the browser blends in |
 | US7 | Home Screen user | the opening screen and status bar in Wish Well blue, with a proper app tile | it looks finished |
+| US9 | Phone user | the blue header to shrink while I scroll and come back at the top | more of the app shows |
 | US8 | Computer user | nothing to change | full screen stays my choice |
 
 ## Requirements
@@ -33,6 +34,13 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 - **R3.** When full screen ends (file picker, share sheet, back), the next touch turns it on again, unless the person turned it off.
 - **R4.** The Fullscreen buttons (More menu, guest controls, F key) save the choice: off stays off (`ww:fs-off`), and turning it on clears that.
 - **R5.** A fixed app frame (v0.20.0-dev.2, #81): the blue header (title, tabs, search) and the bottom menu stay put, and only the cream content area scrolls inside the frame. The page itself never scrolls. Birthday pages keep their fixed stage.
+- **R10. Header that shrinks on scroll** (v0.20.0-dev.3, #84, board 32). At the top of a screen the header is full: logo, account, date, title, and the search or action. Once the content scrolls past 40 px it becomes a slim bar:
+  - the date hides;
+  - the logo stays;
+  - the title moves up beside the logo at 21 px;
+  - the search or action becomes compact (40 px).
+
+  It grows back under 8 px; the two thresholds stop it flickering. The change takes 0.28 s, with no animation when reduced motion is on.
 - **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.
 - **R7.** Edge to edge: `viewport-fit=cover`, a black-translucent status bar on iPhone Home Screen apps, and a header padded by the safe-area inset.
 - **R8.** Manifest: background and theme colour #1A86D9; a rounded-tile icon with transparent corners; a full-bleed icon for launchers that crop (`purpose: maskable`).
