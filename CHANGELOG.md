@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.19.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0) | [#77](https://github.com/troinux-dev/birthdaywishes/pull/77) | **Release**: v0.19.0-dev.1 to dev.5: page transfer with a magic link, transfer alerts with OK and Undo, view-only copies, project board tracking, issue templates, feature table, ERD and UML |
 | [v0.19.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.5) | [#76](https://github.com/troinux-dev/birthdaywishes/pull/76) | **Transfer alerts**: transfer notices move to Alerts with OK and Undo (Undo for the old owner only); ERD and UML updated |
 | [v0.19.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.4) | [#74](https://github.com/troinux-dev/birthdaywishes/pull/74) | **Feature table**: docs/feature_table.md lists every feature with its issue, release and description |
 | [v0.19.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.3) | [#72](https://github.com/troinux-dev/birthdaywishes/pull/72) | **Issue templates**: feature, bug and release, with user story and acceptance criteria |
@@ -113,6 +114,26 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.19.0] - 2026-12-28 · Page transfer, Alerts with Undo, project board tracking · [PR #77](https://github.com/troinux-dev/birthdaywishes/pull/77)
+
+**Production release** of v0.19.0-dev.1 to dev.5 (PRs #65, #70, #72, #74, #76), after user testing on dev and the owner's go-ahead. Release item: [#67](https://github.com/troinux-dev/birthdaywishes/issues/67). Deployment record: [docs/releases/v0.19.0.md](docs/releases/v0.19.0.md).
+
+- **Transfer a page** (Page › More › Transfer page):
+  - Type the new owner's email and choose whether to keep a view-only copy. The app shows a one-use link to share yourself; Copy and Share add a short note on how to use it.
+  - Only that email, verified, can accept, once, within 24 hours. Every photo, video and wish moves, and the guest link stays the same.
+  - Anyone else sees "This link isn't for this account".
+- **Alerts:** transfer and moderation notices are in Alerts, with **OK**. The old owner's "page was transferred" alert also has **Undo** for 24 hours. The new owner is told if it went back, with OK only. The Events tab shows birthdays only.
+- **View only:** pages you gave away and kept show on Home and in Memories tagged View only, with a "View only · owned by …" bar on the page.
+- **Tracking:**
+  - Every feature, fix and release is an issue with a user story, acceptance criteria, design and docs, linked to its PR and synced to the project board.
+  - Issue templates are added.
+  - A [feature table](docs/feature_table.md) lists every feature and its release.
+  - The ERD and UML are updated, and a Google Play Store plan is recorded (#68).
+
+**Database (applied to production before the merge, row counts unchanged):** migrations `page_transfer_v0190` and `transfer_alerts_v0190_dev5`. They only add things; nothing existing changes or is removed.
 
 ---
 
@@ -1390,6 +1411,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.19.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.5...v0.19.0
 [0.19.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.4...v0.19.0-dev.5
 [0.19.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.3...v0.19.0-dev.4
 [0.19.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.2...v0.19.0-dev.3
