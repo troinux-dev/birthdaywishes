@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
 | [v0.18.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.7) | [#64](https://github.com/troinux-dev/birthdaywishes/pull/64) | **Dev only**: Security workflow (guards, npm audit, gitleaks, CodeQL) on every PR/release to DEV and PRD; UAT stage in the release flow; Memories months across years |
 | [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
@@ -76,6 +77,37 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0] - 2026-12-28 · Hide or delete content, guests vs wishes, Memories by month, security scans · [PR #62](https://github.com/troinux-dev/birthdaywishes/pull/62)
+
+**Production release** of what's been built and tested on dev as v0.18.0-dev.1 to dev.7 (PRs #56, #58, #59, #60, #61, #63, #64). Released on 2026-12-28 after user testing on dev and the owner's go-ahead. Deployment record: [docs/releases/v0.18.0.md](docs/releases/v0.18.0.md).
+
+- **Hide, show or delete photos, videos and wishes:**
+  - From Customize, each item has a ⋯ menu.
+  - Hidden items leave the public page, balloons, slideshow and Memories at once but stay for the owner, tagged "Hidden".
+  - Delete gives 6 seconds to Undo.
+  - Customize has a new **Wishes** pop-up that lists every wish, sealed ones included.
+- **Views pop-up:**
+  - **Guests vs wishes:** two bars per day for the last 7 days, with a legend, totals, the busiest day, and a tooltip on tap, hover or keyboard. Each day is a labelled button.
+  - On a tall day, the tooltip sits beside the bar instead of covering the text.
+  - The privacy note was already removed in v0.17.1.
+- **One app font:** every app control (menus, pop-ups, guest controls, the wish form) is DM Sans on every theme, while theme fonts stay on the birthday page itself.
+- **Theme pill on Home:** the theme shows as a pill with its colours beside the person's name.
+- **Memories by month, across years:** month filters (All, then each month with counts, most recent first) replace the dates on the Memories tab. Each month gathers every year, names are A–Z, each card shows its year, and you can search memories by name.
+- **Security scanning on every release:** a Security workflow runs on every PR and push to develop and main, plus weekly. It covers app guards (secrets, row-level security, definer functions, browser bundle), npm audit, review of new packages, gitleaks over the whole history, and CodeQL. The release flow now has a UAT stage on the dev site before production.
+- **Marketing and planning:**
+  - A looping 9:16 onboarding ad, with the files to rebuild it, in `docs/marketing/onboarding-ad/`.
+  - The to-do list now has page transfer (with a proposed secure flow) and the ad's next steps.
+
+**Database (applied to production before the merge, row counts unchanged):** migration `media_hidden_v0180`:
+- `media.hidden boolean not null default false`;
+- the public read rule for media skips hidden rows, while owners still see them.
+
+Only this one addition; nothing existing changes or is removed.
+
+**Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
 
 ---
 
@@ -1273,6 +1305,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
 [0.18.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.6...v0.18.0-dev.7
 [0.18.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0-dev.6
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
