@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0) | [#100](https://github.com/troinux-dev/birthdaywishes/pull/100) | **App look on phones, pinned controls, folding calendar, daily active users** (production) |
 | [v0.20.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.10) | [#99](https://github.com/troinux-dev/birthdaywishes/pull/99) | **Calendar**: month folds to fit events, on scroll; Show/Hide month |
 | [v0.20.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.9) | [#97](https://github.com/troinux-dev/birthdaywishes/pull/97) | **Titles**: Event calendar, Account |
 | [v0.20.0-dev.8](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.8) | [#95](https://github.com/troinux-dev/birthdaywishes/pull/95) | **Calendar**: slim bar shows with few birthdays |
@@ -124,6 +125,29 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.0] - 2026-12-28 · App look on phones, pinned controls, folding calendar, daily active users · [PR #100](https://github.com/troinux-dev/birthdaywishes/pull/100)
+
+**Production release** of v0.20.0-dev.1 to dev.10 (PRs #80, #82, #85, #88, #89, #91, #93, #95, #97, #99), after user testing on dev and the owner's go-ahead. Release item: [#79](https://github.com/troinux-dev/birthdaywishes/issues/79). Deployment record: [docs/releases/v0.20.0.md](docs/releases/v0.20.0.md).
+
+- **Feels like an app on phones:**
+  - full screen on the first touch;
+  - Wish Well blue home-screen icon and colours;
+  - a fixed app frame where only the content scrolls.
+- **Header shrinks while you scroll** and comes back at the top.
+- **Pinned while you scroll:** the Events dates, the Memories month filters, and your name and email on Account.
+- **Calendar:**
+  - The month shows in full only if it and your events fit on the screen; otherwise it folds to one week, and it folds as you scroll.
+  - Show month / Hide month opens or folds it at any time.
+  - The title is now "Event calendar".
+- **Account tab:**
+  - The title is now "Account".
+  - Plan & billing folds and opens on tap.
+  - The Admin entry lives here only, with "N to review".
+- **Admin › Accounts:** a daily active users chart (account users vs guests, 7/30/90 days). It counts people once a day by one-way codes only.
+- **Database:** new `daily_activity` table and three functions; `record_view` counts the visitor. Applied on production before the merge.
 
 ---
 
@@ -1541,6 +1565,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.10...v0.20.0
 [0.20.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.9...v0.20.0-dev.10
 [0.20.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.8...v0.20.0-dev.9
 [0.20.0-dev.8]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.7...v0.20.0-dev.8
