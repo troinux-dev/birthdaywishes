@@ -43,12 +43,11 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 
   It grows back under 8 px; the two thresholds stop it flickering. The change takes 0.28 s, with no animation when reduced motion is on.
 - **R11. Pinned while you scroll** (v0.20.0-dev.4, #87, board 33). Home › Events' dates strip and Home › Memories' month filters pin flush under the header while the list scrolls under them. A soft shadow shows only while they're pinned.
-- **R12. Calendar bar.** Once the month grid has scrolled away, a slim bar pins at the top with the month and one week: the picked day's week, else today's, else the month's first.
-  - Tap the bar: the full month opens over the list, with previous and next month. The bar then shows only "Hide month", so the month name appears once (v0.20.0-dev.7, #92).
-  - Tap a day or "Hide month" to fold it back.
-  - Back at the top, the bar goes and the normal month shows.
-  - It opens over the list, so nothing jumps.
-  - The page always keeps enough room below the month for it to scroll out of view, however few birthdays there are (v0.20.0-dev.8, #94).
+- **R12. Calendar month folds** (v0.20.0-dev.10, #98; replaces the overlay bar of dev.4–dev.8).
+  - The month starts open only if it and your events fit on the screen, so nothing needs scrolling. Otherwise it starts folded to one week: the picked day's, else today's, else the month's first.
+  - Starting to scroll folds it to a week. The folded week stays at the top while the list scrolls.
+  - A "Show month / Hide month" button beside the legend opens or folds it at any time.
+  - Previous and next month and swiping work either way, and the month name shows once.
 - **R13. Admin only on the Account tab.** Home has no Admin card. The Account tab's Admin row opens the dashboard, or its reports with an "N to review" tag when pages are reported.
 - **R14. Account tab** (v0.20.0-dev.6, #90). Your name, email and avatar stay pinned under the header while the page scrolls, slimmer and with a soft shadow. Plan & billing is folded into one row showing your plan; tap it to open the plan, Billing history and Payment method, and tap again to fold it.
 - **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.
