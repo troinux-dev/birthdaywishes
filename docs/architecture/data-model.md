@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.18.0-dev.5** (hide photos and videos). New: `media.hidden`, and the public read rule skips hidden media. Earlier: dev.10 `push_subscriptions`; dev.9 `page_views`.
+Last updated: **v0.19.0-dev.1** (page transfer). New: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
 
 ## ERD
 
@@ -20,6 +20,10 @@ erDiagram
   BIRTHDAYS ||--o| PAGE_ALERT_PREFS : "schedule (v0.17)"
   BIRTHDAYS ||--o{ GUEST_REMINDERS : "guests to remind (v0.17)"
   BIRTHDAYS ||--o{ PAGE_VIEWS : "seen by devices (v0.17 dev.9)"
+  BIRTHDAYS ||--o{ PAGE_TRANSFERS : "handed over by (v0.19 dev.1)"
+  AUTH_USERS ||--o{ PAGE_TRANSFERS : "from / to"
+  BIRTHDAYS ||--o{ PAGE_VIEWERS : "watched view-only by (v0.19 dev.1)"
+  AUTH_USERS ||--o{ PAGE_VIEWERS : "keeps a view-only copy"
   ADMINS }o..o{ AUTH_USERS : "by email"
 
   AUTH_USERS { uuid id PK  text email  timestamptz created_at  timestamptz last_sign_in_at }
@@ -71,6 +75,20 @@ erDiagram
     timestamptz last_at
     int visits "repeat visits 30+ min apart"
   }
+  PAGE_TRANSFERS {
+    uuid id PK
+    uuid birthday_id FK
+    uuid from_owner FK
+    text to_email "the only email that can accept"
+    text token_hash UK "sha256 of the link secret; the secret is never stored"
+    boolean keep_copy "old owner keeps it view only"
+    text status "pending | cancelled | accepted | undone"
+    timestamptz expires_at "created + 24 h"
+    uuid to_owner FK
+    timestamptz accepted_at
+    timestamptz undo_until "accepted + 24 h"
+  }
+  PAGE_VIEWERS { uuid birthday_id PK  uuid user_id PK  timestamptz created_at }
   PUSH_SUBSCRIPTIONS { uuid id PK  uuid user_id FK  text endpoint UK "https push endpoint"  text p256dh  text auth  timestamptz created_at }
 ```
 
@@ -88,6 +106,8 @@ erDiagram
 | guest_reminders | via `remind_me` / `forget_me` | via the same functions | no direct read by anyone; server job only |
 | reminder_log | — | — | server job only |
 | push_subscriptions | — | read own rows; write via `push_on` / `push_off` | an endpoint moves to whoever signs in on that browser; the daily job reads all with the service role |
+| page_transfers | — | only via `create_page_transfer`, `cancel_page_transfer`, `peek_page_transfer`, `accept_page_transfer`, `undo_page_transfer`, `my_transfers` | no direct read or write by anyone; one pending per page; 5 links per page per day |
+| page_viewers | — | read own rows; `my_view_pages`, `view_only_owner`, `leave_view_only` | written only by accept and undo |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
 ## UML: app structure (v0.17.0)
@@ -239,5 +259,30 @@ sequenceDiagram
     UI->>DB: delete row (+ storage file for media)
   else Undo
     UI-->>O: back in the list, nothing deleted
+  end
+```
+
+## UML: page transfer (sequence, v0.19.0-dev.1)
+
+```mermaid
+sequenceDiagram
+  participant A as Owner (page › More › Transfer page)
+  participant DB as Supabase
+  participant B as New owner (opens /t/secret)
+  A->>DB: create_page_transfer(page, email, keep_copy)
+  DB-->>A: secret (shown once) · only sha256(secret) stored · expires in 24 h
+  A-->>B: shares link + how-to note (WhatsApp, text… never sent by Wish Well)
+  B->>DB: peek_page_transfer(secret)
+  alt signed in with that verified email
+    DB-->>B: page preview (name, date, counts)
+    B->>DB: accept_page_transfer(secret)
+    DB->>DB: owner_id := B (guard allows it only here) · A → page_viewers if keep_copy · notices for both
+    DB-->>B: It's yours now
+  else another account
+    DB-->>B: "not for this account" (masked email, no page details)
+  end
+  opt within 24 h
+    A->>DB: undo_page_transfer(id)
+    DB->>DB: owner_id := A · B → page_viewers · notice to B
   end
 ```

@@ -7,7 +7,7 @@ import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider"
 import { blockedProdDatabase, isConfigured, MEDIA_BUCKET, supabase } from "@/lib/supabase";
 import { ageOn } from "@/lib/types";
 import { shortDate, type Phase } from "@/lib/time";
-import { shareUrl } from "@/lib/links";
+import { shareUrl, TRANSFER_KEY } from "@/lib/links";
 import { themeById } from "@/lib/themes";
 import { BRAND } from "@/lib/brand";
 import LogoMark from "@/components/LogoMark";
@@ -15,7 +15,7 @@ import ShareSheet from "@/components/ShareSheet";
 import { ViewsRow } from "@/components/app/Views";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
-import { pageStatus, span, useMyPages, type PageRow } from "@/components/app/data";
+import { pageStatus, span, useMyPages, type PageRow, type Transfer } from "@/components/app/data";
 import { HomeExtras, useWeekDots } from "@/components/app/HomeExtras";
 import { DraftScreen, useDraftResume } from "@/components/app/Draft";
 
@@ -32,7 +32,13 @@ export default function Home() {
   useEffect(() => {
     if (!session || recovery) return;
     const next = new URLSearchParams(window.location.search).get("next");
-    if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
+    if (next && next.startsWith("/") && !next.startsWith("//")) { router.replace(next); return; }
+    // Opened a transfer link, then signed up: take them back to it (for up to a day).
+    try {
+      const t = JSON.parse(localStorage.getItem(TRANSFER_KEY) ?? "null") as { token?: string; at?: number } | null;
+      if (t?.token && /^[0-9a-f]{64}$/.test(t.token) && Date.now() - (t.at ?? 0) < 86400_000) router.replace(`/t/${t.token}`);
+      else localStorage.removeItem(TRANSFER_KEY);
+    } catch { /* private mode */ }
   }, [session, recovery, router]);
 
   const [start, setStart] = useState(false);
@@ -93,7 +99,7 @@ type Tab = "events" | "memories";
 
 function HomeScreen({ welcome }: { welcome: boolean }) {
   const { session, isAdmin } = useAuth();
-  const { pages, notices, setNotices, reload, error } = useMyPages();
+  const { pages, notices, setNotices, reload, error, transfers } = useMyPages();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("events");
   const [q, setQ] = useState("");
@@ -185,6 +191,9 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
         <MonthFilter months={months} value={shownMonth} total={memories.length} onChange={setMonth} />
       )}
       {error && <p className="errors">{error}</p>}
+      {shownTab === "events" && transfers.filter((t) => t.status === "accepted" && !t.keep_copy).map((t) => (
+        <TransferredCard key={t.id} t={t} onDone={reload} />
+      ))}
       {pages === null ? <p className="hint">Loading…</p> : (
         <ul className="ev-grid">
           {list.map(({ p, st }, i) => {
@@ -194,8 +203,11 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
             return (
               <Fragment key={p.id}>
                 {heading && <li className="ev-month" role="presentation"><h2>{monthName(m)} · all years</h2><span>{n} {n === 1 ? "memory" : "memories"} · A–Z</span></li>}
-                <EventCard p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
-                  onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />
+                {p.viewOnly
+                  ? <ViewOnlyCard p={p} phase={st.phase} undo={transfers.find((t) => t.birthday_id === p.id && t.status === "accepted")} onChanged={reload} />
+                  : <EventCard p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
+                      pending={transfers.find((t) => t.birthday_id === p.id && t.status === "pending")}
+                      onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />}
               </Fragment>
             );
           })}
@@ -257,8 +269,8 @@ function WeekStrip({ dots }: { dots: Record<string, ("page" | "saved")[]> }) {
   );
 }
 
-function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
-  p: PageRow; phase: Phase; revealAt: number; closesAt: number; now: number; onShare: () => void; onChanged: () => void;
+function EventCard({ p, phase, revealAt, closesAt, now, pending, onShare, onChanged }: {
+  p: PageRow; phase: Phase; revealAt: number; closesAt: number; now: number; pending?: Transfer; onShare: () => void; onChanged: () => void;
 }) {
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -319,8 +331,91 @@ function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
         )}
       </div>
       {p.moderation !== "hidden" && <ViewsRow p={p} onInvite={onShare} />}
+      {pending && (
+        <p className="tr-row">
+          <Icon name="transfer" size={17} />
+          <span>Transfer to <b>{pending.to_email}</b> · waiting · {span(Date.parse(pending.expires_at) - now)} left</span>
+          <button type="button" onClick={async () => { await supabase().rpc("cancel_page_transfer", { p_birthday_id: p.id }); onChanged(); }}>Cancel</button>
+        </p>
+      )}
       {p.moderation === "hidden" && <HiddenNotice p={p} onDone={onChanged} />}
     </li>
+  );
+}
+
+/** Undo a transfer within 24 hours (board 29). */
+function UndoRow({ t, onDone }: { t: Transfer; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <>
+      <p className="tr-row">
+        <Icon name="transfer" size={17} />
+        <span>Undo transfer · <b>{span(Date.parse(t.undo_until ?? "") - Date.now())} left</b></span>
+        <button type="button" disabled={busy} onClick={async () => {
+          if (!confirm(`Take ${t.first_name}’s page back? ${t.to_email} will keep it view only.`)) return;
+          setBusy(true); setErr(null);
+          const { error } = await supabase().rpc("undo_page_transfer", { p_transfer_id: t.id });
+          setBusy(false);
+          if (error) setErr(error.message); else onDone();
+        }}>{busy ? "Undoing…" : "Undo"}</button>
+      </p>
+      {err && <p className="errors">{err}</p>}
+    </>
+  );
+}
+
+/** A page you gave away and kept to watch: opens like a guest, nothing to manage. */
+function ViewOnlyCard({ p, phase, undo, onChanged }: { p: PageRow; phase: Phase; undo?: Transfer; onChanged: () => void }) {
+  const [menu, setMenu] = useState(false);
+  const theme = themeById(p.theme);
+  const age = ageOn(p.birthDate, p.celebrateOn);
+  const when = phase === "memories" ? `${shortDate(p.celebrateOn)} ${p.celebrateOn.slice(0, 4)} · turned ${age}` : shortDate(p.celebrateOn);
+  return (
+    <li className={`ev-card ph-${phase} view-only`}>
+      <Link href={`/b/${p.slug}`} className="ev-main" aria-label={`Open ${p.firstName}'s page, view only`}>
+        <span className="ev-head">
+          <span className="ev-name"><b>{p.firstName}</b>{p.lastName && <> {p.lastName}</>}</span>
+          <span className="ev-theme vo-tag"><Icon name="eye" size={13} />View only</span>
+        </span>
+        <span className="ev-row">
+          <span className="ev-when">{when} · owned by {p.viewOnly}</span>
+        </span>
+        <span className="vh">Theme: {theme.name}</span>
+      </Link>
+      <span className="ev-count">
+        <small>WISHES</small>
+        <b>{p.wishCount}</b>
+        <small>{phase === "countdown" ? "SEALED" : "WISHES"}</small>
+      </span>
+      <div className="ev-more">
+        <button type="button" className="ev-more-btn" aria-label={`More for ${p.firstName}`} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <Icon name="more" size={20} />
+        </button>
+        {menu && (
+          <div className="ev-menu" role="menu" onMouseLeave={() => setMenu(false)}>
+            <Link role="menuitem" href={`/b/${p.slug}`}><Icon name="eye" size={16} />Open, view only</Link>
+            <button role="menuitem" className="danger" onClick={async () => {
+              setMenu(false);
+              if (!confirm(`Remove ${p.firstName}’s page from your account? ${p.viewOnly} still owns it.`)) return;
+              await supabase().rpc("leave_view_only", { p_birthday_id: p.id }); onChanged();
+            }}><Icon name="trash" size={16} />Remove from my account</button>
+          </div>
+        )}
+      </div>
+      {undo && <UndoRow t={undo} onDone={onChanged} />}
+    </li>
+  );
+}
+
+/** Gave a page away without keeping a copy: a small card while the 24-hour undo lasts. */
+function TransferredCard({ t, onDone }: { t: Transfer; onDone: () => void }) {
+  return (
+    <div className="tr-gone" role="status">
+      <div className="tr-gone-head"><b>{t.first_name}</b>{t.last_name && <> {t.last_name}</>}<em>Transferred</em></div>
+      <p>Now owned by {t.to_email}</p>
+      <UndoRow t={t} onDone={onDone} />
+    </div>
   );
 }
 
