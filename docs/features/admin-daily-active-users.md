@@ -23,6 +23,7 @@ Admins want to see whether people use Wish Well every day, and whether guests wh
 - **F3.** Hover or tap a bar: the date, account users, guests and the total. The summary line gives today's numbers and the daily average.
 - **F4.** Account user = signed in and used the app that day (once a day per browser, from any app screen) or opened a page signed in. Guest = opened a birthday page without signing in, counted by the browser's one-way key.
 - **F5.** Days are South African days (Africa/Johannesburg).
+- **F6.** Who counts as active (F4) and that no names, emails or IP addresses are kept is explained in a tooltip on the info icon beside the title: hover or tap to open; tap elsewhere or Escape to close (v0.20.1-dev.1, #103).
 
 ## Security and privacy requirements
 - **S1.** `daily_activity` stores only `(day, kind, sha256 code)`: no user id, email, name, IP or page. It has no foreign keys and no direct access for anyone.

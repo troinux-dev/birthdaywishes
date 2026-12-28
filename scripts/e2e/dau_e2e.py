@@ -42,8 +42,14 @@ with sync_playwright() as p:
     ok("90 days", pg.locator(".adm-dau [data-day]").count()==90)
     ok("a table of the same numbers for screen readers", pg.locator(".adm-dau table.sr-only tbody tr").count()==90)
     ok("summary line: today and the daily average", "today" in pg.locator(".adm-dau .adm-row-head p").inner_text() and "average" in pg.locator(".adm-dau .adm-row-head p").inner_text())
+    ok("explanation is a tooltip, not a line of text", pg.locator(".adm-dau .adm-hint", has_text="one-way browser code").count()==0 and pg.locator("#dau-tip").count()==0)
+    pg.locator(".adm-dau .adm-info button").click(); pg.wait_for_timeout(200)
+    t=pg.locator("#dau-tip").inner_text() if pg.locator("#dau-tip").count() else ""
+    ok("tap the info icon: who counts as active", "Account users:" in t and "Guests:" in t and "No names, emails or IP addresses" in t)
+    pg.mouse.click(5, 300); pg.wait_for_timeout(200)
+    ok("tap elsewhere closes it", pg.locator("#dau-tip").count()==0)
     ok("no sideways scroll on a phone", pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
-    pg.screenshot(path="/tmp/dau.png", full_page=False)
+    pg.locator(".adm-dau .adm-info button").click(); pg.wait_for_timeout(200); pg.screenshot(path="/tmp/dau.png", full_page=False); pg.keyboard.press("Escape")
     ok("no page errors", not errs)
     c.close()
     # not an admin: no numbers
