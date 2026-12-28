@@ -66,7 +66,8 @@
 .ev-card.ph-memories { background: #F3EEFF; }
 .ev-chip.memories { background: rgba(155, 107, 255, 0.16); color: #5B3BB5; }
 .ev-main { display: flex; flex-direction: column; gap: 9px; color: inherit; text-decoration: none; min-width: 0; padding-right: 26px; }
-.ev-name { font: 500 14.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ev-name { font: 500 14.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ev-name b { font-weight: 800; font-size: 16px; }
 .ev-name small { color: var(--w-muted-2); font-size: 12.5px; }
 .ev-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -482,3 +483,35 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .nm-step.manage .nm-step-ico { background: var(--w-card); color: var(--w-ink); }
 body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 130; }
 @media (min-width: 700px) { body.sheet-open .undo-note { bottom: 32px; } }
+
+/* v0.18.0-dev.6 · Theme pill on Home cards (board 24) */
+.ev-theme { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #DCE4F1; color: #3A4A6B; font: 700 11.5px var(--ui-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-theme i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 30, 61, .15); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* v0.18.0-dev.6 · Memories by month (board 28) */
+.mf { display: flex; gap: 8px; overflow-x: auto; margin: 0 -4px 14px; padding: 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mf::-webkit-scrollbar { display: none; }
+.mf button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--w-card); color: var(--w-ink); font: 700 13px var(--ui-sans); cursor: pointer; }
+.mf button small { font-size: 11px; opacity: .7; }
+.mf button.on { background: var(--w-ink); color: #fff; }
+.mf button:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: 2px; }
+.ev-month { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 6px 2px -2px; list-style: none; }
+.ev-month h2 { margin: 0; font: 700 12px var(--ui-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--w-muted-2); }
+.ev-month span { font: 500 12px var(--ui-sans); color: var(--w-muted); }
+
+/* v0.18.0-dev.6 · One font for the app's own controls (DM Sans), whatever the page theme.
+   Theme fonts stay for the birthday page itself (name, countdown, wish cards, slideshow). */
+:root { --ui-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
+.app, .nm, .ps-wrap, .sheet-wrap, .editor, .dock, .dock-menu, .modal-scrim, .undo-note, .im-menu, .ntf, .inst, .remind-me, .legal, .adm, .auth-card, .ab-card, .owner-toast, .nm-toast {
+  --sans: var(--ui-sans); --serif: var(--ui-sans);
+  font-family: var(--ui-sans);
+}
+.app :is(button, input, select, textarea), .nm :is(button, input, select, textarea), .ps-wrap :is(button, input, select, textarea),
+.sheet-wrap :is(button, input, select, textarea), .editor :is(button, input, select, textarea), .dock :is(button, input, select, textarea) { font-family: var(--ui-sans); }
+/* app inputs that used the handwriting font */
+.ps-wrap .media-meta input:not([type="checkbox"]), .editor .media-meta input:not([type="checkbox"]), .editor .wish-list span { font-family: var(--ui-sans); font-size: 15px; }
+/* the wish you're writing still previews in the wish card's own handwriting */
+.modal-scrim .composer textarea, .modal-scrim .sealed-preview p { font-family: var(--hand); }
+[data-theme="sky"] .modal-scrim .composer textarea { font-family: "Nunito Variable", sans-serif; }
+.adm code, .ps-wrap code, .editor code, .app code { font-family: var(--ui-sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
