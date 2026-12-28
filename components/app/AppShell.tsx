@@ -30,15 +30,12 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
   useEffect(() => {
     if (requireAuth && authReady && !session) router.replace(`/?next=${encodeURIComponent(path)}`);
   }, [requireAuth, authReady, session, router, path]);
-  // App look and feel on phones (v0.20.0): the page itself scrolls, so mobile browsers tuck their bars away
-  // as you scroll, and the browser colour matches the blue header.
+  // App look and feel on phones (v0.20.0): the browser colour matches the blue header.
   useEffect(() => {
-    const html = document.documentElement;
-    html.classList.add("doc-scroll");
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const before = meta?.content;
     if (meta) meta.content = "#1A86D9";
-    return () => { html.classList.remove("doc-scroll"); if (meta && before) meta.content = before; };
+    return () => { if (meta && before) meta.content = before; };
   }, []);
 
   return (

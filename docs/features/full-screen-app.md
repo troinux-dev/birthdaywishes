@@ -21,7 +21,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 | US2 | Phone user | the first touch to still do what I tapped | I don't waste a tap |
 | US3 | Phone user | full screen to come back after a file picker, share sheet or back gesture | it stays app-like |
 | US4 | Phone user | to turn full screen off and have it stay off | I'm in control |
-| US5 | Phone user (iPhone and Android) | the browser bars to tuck away as I scroll | I see more of Wish Well |
+| US5 | Phone user | a fixed app frame where only the content scrolls | it feels like an app, not a website |
 | US6 | Phone user | the browser colour to match the blue header | what's left of the browser blends in |
 | US7 | Home Screen user | the opening screen and status bar in Wish Well blue, with a proper app tile | it looks finished |
 | US8 | Computer user | nothing to change | full screen stays my choice |
@@ -32,7 +32,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 - **R2.** A "Tap anywhere for full screen" hint shows at the top until full screen is on (at most 6 s).
 - **R3.** When full screen ends (file picker, share sheet, back), the next touch turns it on again, unless the person turned it off.
 - **R4.** The Fullscreen buttons (More menu, guest controls, F key) save the choice: off stays off (`ww:fs-off`), and turning it on clears that.
-- **R5.** App screens scroll the page itself (`html.doc-scroll`) instead of a fixed inner frame, so mobile browsers hide their bars on scroll. Nothing scrolls behind an open sheet. Birthday pages keep their fixed stage.
+- **R5.** A fixed app frame (v0.20.0-dev.2, #81): the blue header (title, tabs, search) and the bottom menu stay put, and only the cream content area scrolls inside the frame. The page itself never scrolls. Birthday pages keep their fixed stage.
 - **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.
 - **R7.** Edge to edge: `viewport-fit=cover`, a black-translucent status bar on iPhone Home Screen apps, and a header padded by the safe-area inset.
 - **R8.** Manifest: background and theme colour #1A86D9; a rounded-tile icon with transparent corners; a full-bleed icon for launchers that crop (`purpose: maskable`).

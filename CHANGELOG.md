@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.2) | [#82](https://github.com/troinux-dev/birthdaywishes/pull/82) | **Fixed app frame**: header and menu stay put; only the content scrolls |
 | [v0.20.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.1) | [#80](https://github.com/troinux-dev/birthdaywishes/pull/80) | **App look on phones**: full screen on first touch keeping time and battery, bars tuck away on scroll, Wish Well blue |
 | [v0.19.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0) | [#77](https://github.com/troinux-dev/birthdaywishes/pull/77) | **Release**: v0.19.0-dev.1 to dev.5: page transfer with a magic link, transfer alerts with OK and Undo, view-only copies, project board tracking, issue templates, feature table, ERD and UML |
 | [v0.19.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.5) | [#76](https://github.com/troinux-dev/birthdaywishes/pull/76) | **Transfer alerts**: transfer notices move to Alerts with OK and Undo (Undo for the old owner only); ERD and UML updated |
@@ -115,6 +116,16 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.0-dev.2] - 2026-12-28 · Fixed app frame on phones · [PR #82](https://github.com/troinux-dev/birthdaywishes/pull/82)
+
+From user testing of #78. Item: [#81](https://github.com/troinux-dev/birthdaywishes/issues/81) · Release: [#79](https://github.com/troinux-dev/birthdaywishes/issues/79).
+
+- **A fixed app frame:** the page no longer scrolls like a website. The blue header (title, tabs, search) and the bottom menu stay put, and only the cream content area scrolls inside the frame.
+- Full screen on the first touch, the blue browser colour, the new icons and the safe areas are unchanged.
+- The requirements doc (R5), the feature table and board 30 are updated. No database changes.
 
 ---
 
@@ -1433,6 +1444,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.1...v0.20.0-dev.2
 [0.20.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0...v0.20.0-dev.1
 [0.19.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.5...v0.19.0
 [0.19.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.4...v0.19.0-dev.5
