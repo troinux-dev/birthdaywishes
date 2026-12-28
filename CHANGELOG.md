@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.7) | [#64](https://github.com/troinux-dev/birthdaywishes/pull/64) | **Dev only**: Security workflow (guards, npm audit, gitleaks, CodeQL) on every PR/release to DEV and PRD; UAT stage in the release flow; Memories months across years |
 | [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
 | [v0.18.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.4) | [#60](https://github.com/troinux-dev/birthdaywishes/pull/60) | **Dev only**: looping 9:16 onboarding ad (docs/marketing) + to-do; views tooltip beside tall bars |
@@ -75,6 +76,36 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0-dev.7] - 2026-12-28 · Security scans on every release, UAT stage, Memories across years · [PR #64](https://github.com/troinux-dev/birthdaywishes/pull/64)
+
+**Dev only, not in production; waiting for user testing.**
+
+- **Security scanning on every release to DEV and PRD.** A new **Security** workflow runs on every pull request and every push to `develop` and `main`, plus weekly. A failing job blocks the change.
+  - **App guards** (`scripts/security/check.sh`):
+    - server secrets stay in server code and never get a browser name;
+    - committed env files hold only public values;
+    - no secret-shaped strings are in the repo;
+    - every table has row-level security, and every definer function pins its `search_path`;
+    - `anon` has no direct writes;
+    - HTML injection only where reviewed;
+    - the built browser bundle contains no secrets.
+  - **Dependencies:** npm audit (high in production packages, critical in any), plus review of newly added packages.
+  - **Secrets:** gitleaks over the whole git history.
+  - **Code scanning:** CodeQL, security-extended.
+  - Each guard was proven against planted problems before switching on. The release checklist adds the Supabase security advisors for the environment being released. Runbook: `docs/process/security.md`.
+- **Release flow updated** (README "How a change reaches production", and `docs/process/branching-and-deploys.md`): every change lands on `develop` → dev site for **UAT** → a bug sends it back as a fix PR → only when there are no bugs and the owner says go does the draft release PR go to `main`. The production database is migrated first, with security gates at both stages.
+- **Memories across years (board 28):**
+  - Month filters show just the month, and each one gathers that month from every year ("September · all years").
+  - Months are ordered most recent first, with names A–Z within each.
+  - Each card shows the year, and the search box reads "Search memories by name" to narrow it down.
+- Reviewed `dangerouslySetInnerHTML` in `Decor.tsx` (built-in theme artwork only), now annotated.
+
+**Database:** none.
+
+**Why it matters:** a release can't quietly leak data, nothing reaches production without being tested on dev first, and owners can find any past birthday by month and name.
 
 ---
 
@@ -1242,6 +1273,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0-dev.7]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.6...v0.18.0-dev.7
 [0.18.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0-dev.6
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
 [0.18.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.3...v0.18.0-dev.4
