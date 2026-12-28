@@ -14,6 +14,9 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1) | [#108](https://github.com/troinux-dev/birthdaywishes/pull/108) | **Admin dashboard: explanations as tooltips** (production) |
+| [v0.20.1-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.2) | [#107](https://github.com/troinux-dev/birthdaywishes/pull/107) | **Admin**: all explanations as tooltips |
+| [v0.20.1-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.1) | [#104](https://github.com/troinux-dev/birthdaywishes/pull/104) | **Daily active users**: explanation as a tooltip |
 | [v0.20.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0) | [#100](https://github.com/troinux-dev/birthdaywishes/pull/100) | **App look on phones, pinned controls, folding calendar, daily active users** (production) |
 | [v0.20.0-dev.10](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.10) | [#99](https://github.com/troinux-dev/birthdaywishes/pull/99) | **Calendar**: month folds to fit events, on scroll; Show/Hide month |
 | [v0.20.0-dev.9](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.9) | [#97](https://github.com/troinux-dev/birthdaywishes/pull/97) | **Titles**: Event calendar, Account |
@@ -125,6 +128,31 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.1] - 2026-12-28 · Admin dashboard: explanations as tooltips · [PR #108](https://github.com/troinux-dev/birthdaywishes/pull/108)
+
+**Production release** of v0.20.1-dev.1 and dev.2 (PRs #104, #107), after user testing on dev and the owner's go-ahead. Release item: [#105](https://github.com/troinux-dev/birthdaywishes/issues/105). Deployment record: [docs/releases/v0.20.1.md](docs/releases/v0.20.1.md).
+
+- **Admin dashboard:** every explanation (who counts as active, chart descriptions, section notes) now sits behind an info icon beside its heading. Hover or tap to read; tap elsewhere or Escape to close. Numbers, live counts and empty states stay on the page.
+- No database changes.
+
+---
+
+## [0.20.1-dev.2] - 2026-12-28 · Admin dashboard: all explanations as tooltips · [PR #107](https://github.com/troinux-dev/birthdaywishes/pull/107)
+
+Item: [#106](https://github.com/troinux-dev/birthdaywishes/issues/106) · Release: [#105](https://github.com/troinux-dev/birthdaywishes/issues/105).
+
+- Chart subtitles and section notes across Overview, Accounts, Finance and Reported pages now sit behind an info icon beside each heading. Hover or tap to read; tap elsewhere or Escape to close. Numbers, live counts and empty states stay on the page.
+
+---
+
+## [0.20.1-dev.1] - 2026-12-28 · Daily active users: explanation as a tooltip · [PR #104](https://github.com/troinux-dev/birthdaywishes/pull/104)
+
+Item: [#103](https://github.com/troinux-dev/birthdaywishes/issues/103) · Release: [#105](https://github.com/troinux-dev/birthdaywishes/issues/105) · Design: board 34.
+
+- The note on who counts as active (account users, guests, no names, emails or IP addresses kept) is now a tooltip on an info icon beside "Daily active users", instead of a line of text under the chart. Hover or tap to open; tap elsewhere or Escape to close.
 
 ---
 
@@ -1565,6 +1593,9 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1-dev.2...v0.20.1
+[0.20.1-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1-dev.1...v0.20.1-dev.2
+[0.20.1-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0...v0.20.1-dev.1
 [0.20.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.10...v0.20.0
 [0.20.0-dev.10]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.9...v0.20.0-dev.10
 [0.20.0-dev.9]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.8...v0.20.0-dev.9
