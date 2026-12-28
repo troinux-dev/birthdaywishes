@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages } from "@/components/app/data";
 import { CalendarAside, CalendarExtras, useCalendarSaved, type CalEntry } from "@/components/app/CalendarExtras";
 import { shortDate } from "@/lib/time";
+import { useStuck } from "@/components/app/useStuck";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -64,32 +65,35 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
   }, [entries]);
   const shown = sel ? coming.filter((x) => x.e.mmdd === sel.slice(5)) : coming;
 
-  // Once the month grid has scrolled away, a slim bar pins at the top: the month and the week you're in.
-  // Tap it for the full month over the list; pick a day or tap again to fold it back (board 33).
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState(false);
-  const [open, setOpen] = useState(false);
+  // Show / hide the month (board 33, #98):
+  //  - it starts open only if the month and the events fit on the screen, so nothing needs scrolling;
+  //    otherwise it starts folded to one week;
+  //  - it folds as soon as you start scrolling; "Show month" opens it again.
+  const topRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  const chose = useRef(false); // once you tap Show / Hide month, we stop deciding for you
+  const openedAt = useRef(0);
+  const sheetOf = () => topRef.current?.closest(".app-sheet") as HTMLElement | null;
+  useLayoutEffect(() => {
+    const sheet = sheetOf();
+    if (chose.current || !open || !sheet || pages === null) return;
+    if (sheet.scrollHeight > sheet.clientHeight + 2) setOpen(false);
+  });
   useEffect(() => {
-    const el = gridRef.current, sheet = el?.closest(".app-sheet") as HTMLElement | null;
-    if (!el || !sheet) return;
-    const on = () => {
-      const gone = el.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top < 24;
-      setPinned(gone);
-      if (!gone) setOpen(false);
-    };
-    // With only a few birthdays the page is too short to scroll the month away, and the bar would never come.
-    // Keep enough room below the month that it can always scroll out of view (#94).
-    const cal = el.closest(".cal") as HTMLElement | null;
-    const room = () => {
-      if (!cal) return;
-      const below = el.getBoundingClientRect().bottom - cal.getBoundingClientRect().top;
-      cal.style.minHeight = `${Math.ceil(below + sheet.clientHeight)}px`;
-    };
-    const ro = new ResizeObserver(room); ro.observe(sheet); ro.observe(el); room();
-    sheet.addEventListener("scroll", on, { passive: true }); on();
-    return () => { sheet.removeEventListener("scroll", on); ro.disconnect(); };
+    const sheet = sheetOf();
+    if (!sheet) return;
+    const on = () => { if (Math.abs(sheet.scrollTop - openedAt.current) > 12) setOpen(false); };
+    sheet.addEventListener("scroll", on, { passive: true });
+    return () => sheet.removeEventListener("scroll", on);
   }, []);
-  // The week shown in the bar: the picked day's, else today's in this month, else the month's first week.
+  const toggle = () => {
+    chose.current = true;
+    openedAt.current = sheetOf()?.scrollTop ?? 0;
+    setOpen(!open);
+  };
+  const [stuckRef, stuck] = useStuck<HTMLDivElement>();
+  const setTop = (el: HTMLDivElement | null) => { topRef.current = el; stuckRef.current = el; };
+  // The week shown when folded: the picked day's, else today's in this month, else the month's first week.
   const focusDay = sel && sel.startsWith(`${ym.y}-${pad(ym.m + 1)}`) ? Number(sel.slice(8)) : isNow ? today.getDate() : 1;
   const focusRow = Math.floor((lead + focusDay - 1) / 7);
 
@@ -113,7 +117,7 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
             <button key={i} type="button" role="gridcell"
               className={`cal-day ${iso === todayIso ? "today" : ""} ${list.length ? "has" : ""} ${sel === iso ? "sel" : ""}`}
               aria-label={`${d} ${MONTHS[ym.m]}${list.length ? `: ${list.map((e) => e.title).join(", ")}` : ""}`}
-              onClick={() => { setSel(sel === iso ? null : iso); setOpen(false); }}>
+              onClick={() => setSel(sel === iso ? null : iso)}>
               <b>{d}</b>
               <span className="cal-dots">{list.slice(0, 3).map((e) => <i key={e.key} className={e.kind} />)}</span>
             </button>
@@ -125,34 +129,22 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
 
   return (
     <div className="cal">
-      {pinned && (
-        <div className="cal-pin">
-          <div className={`cal-pin-in${open ? " open" : ""}`}>
-            <button type="button" className="cal-pin-bar" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {/* Open, the month's own header names it, so the bar doesn't repeat it */}
-              <span>{open ? "" : `${MONTHS[ym.m]} ${ym.y}`}</span>
-              <small>{open ? "Hide month" : "Full month"} <Icon name="chevron" size={14} stroke={2.6} /></small>
-            </button>
-            {open && (
-              <div className="cal-head">
-                <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
-                <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}</span>
-                <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
-              </div>
-            )}
-            {grid(!open)}
-          </div>
+      <div ref={setTop} className={`cal-top${open ? " open" : ""}${stuck ? " stuck" : ""}`}>
+        <div className="cal-head">
+          <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
+          <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
+            {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
+          </span>
+          <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
         </div>
-      )}
-      <div className="cal-head">
-        <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
-        <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
-          {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
-        </span>
-        <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
+        <div className="cal-tools">
+          <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved</p>
+          <button type="button" className="cal-fold" aria-expanded={open} onClick={toggle}>
+            {open ? "Hide month" : "Show month"} <Icon name="chevron" size={14} stroke={2.6} />
+          </button>
+        </div>
+        {grid(!open)}
       </div>
-      <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays <span className="cal-swipe">· swipe to change month</span></p>
-      <div ref={gridRef}>{grid(false)}</div>
 
       <CalendarExtras />
       <p className="cal-sec">{sel ? `On ${shortDate(sel)}` : "Coming up"}{sel && <button type="button" onClick={() => setSel(null)}>Show all</button>}</p>

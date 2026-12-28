@@ -623,19 +623,18 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .app-sheet > .week.stuck, .app-sheet > .mf.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
 @media (min-width: 900px) { .app-sheet > .week, .app-sheet > .mf { top: -26px; margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; } }
 
-/* Calendar: once the month grid scrolls away, a slim pinned bar shows the month and this week; tap it for the full month (v0.20.0-dev.4) */
-.cal-pin { position: sticky; top: -18px; height: 0; z-index: 4; }
-.cal-pin-in { position: absolute; top: 0; left: -18px; right: -18px; padding: 8px 18px 6px; background: var(--w-cream); box-shadow: 0 10px 14px -12px rgba(15, 30, 61, .4); border-radius: 0 0 22px 22px; animation: calPin .22s ease-out; }
-.cal-pin-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 34px; padding: 0 2px; border: 0; background: none; color: var(--w-ink); font: 800 15px var(--sans); cursor: pointer; }
-.cal-pin-bar small { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); color: var(--w-purple-d); }
-.cal-pin-bar svg { transition: transform .2s; transform: rotate(90deg); }
-.cal-pin-in.open .cal-pin-bar svg { transform: rotate(-90deg); }
-.cal-pin-in .cal-grid { margin-top: 2px; }
-.cal-pin-in .cal-day { min-height: 40px; }
-.cal-pin-in .cal-head { margin: 4px 0 0; }
-@keyframes calPin { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (min-width: 900px) { .cal-pin { top: -26px; } .cal-pin-in { left: -32px; right: -32px; padding: 10px 32px 8px; } }
-@media (prefers-reduced-motion: reduce) { .cal-pin-in { animation: none; } .cal-pin-bar svg { transition: none; } }
+/* Calendar: the month folds to one week when you scroll (or when it wouldn't fit with your events); Show month opens it (v0.20.0-dev.10, #98) */
+.cal-top { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 0 18px 8px; transition: box-shadow .2s; }
+.cal-top.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); border-radius: 0 0 22px 22px; }
+.cal-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-tools .cal-legend { margin: 0; }
+.cal-fold { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--w-purple-d); font: 700 12px var(--sans); cursor: pointer; }
+.cal-fold svg { transform: rotate(90deg); transition: transform .2s; }
+.cal-fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.cal-top .cal-grid { animation: calPin .2s ease-out; }
+@keyframes calPin { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) { .cal-top { top: -26px; margin: 0 -32px; padding: 0 32px 8px; } }
+@media (prefers-reduced-motion: reduce) { .cal-top, .cal-fold svg { transition: none; } .cal-top .cal-grid { animation: none; } }
 
 /* Account: name and email stay pinned while you scroll; Plan & billing folds (v0.20.0-dev.6, #90) */
 .ac-me { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 0 18px 14px; transition: padding .2s, box-shadow .2s; }
