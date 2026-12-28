@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { NewPasswordForm, SignInForm, useAuth } from "@/components/AuthProvider";
 import { blockedProdDatabase, isConfigured, MEDIA_BUCKET, supabase } from "@/lib/supabase";
 import { ageOn } from "@/lib/types";
@@ -115,6 +115,7 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
     supabase().rpc("admin_reports").then(({ data }) => setQueue(Array.isArray(data) ? data.length : 0));
   }, [isAdmin]);
 
+  const [month, setMonth] = useState<string>("all");
   const rows = useMemo(() => (pages ?? []).map((p) => ({ p, st: pageStatus(p, now) })), [pages, now]);
   const events = rows.filter((r) => r.st.phase !== "memories")
     .sort((a, b) => (a.st.phase === b.st.phase ? a.st.revealAt - b.st.revealAt : a.st.phase === "celebration" ? -1 : 1));
@@ -122,7 +123,18 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
   const hasMemories = memories.length > 0;
   const shownTab: Tab = hasMemories ? tab : "events";
   const query = q.trim().toLowerCase();
-  const list = (shownTab === "events" ? events : memories).filter(({ p }) => !query || `${p.firstName} ${p.lastName}`.toLowerCase().includes(query));
+  const matches = ({ p }: { p: PageRow }) => !query || `${p.firstName} ${p.lastName}`.toLowerCase().includes(query);
+  // Memories: newest month first, then by name within the month (board 28).
+  const months = useMemo(() => {
+    const m = new Map<string, number>();
+    memories.forEach(({ p }) => m.set(p.celebrateOn.slice(0, 7), (m.get(p.celebrateOn.slice(0, 7)) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  }, [memories]);
+  const shownMonth = month !== "all" && months.some(([k]) => k === month) ? month : "all";
+  const byName = (a: { p: PageRow }, b: { p: PageRow }) => `${a.p.firstName} ${a.p.lastName}`.localeCompare(`${b.p.firstName} ${b.p.lastName}`);
+  const memoryList = memories.filter(matches).filter(({ p }) => shownMonth === "all" || p.celebrateOn.startsWith(shownMonth))
+    .sort((a, b) => (a.p.celebrateOn.slice(0, 7) === b.p.celebrateOn.slice(0, 7) ? byName(a, b) : a.p.celebrateOn < b.p.celebrateOn ? 1 : -1));
+  const list = shownTab === "events" ? events.filter(matches) : memoryList;
   const dots = useWeekDots(pages ?? []);
 
   return (
@@ -163,15 +175,29 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
           }}>OK</button>
         </div>
       ))}
-      <WeekStrip dots={dots} />
-      <HomeExtras pages={pages ?? []} />
+      {shownTab === "events" ? (
+        <>
+          <WeekStrip dots={dots} />
+          <HomeExtras pages={pages ?? []} />
+        </>
+      ) : (
+        <MonthFilter months={months} value={shownMonth} total={memories.length} onChange={setMonth} />
+      )}
       {error && <p className="errors">{error}</p>}
       {pages === null ? <p className="hint">Loading…</p> : (
         <ul className="ev-grid">
-          {list.map(({ p, st }) => (
-            <EventCard key={p.id} p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
-              onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />
-          ))}
+          {list.map(({ p, st }, i) => {
+            const m = p.celebrateOn.slice(0, 7);
+            const heading = shownTab === "memories" && (i === 0 || list[i - 1].p.celebrateOn.slice(0, 7) !== m);
+            const n = list.filter((x) => x.p.celebrateOn.startsWith(m)).length;
+            return (
+              <Fragment key={p.id}>
+                {heading && <li className="ev-month" role="presentation"><h2>{monthLabel(m, true)}</h2><span>{n} {n === 1 ? "memory" : "memories"} · A–Z</span></li>}
+                <EventCard p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
+                  onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />
+              </Fragment>
+            );
+          })}
           {list.length === 0 && (
             <li className="ev-empty">
               {query ? <>No birthday matches “{q}”.</> : shownTab === "events" ? <>No upcoming events. Make one for someone special.</> : <>No memories yet.</>}
@@ -184,6 +210,27 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
       )}
       {sharing && <ShareSheet name={sharing.p.firstName} url={shareUrl(sharing.p.slug)} slug={sharing.p.slug} phase={sharing.phase} onClose={() => setSharing(null)} />}
     </AppShell>
+  );
+}
+
+/** "2026-12" → "Dec 2026" (or "December 2026" when long). */
+function monthLabel(ym: string, long = false) {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: long ? "long" : "short", year: "numeric" });
+}
+
+/** Memories tab: pick a month (board 28). Replaces the week strip there. */
+function MonthFilter({ months, value, total, onChange }: { months: [string, number][]; value: string; total: number; onChange: (v: string) => void }) {
+  if (months.length < 2) return null; // one month: nothing to choose
+  return (
+    <div className="mf" role="tablist" aria-label="Filter memories by month">
+      <button type="button" role="tab" aria-selected={value === "all"} className={value === "all" ? "on" : ""} onClick={() => onChange("all")}>All <small>{total}</small></button>
+      {months.map(([k, n]) => (
+        <button key={k} type="button" role="tab" aria-selected={value === k} className={value === k ? "on" : ""} onClick={() => onChange(k)}>
+          {monthLabel(k)} <small>{n}</small>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -238,7 +285,13 @@ function EventCard({ p, phase, revealAt, closesAt, now, onShare, onChanged }: {
   return (
     <li className={`ev-card ph-${phase}`}>
       <Link href={`/b/${p.slug}`} className="ev-main" aria-label={`Open ${p.firstName}'s page`}>
-        <span className="ev-name"><b>{p.firstName}</b>{p.lastName && <> {p.lastName}</>} <small>/ {theme.name}</small></span>
+        <span className="ev-head">
+          <span className="ev-name"><b>{p.firstName}</b>{p.lastName && <> {p.lastName}</>}</span>
+          <span className="ev-theme" title={`Theme: ${theme.name}`}>
+            <i aria-hidden style={{ background: `linear-gradient(135deg, ${theme.swatch[0]} 50%, ${theme.swatch[1] ?? theme.swatch[0]} 50%)` }} />
+            <span className="vh">Theme: </span>{theme.name}
+          </span>
+        </span>
         <span className="ev-row">
           <em className={`ev-chip ${phase}`}>{chip}</em>
           <span className="ev-when">{when}</span>
