@@ -48,6 +48,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
   - Tap a day or "Hide month" to fold it back.
   - Back at the top, the bar goes and the normal month shows.
   - It opens over the list, so nothing jumps.
+  - The page always keeps enough room below the month for it to scroll out of view, however few birthdays there are (v0.20.0-dev.8, #94).
 - **R13. Admin only on the Account tab.** Home has no Admin card. The Account tab's Admin row opens the dashboard, or its reports with an "N to review" tag when pages are reported.
 - **R14. Account tab** (v0.20.0-dev.6, #90). Your name, email and avatar stay pinned under the header while the page scrolls, slimmer and with a soft shadow. Plan & billing is folded into one row showing your plan; tap it to open the plan, Billing history and Payment method, and tap again to fold it.
 - **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.

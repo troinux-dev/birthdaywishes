@@ -77,8 +77,17 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
       setPinned(gone);
       if (!gone) setOpen(false);
     };
+    // With only a few birthdays the page is too short to scroll the month away, and the bar would never come.
+    // Keep enough room below the month that it can always scroll out of view (#94).
+    const cal = el.closest(".cal") as HTMLElement | null;
+    const room = () => {
+      if (!cal) return;
+      const below = el.getBoundingClientRect().bottom - cal.getBoundingClientRect().top;
+      cal.style.minHeight = `${Math.ceil(below + sheet.clientHeight)}px`;
+    };
+    const ro = new ResizeObserver(room); ro.observe(sheet); ro.observe(el); room();
     sheet.addEventListener("scroll", on, { passive: true }); on();
-    return () => sheet.removeEventListener("scroll", on);
+    return () => { sheet.removeEventListener("scroll", on); ro.disconnect(); };
   }, []);
   // The week shown in the bar: the picked day's, else today's in this month, else the month's first week.
   const focusDay = sel && sel.startsWith(`${ym.y}-${pad(ym.m + 1)}`) ? Number(sel.slice(8)) : isNow ? today.getDate() : 1;
