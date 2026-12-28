@@ -46,10 +46,10 @@ People often make a birthday page *for* someone: a partner, a parent, a friend. 
 - **R6. Accept:** the page, with all its photos, videos and wishes, moves to the new owner in one step. Guest link unchanged. Success screen: "It's yours now" › **Open my page**.
 - **R7. Old owner afterwards:**
   - Kept a copy: the page stays on Home (and goes to Memories after the day) tagged **View only · owned by [name]**. Opening it shows the guest view with a slim "View only · owned by [name]" bar. They can leave a wish. They can't customise, upload, hide, invite or transfer. The card's ⋯ menu offers **Remove from my account**.
-  - Removed: a small **Transferred** card on Home for 24 hours.
-  - Either way: **Undo transfer · time left** for 24 hours.
+  - Removed: the page leaves Home and Memories.
+  - Either way, Undo lives in **Alerts** (v0.19.0-dev.5): the "…’s page was transferred" alert has **OK** and **Undo · time left**, for 24 hours. Events shows no transfer notices.
 - **R8. Undo:** gives full ownership back. The new owner keeps it view only and is told.
-- **R9. Alerts:** both people get a notice on Home when a page is accepted. The new owner gets one if it's undone.
+- **R9. Alerts:** notices go to the **Alerts** tab (with the badge), never the Events tab. When a page is accepted, the new owner gets "…’s page is yours now" (OK). The old owner gets "…’s page was transferred" (OK · Undo). After an undo, the new owner gets "…’s page went back" (OK only: they can't undo), and the old owner's alert clears.
 
 ### Security
 

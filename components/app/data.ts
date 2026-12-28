@@ -14,7 +14,7 @@ export type Views = { guests: number; today: number; days: number[] };
 /** A transfer you made: a pending link, or one accepted that you can still undo (board 29). */
 export type Transfer = { id: string; birthday_id: string; first_name: string; last_name: string; to_email: string; keep_copy: boolean; status: "pending" | "accepted"; expires_at: string; undo_until: string | null };
 export type PageRow = Birthday & { /** Set on pages you gave away and kept to watch: the new owner's first name. */ viewOnly?: string; createdAt: string; wishCount: number; mediaCount: number; views: Views | null; /** New wishes per day, last 7 days in the page's time zone, today last. */ wishDays: number[] };
-export type Notice = { id: string; title: string; body: string; tone: string };
+export type Notice = { id: string; title: string; body: string; tone: string; /** Set on "…’s page was transferred": Alerts offers Undo while the 24 hours last. */ transfer_id?: string | null };
 
 /** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
 export function pageStatus(b: Birthday, now = Date.now()) {
@@ -74,7 +74,7 @@ export function useMyPages() {
       wishCount: Number(r.wish_count) || 0, mediaCount: Number(r.media_count) || 0, views: null, wishDays: [0, 0, 0, 0, 0, 0, 0] }));
     setPages([...rows, ...viewRows]);
     setTransfers((tr.error ? [] : tr.data ?? []) as Transfer[]);
-    const { data: n } = await sb.from("owner_notices").select("id,title,body,tone").order("created_at", { ascending: false });
+    const { data: n } = await sb.from("owner_notices").select("id,title,body,tone,transfer_id").order("created_at", { ascending: false });
     setNotices(n ?? []);
   }, [uid]);
 

@@ -99,7 +99,7 @@ type Tab = "events" | "memories";
 
 function HomeScreen({ welcome }: { welcome: boolean }) {
   const { session, isAdmin } = useAuth();
-  const { pages, notices, setNotices, reload, error, transfers } = useMyPages();
+  const { pages, reload, error, transfers } = useMyPages();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("events");
   const [q, setQ] = useState("");
@@ -173,15 +173,6 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
           <Icon name="chevron" size={16} />
         </Link>
       )}
-      {notices.map((n) => (
-        <div key={n.id} className={`owner-notice ${n.tone}`} role="status">
-          <div><b>{n.title}</b><p>{n.body}</p></div>
-          <button type="button" className="ghost-sm" onClick={async () => {
-            await supabase().rpc("dismiss_notice", { p_id: n.id });
-            setNotices((all) => all.filter((x) => x.id !== n.id));
-          }}>OK</button>
-        </div>
-      ))}
       {shownTab === "events" ? (
         <>
           <WeekStrip dots={dots} />
@@ -191,9 +182,6 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
         <MonthFilter months={months} value={shownMonth} total={memories.length} onChange={setMonth} />
       )}
       {error && <p className="errors">{error}</p>}
-      {shownTab === "events" && transfers.filter((t) => t.status === "accepted" && !t.keep_copy).map((t) => (
-        <TransferredCard key={t.id} t={t} onDone={reload} />
-      ))}
       {pages === null ? <p className="hint">Loading…</p> : (
         <ul className="ev-grid">
           {list.map(({ p, st }, i) => {
@@ -204,7 +192,7 @@ function HomeScreen({ welcome }: { welcome: boolean }) {
               <Fragment key={p.id}>
                 {heading && <li className="ev-month" role="presentation"><h2>{monthName(m)} · all years</h2><span>{n} {n === 1 ? "memory" : "memories"} · A–Z</span></li>}
                 {p.viewOnly
-                  ? <ViewOnlyCard p={p} phase={st.phase} undo={transfers.find((t) => t.birthday_id === p.id && t.status === "accepted")} onChanged={reload} />
+                  ? <ViewOnlyCard p={p} phase={st.phase} onChanged={reload} />
                   : <EventCard p={p} phase={st.phase} revealAt={st.revealAt} closesAt={st.closesAt} now={now}
                       pending={transfers.find((t) => t.birthday_id === p.id && t.status === "pending")}
                       onShare={() => setSharing({ p, phase: st.phase })} onChanged={reload} />}
@@ -343,30 +331,8 @@ function EventCard({ p, phase, revealAt, closesAt, now, pending, onShare, onChan
   );
 }
 
-/** Undo a transfer within 24 hours (board 29). */
-function UndoRow({ t, onDone }: { t: Transfer; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <>
-      <p className="tr-row">
-        <Icon name="transfer" size={17} />
-        <span>Undo transfer · <b>{span(Date.parse(t.undo_until ?? "") - Date.now())} left</b></span>
-        <button type="button" disabled={busy} onClick={async () => {
-          if (!confirm(`Take ${t.first_name}’s page back? ${t.to_email} will keep it view only.`)) return;
-          setBusy(true); setErr(null);
-          const { error } = await supabase().rpc("undo_page_transfer", { p_transfer_id: t.id });
-          setBusy(false);
-          if (error) setErr(error.message); else onDone();
-        }}>{busy ? "Undoing…" : "Undo"}</button>
-      </p>
-      {err && <p className="errors">{err}</p>}
-    </>
-  );
-}
-
 /** A page you gave away and kept to watch: opens like a guest, nothing to manage. */
-function ViewOnlyCard({ p, phase, undo, onChanged }: { p: PageRow; phase: Phase; undo?: Transfer; onChanged: () => void }) {
+function ViewOnlyCard({ p, phase, onChanged }: { p: PageRow; phase: Phase; onChanged: () => void }) {
   const [menu, setMenu] = useState(false);
   const theme = themeById(p.theme);
   const age = ageOn(p.birthDate, p.celebrateOn);
@@ -403,19 +369,7 @@ function ViewOnlyCard({ p, phase, undo, onChanged }: { p: PageRow; phase: Phase;
           </div>
         )}
       </div>
-      {undo && <UndoRow t={undo} onDone={onChanged} />}
     </li>
-  );
-}
-
-/** Gave a page away without keeping a copy: a small card while the 24-hour undo lasts. */
-function TransferredCard({ t, onDone }: { t: Transfer; onDone: () => void }) {
-  return (
-    <div className="tr-gone" role="status">
-      <div className="tr-gone-head"><b>{t.first_name}</b>{t.last_name && <> {t.last_name}</>}<em>Transferred</em></div>
-      <p>Now owned by {t.to_email}</p>
-      <UndoRow t={t} onDone={onDone} />
-    </div>
   );
 }
 

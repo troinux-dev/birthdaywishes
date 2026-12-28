@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.19.0-dev.1** (page transfer). New: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
+Last updated: **v0.19.0-dev.5** (transfer notices in Alerts). New: `owner_notices.transfer_id`, so Alerts can offer Undo on a transfer notice. v0.19.0-dev.1: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
 
 ## ERD
 
@@ -24,6 +24,7 @@ erDiagram
   AUTH_USERS ||--o{ PAGE_TRANSFERS : "from / to"
   BIRTHDAYS ||--o{ PAGE_VIEWERS : "watched view-only by (v0.19 dev.1)"
   AUTH_USERS ||--o{ PAGE_VIEWERS : "keeps a view-only copy"
+  PAGE_TRANSFERS |o--o{ OWNER_NOTICES : "notice with Undo (v0.19 dev.5)"
   ADMINS }o..o{ AUTH_USERS : "by email"
 
   AUTH_USERS { uuid id PK  text email  timestamptz created_at  timestamptz last_sign_in_at }
@@ -50,7 +51,7 @@ erDiagram
   MEDIA { uuid id PK  uuid birthday_id FK  text kind  text path UK  text caption  boolean in_balloons  boolean hidden "v0.18 dev.5"  jsonb reactions }
   PAGE_REPORTS { uuid id PK  uuid birthday_id FK  text reason  text note  text email  text visitor "one-way code"  timestamptz closed_at  text outcome }
   ACCOUNT_PLANS { uuid user_id PK  text plan "free | paid"  timestamptz paid_since }
-  OWNER_NOTICES { uuid id PK  uuid owner_id FK  text title  text body  text tone  timestamptz read_at }
+  OWNER_NOTICES { uuid id PK  uuid owner_id FK  text title  text body  text tone  uuid transfer_id FK "v0.19 dev.5: set on the old owner's transfer notice"  timestamptz read_at "OK in Alerts sets it" }
   SAVED_BIRTHDAYS {
     uuid id PK
     uuid owner_id FK
@@ -107,10 +108,11 @@ erDiagram
 | reminder_log | — | — | server job only |
 | push_subscriptions | — | read own rows; write via `push_on` / `push_off` | an endpoint moves to whoever signs in on that browser; the daily job reads all with the service role |
 | page_transfers | — | only via `create_page_transfer`, `cancel_page_transfer`, `peek_page_transfer`, `accept_page_transfer`, `undo_page_transfer`, `my_transfers` | no direct read or write by anyone; one pending per page; 5 links per page per day |
+| owner_notices | — | read own unread rows; `dismiss_notice` (OK) | written by moderation and transfer functions; shown in **Alerts** only (not on Home) |
 | page_viewers | — | read own rows; `my_view_pages`, `view_only_owner`, `leave_view_only` | written only by accept and undo |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
-## UML: app structure (v0.17.0)
+## UML: app structure (v0.17.0, transfer added in v0.19.0)
 
 ```mermaid
 classDiagram
@@ -130,10 +132,14 @@ classDiagram
   class InstallPrompt { asked once per device }
   class NewEventForm { search saved · name · birthday · theme · create }
   class CalendarPage { month grid · Coming up · BirthdaySheet }
-  class AlertsPage { Alerts | Schedules }
+  class AlertsPage { Alerts | Schedules · notices with OK · Undo on a transfer (undo_page_transfer) }
+  class TransferSheet { email · keep a view-only copy? · link + how-to note · Copy / Share · Cancel }
+  class TransferLinkPage { /t/secret · sign in · preview · Accept · wrong account }
+  class ViewOnlyCard { Home card tagged View only · Remove from my account }
+  class ViewOnlyBar { on the page: View only · owned by … }
   class AccountPage { profile · NotifySheet · plan · admin · log out }
-  class Sheets { DetailsSheet · ThemeSheet · MediaSheet · WishComposer · ShareSheet }
-  class data_ts { useMyPages() useAlertCount() alertIds() pageStatus() }
+  class Sheets { DetailsSheet · ThemeSheet · MediaSheet · WishesSheet · WishComposer · ShareSheet }
+  class data_ts { useMyPages() (pages + view-only pages + transfers + notices) useAlertCount() alertIds() pageStatus() }
   class saved_ts { useSaved() usePrefs() loadSaved() loadPrefs() }
   class reminders_ts { nextDate() dueStep() scheduleLabel() icsFor() }
   AppShell --> DashMenu
@@ -142,6 +148,10 @@ classDiagram
   BirthdayShell --> OwnerMenu : owner / acting admin
   BirthdayShell --> Controls : guest
   OwnerMenu --> Sheets
+  OwnerMenu --> TransferSheet : More › Transfer page
+  HomeScreen --> ViewOnlyCard
+  BirthdayShell --> ViewOnlyBar : view-only guest
+  TransferLinkPage --> data_ts
   HomeScreen --> data_ts
   HomeScreen --> ViewsSheet
   BirthdayShell --> device_ts : on load
@@ -276,13 +286,17 @@ sequenceDiagram
   alt signed in with that verified email
     DB-->>B: page preview (name, date, counts)
     B->>DB: accept_page_transfer(secret)
-    DB->>DB: owner_id := B (guard allows it only here) · A → page_viewers if keep_copy · notices for both
-    DB-->>B: It's yours now
+    DB->>DB: owner_id := B (guard allows it only here) · A → page_viewers if keep_copy
+    DB-->>B: It's yours now · Alert "…’s page is yours now" (OK)
+    DB-->>A: Alert "…’s page was transferred" (OK · Undo, transfer_id set)
   else another account
     DB-->>B: "not for this account" (masked email, no page details)
   end
-  opt within 24 h
+  alt A taps Undo in Alerts (within 24 h)
     A->>DB: undo_page_transfer(id)
-    DB->>DB: owner_id := A · B → page_viewers · notice to B
+    DB->>DB: owner_id := A · B → page_viewers · A's transfer alert cleared
+    DB-->>B: Alert "…’s page went back" (OK only: B can't undo)
+  else A taps OK
+    A->>DB: dismiss_notice (moves to Viewed; Undo gone from Alerts)
   end
 ```

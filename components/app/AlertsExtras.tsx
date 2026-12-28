@@ -22,6 +22,8 @@ export type AlertItem = {
   href?: string;
   cta?: string;
   notice?: string;
+  /** A transfer the old owner can still undo (shown on its notice). */
+  undo?: { id: string; name: string; to: string; left: string };
   action?: React.ReactNode;
 };
 

@@ -1621,3 +1621,92 @@ returns void language sql volatile security definer set search_path = public as 
 $$;
 revoke execute on function public.leave_view_only(uuid) from public, anon;
 grant execute on function public.leave_view_only(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- v0.19.0-dev.5 · Transfer notices live in Alerts with OK and Undo
+--   The old owner's "page was transferred" notice carries its transfer, so Alerts
+--   can offer Undo while the 24 hours last. Undoing clears that notice.
+-- ---------------------------------------------------------------------------
+alter table public.owner_notices add column if not exists transfer_id uuid references public.page_transfers(id) on delete set null;
+
+-- New owner: accept. Moves the page and everything on it. Returns { slug }.
+create or replace function public.accept_page_transfer(p_token text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+  v_me text := public.my_verified_email();
+  v_from text;
+  v_to text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers
+   where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') for update;
+  if not found then raise exception 'This link isn''t valid.' using errcode = 'P0001'; end if;
+  if t.status <> 'pending' then raise exception 'This link has already been used or cancelled.' using errcode = 'P0001'; end if;
+  if t.expires_at <= now() then raise exception 'This link has expired. Ask for a new one.' using errcode = 'P0001'; end if;
+  if v_me is null or v_me <> t.to_email then raise exception 'This link isn''t for this account.' using errcode = 'P0001'; end if;
+  if public.transfer_blocked(t.birthday_id) is not null then raise exception 'This page can''t be transferred right now.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.from_owner then raise exception 'This page has changed hands. Ask for a new link.' using errcode = 'P0001'; end if;
+  if (select count(*) from public.birthdays where owner_id = auth.uid()) >= 25 and not public.is_admin() then
+    raise exception 'You can have up to 25 birthday pages.' using errcode = 'P0001';
+  end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.keep_copy and t.from_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.from_owner) on conflict do nothing;
+  end if;
+  update public.page_transfers set status = 'accepted', to_owner = auth.uid(), accepted_at = now(),
+    undo_until = now() + interval '24 hours' where id = t.id;
+
+  v_from := public.first_name_of(t.from_owner);
+  v_to := public.first_name_of(auth.uid());
+  insert into public.owner_notices (owner_id, title, body, tone, transfer_id) values
+    (auth.uid(), b.first_name || '’s page is yours now', v_from || ' transferred it to you with every photo, video and wish. The guest link stays the same.', 'good', null);
+  if t.from_owner is not null then
+    insert into public.owner_notices (owner_id, title, body, tone, transfer_id) values
+      (t.from_owner, b.first_name || '’s page was transferred', v_to || ' accepted it. ' ||
+        case when t.keep_copy then 'You keep it view only. ' else '' end || 'You can undo this from Alerts for 24 hours.', 'info', t.id);
+  end if;
+  return jsonb_build_object('slug', b.slug, 'first_name', b.first_name);
+end $$;
+revoke execute on function public.accept_page_transfer(text) from public, anon;
+grant execute on function public.accept_page_transfer(text) to authenticated;
+
+-- Old owner: undo within 24 hours. Full ownership comes back; the new owner keeps it view only.
+create or replace function public.undo_page_transfer(p_transfer_id uuid)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.page_transfers;
+  b public.birthdays;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = 'P0001'; end if;
+  select * into t from public.page_transfers where id = p_transfer_id and from_owner = auth.uid() for update;
+  if not found or t.status <> 'accepted' then raise exception 'There''s nothing to undo.' using errcode = 'P0001'; end if;
+  if t.undo_until <= now() then raise exception 'The 24 hours to undo have passed.' using errcode = 'P0001'; end if;
+  select * into b from public.birthdays where id = t.birthday_id for update;
+  if b.owner_id is distinct from t.to_owner then raise exception 'This page has changed hands since.' using errcode = 'P0001'; end if;
+
+  perform set_config('wishwell.transferring', 'on', true);
+  update public.birthdays set owner_id = auth.uid(), updated_at = now() where id = b.id;
+  perform set_config('wishwell.transferring', 'off', true);
+
+  delete from public.page_viewers where birthday_id = b.id and user_id = auth.uid();
+  if t.to_owner is not null then
+    insert into public.page_viewers (birthday_id, user_id) values (b.id, t.to_owner) on conflict do nothing;
+    insert into public.owner_notices (owner_id, title, body, tone) values
+      (t.to_owner, b.first_name || '’s page went back', public.first_name_of(auth.uid()) || ' undid the transfer. You can still view the page.', 'info');
+  end if;
+  update public.page_transfers set status = 'undone', undone_at = now() where id = t.id;
+  update public.owner_notices set read_at = now() where transfer_id = t.id and owner_id = auth.uid() and read_at is null;
+  return jsonb_build_object('slug', b.slug);
+end $$;
+revoke execute on function public.undo_page_transfer(uuid) from public, anon;
+grant execute on function public.undo_page_transfer(uuid) to authenticated;
+
