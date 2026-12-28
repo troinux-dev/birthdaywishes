@@ -14,6 +14,15 @@ Every feature request, bug fix and release has an **issue** on the [project boar
 
 So a closed feature means "done and on dev, waiting for its release", and a closed release means "in production".
 
+## Every issue has, before work starts
+
+- a **user story**: "As a …, I want …, so that …";
+- **acceptance criteria**: testable checks, ticked when built and tested;
+- the **design**: board number and page on the design canvas (design comes first);
+- the **docs**: requirements in `docs/features/…`, the data model if the database changes.
+
+The issue templates (New issue › Feature request, Bug report, Release) open with these sections.
+
 ## Each item links to
 
 - the **pull request**: the PR body starts with `Item: #N · Release: #R`;

@@ -1,0 +1,51 @@
+name: Bug report
+description: Something broken. Goes on the project board as Todo.
+title: ""
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Where (dev or production, phone or computer, page), and what you saw. Screenshots help.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen (user story)
+      value: "As a …, I expect …, so that …"
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      value: |
+        1. 
+        2. 
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] The steps above no longer show the problem
+        - [ ] A test covers it
+    validations: { required: true }
+  - type: input
+    id: design
+    attributes:
+      label: Design
+      description: Board on the design canvas, if the fix changes a screen.
+  - type: input
+    id: docs
+    attributes:
+      label: Docs
+  - type: input
+    id: pr
+    attributes:
+      label: Pull request
+      placeholder: "#…"
+  - type: input
+    id: release
+    attributes:
+      label: Release
+      placeholder: "#… (Release vX.Y.Z)"
