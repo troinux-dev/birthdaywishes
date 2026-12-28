@@ -577,3 +577,17 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .al-ok { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: #F1F5FC; color: var(--w-ink); font: 700 12.5px var(--ui-sans); cursor: pointer; }
 .al-undo { background: var(--w-purple); color: var(--w-on-primary); }
 .al-acts .errors { flex-basis: 100%; text-align: right; font: 600 12px var(--ui-sans); font-style: normal; }
+
+/* ── App look and feel on phones (v0.20.0, board 30) ──
+   App screens scroll the page itself (not a frame inside it), so phone browsers hide their bars on scroll. */
+html.doc-scroll, html.doc-scroll body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: visible; background: #0E5C9E; overscroll-behavior-y: none; }
+html.doc-scroll .app { position: relative; inset: auto; min-height: 100dvh; display: flex; flex-direction: column; }
+html.doc-scroll .app-glow { position: fixed; }
+html.doc-scroll .app-scroll { position: relative; inset: auto; overflow: visible; flex: 1; min-height: 100dvh; }
+html.doc-scroll .app-sheet { min-height: 60dvh; }
+/* nothing scrolls behind an open sheet */
+html.doc-scroll body.sheet-open, html.doc-scroll body:has(.ps-wrap) { overflow: hidden; }
+/* edge to edge (Home Screen app): keep clear of the notch and status bar */
+.app-head { padding-top: calc(22px + env(safe-area-inset-top)); }
+.fs-hint { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 22px; background: rgba(10, 37, 64, .86); color: #fff; font: 600 13px var(--ui-sans); white-space: nowrap; pointer-events: none; animation: fsHint 6s ease forwards; }
+@keyframes fsHint { 0% { opacity: 0; transform: translate(-50%, -8px); } 8%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
