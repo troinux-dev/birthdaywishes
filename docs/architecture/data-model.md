@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.19.0-dev.5** (transfer notices in Alerts). New: `owner_notices.transfer_id`, so Alerts can offer Undo on a transfer notice. v0.19.0-dev.1: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
+Last updated: **v0.20.0-dev.5** (daily active users, #86). New: `daily_activity`, one row per person per day (`account` or `guest`) as a one-way code; written by `touch_activity` and `record_view` through the internal `note_activity`, read by admins only as daily totals through `admin_daily_active`. v0.19.0-dev.5: `owner_notices.transfer_id`, so Alerts can offer Undo on a transfer notice. v0.19.0-dev.1: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
 
 ## ERD
 
@@ -91,7 +91,14 @@ erDiagram
   }
   PAGE_VIEWERS { uuid birthday_id PK  uuid user_id PK  timestamptz created_at }
   PUSH_SUBSCRIPTIONS { uuid id PK  uuid user_id FK  text endpoint UK "https push endpoint"  text p256dh  text auth  timestamptz created_at }
+  DAILY_ACTIVITY {
+    date day PK "Africa/Johannesburg day"
+    text kind PK "account | guest"
+    text who PK "sha256(kind | user id or browser key); never an id, email or IP"
+  }
 ```
+
+`daily_activity` has no foreign keys on purpose: it can't be joined back to an account or a page. Rows older than 400 days are dropped.
 
 ### Who can read and write (row-level security)
 
@@ -110,6 +117,7 @@ erDiagram
 | page_transfers | — | only via `create_page_transfer`, `cancel_page_transfer`, `peek_page_transfer`, `accept_page_transfer`, `undo_page_transfer`, `my_transfers` | no direct read or write by anyone; one pending per page; 5 links per page per day |
 | owner_notices | — | read own unread rows; `dismiss_notice` (OK) | written by moderation and transfer functions; shown in **Alerts** only (not on Home) |
 | page_viewers | — | read own rows; `my_view_pages`, `view_only_owner`, `leave_view_only` | written only by accept and undo |
+| daily_activity | via `touch_activity` (signed in, counts yourself) and `record_view` only | admins read daily totals via `admin_daily_active` (never rows) | no direct read or write by anyone; one-way codes only; 50,000 guests a day at most |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
 ## UML: app structure (v0.17.0, transfer added in v0.19.0)
@@ -299,4 +307,22 @@ sequenceDiagram
   else A taps OK
     A->>DB: dismiss_notice (moves to Viewed; Undo gone from Alerts)
   end
+```
+
+## UML: daily active users (sequence, v0.20.0-dev.5)
+
+```mermaid
+sequenceDiagram
+  participant A as Signed-in app (AppShell)
+  participant G as Guest on /b/slug
+  participant DB as Supabase
+  participant AD as Admin › Accounts
+  A->>A: once a day per browser (localStorage ww:active-day)
+  A->>DB: touch_activity()
+  DB->>DB: note_activity('account', user id) → insert (day, 'account', sha256) on conflict do nothing
+  G->>DB: record_view(slug, traits, local)
+  DB->>DB: note_activity('guest', local or traits + network) (signed in → 'account')
+  AD->>DB: admin_daily_active(7 | 30 | 90)
+  DB->>DB: is_admin()? else "Not allowed"
+  DB-->>AD: [{t, accounts, guests}] for every day, zeros included
 ```

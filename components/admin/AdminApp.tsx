@@ -9,10 +9,10 @@ import LogoMark from "@/components/LogoMark";
 import { MEDIA_BUCKET, supabase } from "@/lib/supabase";
 import { BRAND } from "@/lib/brand";
 import { themeById } from "@/lib/themes";
-import { BarChart, LineChart, bucketLabel, type Unit } from "./Charts";
+import { BarChart, LineChart, StackedBarChart, bucketLabel, type Unit } from "./Charts";
 
 // Validated dark-mode pair (dataviz validator): Free blue, Paid gold. Pages purple.
-const C = { pages: "#9B6BFF", free: "#3D8EF5", paid: "#C48A12" };
+const C = { pages: "#9B6BFF", free: "#3D8EF5", paid: "#C48A12", guests: "#E07A3C" };
 const PHASE: Record<string, { label: string; color: string }> = {
   countdown: { label: "Countdown", color: "#4DA3FF" },
   celebration: { label: "Celebration", color: "#9B6BFF" },
@@ -362,6 +362,35 @@ function ReportItem({ it, reload }: { it: Item; reload: () => Promise<void> }) {
 const VIA: Record<string, string> = { google: "Google sign-in", email: "Email sign-in" };
 
 /** Every account with every one of its pages, as one-way codes. */
+/** Daily active users (#86): account users and guests per day, stacked. Admins get counts only. */
+function DailyActive() {
+  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const [rows, setRows] = useState<{ t: string; accounts: number; guests: number }[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    supabase().rpc("admin_daily_active", { p_days: days }).then(({ data, error }) => { if (error) setErr(error.message); else { setErr(null); setRows(data ?? []); } });
+  }, [days]);
+  const today = rows?.[rows.length - 1];
+  const avg = (k: "accounts" | "guests") => rows && rows.length ? Math.round(rows.reduce((n, r) => n + r[k], 0) / rows.length) : 0;
+  return (
+    <section className="adm-card adm-dau">
+      <header className="adm-row-head">
+        <div><h3>Daily active users</h3>
+          <p>People who used Wish Well each day{today ? <> · today <b>{fmt(today.accounts)}</b> account users, <b>{fmt(today.guests)}</b> guests</> : null}{rows ? <> · average <b>{fmt(avg("accounts") + avg("guests"))}</b> a day</> : null}</p></div>
+        <div className="adm-range sm" role="group" aria-label="Time range">
+          {([7, 30, 90] as const).map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{d} days</button>)}
+        </div>
+      </header>
+      {err ? <p className="errors" role="alert">{err}</p> : !rows ? <p className="adm-hint">Loading…</p> : (
+        <StackedBarChart key={days} unit="day" noun={["person", "people"]}
+          parts={[{ name: "Account users", color: C.free }, { name: "Guests", color: C.guests }]}
+          data={rows.map((r) => ({ t: r.t, v: [r.accounts, r.guests] }))} />
+      )}
+      <p className="adm-hint">Account users: signed in and used the app that day. Guests: opened a birthday page without signing in, counted once a day by a one-way browser code. No names, emails or IP addresses are kept.</p>
+    </section>
+  );
+}
+
 function Accounts() {
   const [list, setList] = useState<Account[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -388,6 +417,7 @@ function Accounts() {
         <Tile label="Accounts with pages" value={fmt(list.filter((a) => a.pages.length && a.code !== "no_account").length)} sub={`${fmt(list.filter((a) => !a.pages.length).length)} haven’t made a page yet`} />
         <Tile label="Verified" value={fmt(list.filter((a) => a.verified).length)} sub={`${fmt(list.filter((a) => a.via === "google").length)} with Google`} />
       </Pinned>
+      <DailyActive />
       <section className="adm-card">
         <header className="adm-row-head">
           <h3>All accounts <em className="adm-total">{fmt(shown.length)}</em></h3>
