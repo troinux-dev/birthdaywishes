@@ -1,0 +1,23 @@
+name: Release
+description: "A release (vX.Y.Z). In progress while on develop, Done when in production."
+title: "Release v"
+labels: ["release"]
+body:
+  - type: textarea
+    id: items
+    attributes:
+      label: Items in this release
+      description: Each closed feature, bug or chore with its PR and dev version.
+      value: |
+        - [x] #… (PR #…, vX.Y.Z-dev.N)
+    validations: { required: true }
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Production checklist
+      value: |
+        - [ ] User tested on dev
+        - [ ] Owner's go-ahead to release
+        - [ ] Database migration on production (if any)
+        - [ ] Release PR into `main` merged, deploy and security scans green
+        - [ ] Release notes and deployment record (docs/releases/)

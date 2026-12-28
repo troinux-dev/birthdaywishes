@@ -1,0 +1,42 @@
+name: Feature request
+description: A new feature or enhancement. Goes on the project board as Todo.
+title: ""
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: "As a [who], I want [what], so that [why]. Add more stories if needed."
+      value: "As a …, I want …, so that …"
+    validations: { required: true }
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Testable checks. Ticked when the feature is built and tested.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations: { required: true }
+  - type: input
+    id: design
+    attributes:
+      label: Design
+      description: Board number and page on the design canvas (design comes first).
+      placeholder: "Board 30 · page Menu"
+  - type: input
+    id: docs
+    attributes:
+      label: Docs
+      description: "Requirements doc (docs/features/…), data model if the database changes, to-do entry."
+  - type: input
+    id: pr
+    attributes:
+      label: Pull request
+      placeholder: "#…"
+  - type: input
+    id: release
+    attributes:
+      label: Release
+      placeholder: "#… (Release vX.Y.Z)"
