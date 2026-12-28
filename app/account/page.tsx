@@ -38,6 +38,11 @@ function AccountBody() {
   const [plan, setPlan] = useState<string>("free");
   const [editing, setEditing] = useState(false);
   const [signin, setSignin] = useState(false);
+  const [queue, setQueue] = useState(0); // reported pages waiting for an admin
+  useEffect(() => {
+    if (!isAdmin) return;
+    supabase().rpc("admin_reports").then(({ data }) => setQueue(Array.isArray(data) ? data.length : 0));
+  }, [isAdmin]);
   const user = session!.user;
   const name = (user.user_metadata?.full_name as string | undefined) ?? "";
   const email = user.email ?? "";
@@ -70,7 +75,7 @@ function AccountBody() {
       <Row icon="card" title="Payment method" note="Added when subscriptions launch" onClick={() => {}} />
 
       <div className="ac-gap" />
-      {isAdmin && <Row icon="shield" title="Admin" note="Admins only: overview, accounts, finance, reports" href="/admin" tone="admin" />}
+      {isAdmin && <Row icon="shield" title="Admin" note="Admins only: overview, accounts, finance, reports" href={queue ? "/admin?tab=reports" : "/admin"} tone="admin" tag={queue ? `${queue} to review` : undefined} />}
       <Row icon="logout" title="Log out" tone="danger" onClick={async () => { await supabase().auth.signOut(); window.location.href = `${siteOrigin()}/`; }} />
       <p className="ac-version">Wish Well {process.env.NEXT_PUBLIC_APP_VERSION}</p>
 

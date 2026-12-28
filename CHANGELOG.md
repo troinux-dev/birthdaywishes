@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.4) | [#88](https://github.com/troinux-dev/birthdaywishes/pull/88) | **Pinned while you scroll**: dates, month filters, calendar bar; Admin on Account |
 | [v0.20.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.3) | [#85](https://github.com/troinux-dev/birthdaywishes/pull/85) | **Header shrinks on scroll**: slim bar while scrolling, full at the top |
 | [v0.20.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.2) | [#82](https://github.com/troinux-dev/birthdaywishes/pull/82) | **Fixed app frame**: header and menu stay put; only the content scrolls |
 | [v0.20.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.1) | [#80](https://github.com/troinux-dev/birthdaywishes/pull/80) | **App look on phones**: full screen on first touch keeping time and battery, bars tuck away on scroll, Wish Well blue |
@@ -117,6 +118,17 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.0-dev.4] - 2026-12-28 · Pinned while you scroll · [PR #88](https://github.com/troinux-dev/birthdaywishes/pull/88)
+
+From user testing of the shrinking header. Item: [#87](https://github.com/troinux-dev/birthdaywishes/issues/87) · Release: [#79](https://github.com/troinux-dev/birthdaywishes/issues/79) · Design: board 33.
+
+- **Dates and month filters stay in view:** on Home, the Events dates strip and the Memories month filters pin under the header while the list scrolls.
+- **Calendar bar:** once the month scrolls away, a slim bar shows the month and the week you're in. Tap it for the full month over the list; pick a day or Hide month to fold it back.
+- **Admin on the Account tab only:** the Admin card is gone from Home. The Account tab's Admin row shows "N to review" when pages are reported.
+- No database changes.
 
 ---
 
@@ -1461,6 +1473,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.3...v0.20.0-dev.4
 [0.20.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.2...v0.20.0-dev.3
 [0.20.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.1...v0.20.0-dev.2
 [0.20.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0...v0.20.0-dev.1
