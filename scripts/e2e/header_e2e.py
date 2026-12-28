@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok("slim header gives at least 100 px back", full-slim>=100)
     pg.goto(B+"/calendar"); pg.wait_for_timeout(1200); scroll(pg,220)
     ok("Calendar: slim, Add a birthday still there", pg.evaluate("document.querySelector('.app').classList.contains('compact')") and pg.locator(".cal-add").is_visible())
-    pg.evaluate(pad.replace(".app-sheet", ".cal")); scroll(pg,900)
+    scroll(pg,2000)  # no padding: real data must be enough (#94)
     ok("Calendar: a slim bar pins once the month scrolls away", pg.locator(".cal-pin-in").is_visible())
     ok("Calendar bar: shows only one week", 1 <= pg.locator(".cal-pin-in .cal-day").count() <= 7)
     ok("Calendar bar: flush at the top", abs(pg.evaluate("document.querySelector('.cal-pin-in').getBoundingClientRect().top") - pg.evaluate("document.querySelector('.app-sheet').getBoundingClientRect().top")) < 2)
