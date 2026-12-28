@@ -61,7 +61,8 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
   }, []);
 
   return (
-    <div className={`app${compact ? " compact" : ""}`}>
+    // Every screen but Home is one centred column on a computer; its header lines up with that column (#110).
+    <div className={`app${compact ? " compact" : ""}${tab === "home" ? "" : " narrow"}`}>
       <div className="app-glow" aria-hidden />
       <div className="app-scroll">
         <header className="app-head">

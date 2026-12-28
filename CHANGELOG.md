@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.2-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2-dev.1) | [#111](https://github.com/troinux-dev/birthdaywishes/pull/111) | **Web**: every screen centred |
 | [v0.20.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1) | [#108](https://github.com/troinux-dev/birthdaywishes/pull/108) | **Admin dashboard: explanations as tooltips** (production) |
 | [v0.20.1-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.2) | [#107](https://github.com/troinux-dev/birthdaywishes/pull/107) | **Admin**: all explanations as tooltips |
 | [v0.20.1-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.1) | [#104](https://github.com/troinux-dev/birthdaywishes/pull/104) | **Daily active users**: explanation as a tooltip |
@@ -128,6 +129,14 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.2-dev.1] - 2026-12-28 · Web: every screen centred · [PR #111](https://github.com/troinux-dev/birthdaywishes/pull/111)
+
+From user testing. Item: [#110](https://github.com/troinux-dev/birthdaywishes/issues/110) · Release: [#112](https://github.com/troinux-dev/birthdaywishes/issues/112).
+
+- On a computer, Calendar, New event, Alerts and Account are now one centred column, with the header lined up with it, instead of sitting on the left. Home keeps its wide card grid; phones are unchanged.
 
 ---
 
@@ -1593,6 +1602,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.2-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1...v0.20.2-dev.1
 [0.20.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1-dev.2...v0.20.1
 [0.20.1-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1-dev.1...v0.20.1-dev.2
 [0.20.1-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0...v0.20.1-dev.1
