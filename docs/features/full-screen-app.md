@@ -24,6 +24,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
 | US5 | Phone user | a fixed app frame where only the content scrolls | it feels like an app, not a website |
 | US6 | Phone user | the browser colour to match the blue header | what's left of the browser blends in |
 | US7 | Home Screen user | the opening screen and status bar in Wish Well blue, with a proper app tile | it looks finished |
+| US10 | Phone user | the dates, month filters and a slim calendar bar to stay in view while I scroll | I never lose my place |
 | US9 | Phone user | the blue header to shrink while I scroll and come back at the top | more of the app shows |
 | US8 | Computer user | nothing to change | full screen stays my choice |
 
@@ -41,6 +42,13 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
   - the search or action becomes compact (40 px).
 
   It grows back under 8 px; the two thresholds stop it flickering. The change takes 0.28 s, with no animation when reduced motion is on.
+- **R11. Pinned while you scroll** (v0.20.0-dev.4, #87, board 33). Home › Events' dates strip and Home › Memories' month filters pin flush under the header while the list scrolls under them. A soft shadow shows only while they're pinned.
+- **R12. Calendar bar.** Once the month grid has scrolled away, a slim bar pins at the top with the month and one week: the picked day's week, else today's, else the month's first.
+  - Tap the bar: the full month opens over the list, with previous and next month.
+  - Tap a day or "Hide month" to fold it back.
+  - Back at the top, the bar goes and the normal month shows.
+  - It opens over the list, so nothing jumps.
+- **R13. Admin only on the Account tab.** Home has no Admin card. The Account tab's Admin row opens the dashboard, or its reports with an "N to review" tag when pages are reported.
 - **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.
 - **R7.** Edge to edge: `viewport-fit=cover`, a black-translucent status bar on iPhone Home Screen apps, and a header padded by the safe-area inset.
 - **R8.** Manifest: background and theme colour #1A86D9; a rounded-tile icon with transparent corners; a full-bleed icon for launchers that crop (`purpose: maskable`).

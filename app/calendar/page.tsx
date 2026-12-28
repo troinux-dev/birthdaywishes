@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, span, useMyPages } from "@/components/app/data";
@@ -64,17 +64,28 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
   }, [entries]);
   const shown = sel ? coming.filter((x) => x.e.mmdd === sel.slice(5)) : coming;
 
-  return (
-    <div className="cal">
-      <div className="cal-head">
-        <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
-        <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
-          {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
-        </span>
-        <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
-      </div>
-      <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays <span className="cal-swipe">· swipe to change month</span></p>
-      <div className="cal-grid" role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}
+  // Once the month grid has scrolled away, a slim bar pins at the top: the month and the week you're in.
+  // Tap it for the full month over the list; pick a day or tap again to fold it back (board 33).
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [pinned, setPinned] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const el = gridRef.current, sheet = el?.closest(".app-sheet") as HTMLElement | null;
+    if (!el || !sheet) return;
+    const on = () => {
+      const gone = el.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top < 24;
+      setPinned(gone);
+      if (!gone) setOpen(false);
+    };
+    sheet.addEventListener("scroll", on, { passive: true }); on();
+    return () => sheet.removeEventListener("scroll", on);
+  }, []);
+  // The week shown in the bar: the picked day's, else today's in this month, else the month's first week.
+  const focusDay = sel && sel.startsWith(`${ym.y}-${pad(ym.m + 1)}`) ? Number(sel.slice(8)) : isNow ? today.getDate() : 1;
+  const focusRow = Math.floor((lead + focusDay - 1) / 7);
+
+  const grid = (week: boolean) => (
+      <div className="cal-grid" role="grid" aria-label={`${week ? "This week of " : ""}${MONTHS[ym.m]} ${ym.y}`}
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
           const t0 = touch.current; touch.current = null;
@@ -85,6 +96,7 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
         onKeyDown={(e) => { if (e.key === "PageDown") next(); if (e.key === "PageUp") prev(); }}>
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="cal-dow" aria-hidden>{d}</span>)}
         {cells.map((d, i) => {
+          if (week && Math.floor(i / 7) !== focusRow) return null;
           if (!d) return <span key={i} />;
           const iso = `${ym.y}-${pad(ym.m + 1)}-${pad(d)}`;
           const list = byDay[iso.slice(5)] ?? [];
@@ -92,13 +104,45 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
             <button key={i} type="button" role="gridcell"
               className={`cal-day ${iso === todayIso ? "today" : ""} ${list.length ? "has" : ""} ${sel === iso ? "sel" : ""}`}
               aria-label={`${d} ${MONTHS[ym.m]}${list.length ? `: ${list.map((e) => e.title).join(", ")}` : ""}`}
-              onClick={() => setSel(sel === iso ? null : iso)}>
+              onClick={() => { setSel(sel === iso ? null : iso); setOpen(false); }}>
               <b>{d}</b>
               <span className="cal-dots">{list.slice(0, 3).map((e) => <i key={e.key} className={e.kind} />)}</span>
             </button>
           );
         })}
       </div>
+
+  );
+
+  return (
+    <div className="cal">
+      {pinned && (
+        <div className="cal-pin">
+          <div className={`cal-pin-in${open ? " open" : ""}`}>
+            <button type="button" className="cal-pin-bar" aria-expanded={open} onClick={() => setOpen(!open)}>
+              <span>{MONTHS[ym.m]} {ym.y}</span>
+              <small>{open ? "Hide month" : "Full month"} <Icon name="chevron" size={14} stroke={2.6} /></small>
+            </button>
+            {open && (
+              <div className="cal-head">
+                <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
+                <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}</span>
+                <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
+              </div>
+            )}
+            {grid(!open)}
+          </div>
+        </div>
+      )}
+      <div className="cal-head">
+        <button type="button" className="cal-nav" onClick={prev} aria-label={`Previous month, ${MONTHS[(ym.m + 11) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} className="flip" /></button>
+        <span className="cal-month"><b>{MONTHS[ym.m]}</b> {ym.y}
+          {!isNow && <button type="button" className="cal-today" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Today</button>}
+        </span>
+        <button type="button" className="cal-nav" onClick={next} aria-label={`Next month, ${MONTHS[(ym.m + 1) % 12]}`}><Icon name="chevron" size={20} stroke={2.4} /></button>
+      </div>
+      <p className="cal-legend"><i className="page" />Your pages <i className="saved" />Saved birthdays <span className="cal-swipe">· swipe to change month</span></p>
+      <div ref={gridRef}>{grid(false)}</div>
 
       <CalendarExtras />
       <p className="cal-sec">{sel ? `On ${shortDate(sel)}` : "Coming up"}{sel && <button type="button" onClick={() => setSel(null)}>Show all</button>}</p>
