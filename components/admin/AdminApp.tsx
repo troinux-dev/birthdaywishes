@@ -9,6 +9,7 @@ import LogoMark from "@/components/LogoMark";
 import { MEDIA_BUCKET, supabase } from "@/lib/supabase";
 import { BRAND } from "@/lib/brand";
 import { themeById } from "@/lib/themes";
+import { Icon } from "@/components/app/icons";
 import { BarChart, LineChart, StackedBarChart, bucketLabel, type Unit } from "./Charts";
 
 // Validated dark-mode pair (dataviz validator): Free blue, Paid gold. Pages purple.
@@ -367,6 +368,14 @@ function DailyActive() {
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [rows, setRows] = useState<{ t: string; accounts: number; guests: number }[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    if (!tip) return;
+    const close = (e: Event) => { if (!(e.target as Element).closest?.(".adm-info")) setTip(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setTip(false); };
+    document.addEventListener("pointerdown", close); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [tip]);
   useEffect(() => {
     supabase().rpc("admin_daily_active", { p_days: days }).then(({ data, error }) => { if (error) setErr(error.message); else { setErr(null); setRows(data ?? []); } });
   }, [days]);
@@ -375,7 +384,17 @@ function DailyActive() {
   return (
     <section className="adm-card adm-dau">
       <header className="adm-row-head">
-        <div><h3>Daily active users</h3>
+        <div><h3>Daily active users{" "}
+          <span className="adm-info" onMouseEnter={() => setTip(true)} onMouseLeave={() => setTip(false)}>
+            <button type="button" aria-label="Who counts as active" aria-expanded={tip} aria-describedby={tip ? "dau-tip" : undefined} onClick={() => setTip(!tip)}><Icon name="info" size={15} /></button>
+            {tip && (
+              <span id="dau-tip" role="tooltip" className="adm-info-tip">
+                <b>Account users:</b> signed in and used the app that day.<br />
+                <b>Guests:</b> opened a birthday page without signing in, counted once a day by a one-way browser code.<br />
+                No names, emails or IP addresses are kept.
+              </span>
+            )}
+          </span></h3>
           <p>People who used Wish Well each day{today ? <> · today <b>{fmt(today.accounts)}</b> account users, <b>{fmt(today.guests)}</b> guests</> : null}{rows ? <> · average <b>{fmt(avg("accounts") + avg("guests"))}</b> a day</> : null}</p></div>
         <div className="adm-range sm" role="group" aria-label="Time range">
           {([7, 30, 90] as const).map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{d} days</button>)}
@@ -386,7 +405,6 @@ function DailyActive() {
           parts={[{ name: "Account users", color: C.free }, { name: "Guests", color: C.guests }]}
           data={rows.map((r) => ({ t: r.t, v: [r.accounts, r.guests] }))} />
       )}
-      <p className="adm-hint">Account users: signed in and used the app that day. Guests: opened a birthday page without signing in, counted once a day by a one-way browser code. No names, emails or IP addresses are kept.</p>
     </section>
   );
 }
