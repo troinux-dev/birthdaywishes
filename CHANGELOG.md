@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.1) | [#80](https://github.com/troinux-dev/birthdaywishes/pull/80) | **App look on phones**: full screen on first touch keeping time and battery, bars tuck away on scroll, Wish Well blue |
 | [v0.19.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0) | [#77](https://github.com/troinux-dev/birthdaywishes/pull/77) | **Release**: v0.19.0-dev.1 to dev.5: page transfer with a magic link, transfer alerts with OK and Undo, view-only copies, project board tracking, issue templates, feature table, ERD and UML |
 | [v0.19.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.5) | [#76](https://github.com/troinux-dev/birthdaywishes/pull/76) | **Transfer alerts**: transfer notices move to Alerts with OK and Undo (Undo for the old owner only); ERD and UML updated |
 | [v0.19.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.4) | [#74](https://github.com/troinux-dev/birthdaywishes/pull/74) | **Feature table**: docs/feature_table.md lists every feature with its issue, release and description |
@@ -114,6 +115,27 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.0-dev.1] - 2026-12-28 · App look and feel on phones · [PR #80](https://github.com/troinux-dev/birthdaywishes/pull/80)
+
+**On dev for user testing.** Item: [#78](https://github.com/troinux-dev/birthdaywishes/issues/78) · Release: [#79](https://github.com/troinux-dev/birthdaywishes/issues/79) · Design: board 30 · Docs: [docs/features/full-screen-app.md](docs/features/full-screen-app.md).
+
+- **Full screen on the first touch (Android phone browsers):**
+  - The address bar and browser menus go, and the phone's status bar (time, battery) stays.
+  - The touch still does what was tapped.
+  - It comes back on the next touch after a file picker, share sheet or the back gesture.
+  - Turning it off (More › Fullscreen, guest controls, F) is respected until it's turned on again.
+  - A small "Tap anywhere for full screen" hint shows until it's on.
+- **Bars tuck away on scroll:** app screens now scroll the page itself instead of a frame inside it, so phone browsers hide their bars as you scroll. On iPhone, Safari shrinks to a small strip. Nothing scrolls behind an open sheet.
+- **Wish Well blue:**
+  - the browser colour matches the header on app screens;
+  - opened from the Home Screen, the opening screen and status bar are blue, with a rounded app tile instead of a black square;
+  - a new full-bleed icon for launchers that crop icons.
+- **Edge to edge:** content stays clear of the notch and status bar (`viewport-fit=cover`, safe-area padding).
+- Computers are unchanged. No database changes.
+- Also merges `main` (v0.19.0) back into `develop`.
 
 ---
 
@@ -1411,6 +1433,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0...v0.20.0-dev.1
 [0.19.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.5...v0.19.0
 [0.19.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.4...v0.19.0-dev.5
 [0.19.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.3...v0.19.0-dev.4
