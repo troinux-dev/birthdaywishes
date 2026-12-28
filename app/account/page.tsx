@@ -15,7 +15,7 @@ import { useStuck } from "@/components/app/useStuck";
 /** Account: profile, notifications, plan & billing, log out (+ Admin for admins). Board 17. */
 export default function AccountPage() {
   return (
-    <AppShell tab="acct" title={<h1>Your <span>account</span></h1>}>
+    <AppShell tab="acct" title={<h1>Account</h1>}>
       <AccountBody />
     </AppShell>
   );
