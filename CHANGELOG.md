@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
 | [v0.18.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.4) | [#60](https://github.com/troinux-dev/birthdaywishes/pull/60) | **Dev only**: looping 9:16 onboarding ad (docs/marketing) + to-do; views tooltip beside tall bars |
 | [v0.18.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.3) | [#59](https://github.com/troinux-dev/birthdaywishes/pull/59) | **Docs**: page transfer added to the to-do list with a proposed secure flow |
@@ -74,6 +75,27 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.18.0-dev.6] - 2026-12-28 · One app font, theme pill, Memories by month · [PR #63](https://github.com/troinux-dev/birthdaywishes/pull/63)
+
+**Dev only, not in production; waiting for user testing.** From design feedback, boards 24 and 28.
+
+- **Fonts are consistent:**
+  - The app's own controls use DM Sans everywhere: the owner's menu, every pop-up (Customize, Photos & videos, Wishes, Page details, Invite, Report), the guest controls, the wish form, notes and menus.
+  - Before, on a themed page they switched to the theme's fonts (for example Nunito and Luckiest Guy on Sky Sprint).
+  - Admin codes and the `{age}` placeholder drop the typewriter font.
+  - Theme fonts stay where they belong: the birthday page itself (name, countdown, wish cards, slideshow). The wish you're writing still previews in the wish card's own font.
+- **Theme pill on Home (board 24):** the theme is no longer "/ Sky Sprint" after the person's name. It's a small pill beside the name, with a dot in the theme's two main colours. Screen readers hear "Theme: Sky Sprint".
+- **Memories by month (board 28):**
+  - On the Memories tab, the week of dates is replaced by month filters: All, then each month newest first, with counts.
+  - Memories are grouped under month headings and sorted by name within each month.
+  - Search still works inside a month. The filters only appear when there's more than one month to choose from.
+
+**Database:** none.
+
+**Why it matters:** the app feels like one product on every page, and owners can find a past celebration by when it happened.
 
 ---
 
@@ -1220,6 +1242,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
+[0.18.0-dev.6]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.5...v0.18.0-dev.6
 [0.18.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.4...v0.18.0-dev.5
 [0.18.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.3...v0.18.0-dev.4
 [0.18.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.2...v0.18.0-dev.3
