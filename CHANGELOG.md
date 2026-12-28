@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.20.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.5) | [#89](https://github.com/troinux-dev/birthdaywishes/pull/89) | **Daily active users**: admin chart, account users vs guests |
 | [v0.20.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.4) | [#88](https://github.com/troinux-dev/birthdaywishes/pull/88) | **Pinned while you scroll**: dates, month filters, calendar bar; Admin on Account |
 | [v0.20.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.3) | [#85](https://github.com/troinux-dev/birthdaywishes/pull/85) | **Header shrinks on scroll**: slim bar while scrolling, full at the top |
 | [v0.20.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.0-dev.2) | [#82](https://github.com/troinux-dev/birthdaywishes/pull/82) | **Fixed app frame**: header and menu stay put; only the content scrolls |
@@ -118,6 +119,22 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.20.0-dev.5] - 2026-12-28 · Daily active users on the admin Accounts tab · [PR #89](https://github.com/troinux-dev/birthdaywishes/pull/89)
+
+Item: [#86](https://github.com/troinux-dev/birthdaywishes/issues/86) · Release: [#79](https://github.com/troinux-dev/birthdaywishes/issues/79) · Design: board 34 · Docs: `docs/features/admin-daily-active-users.md`
+
+- **New chart after the KPI tiles:** people who used Wish Well each day, as stacked bars of account users (blue) and guests (orange), over 7, 30 or 90 days. Tap a bar for the numbers; a summary gives today's numbers and the daily average.
+- **Counting:** account users when they open the app or a page signed in, guests when they open a birthday page. Each person counts once a day.
+- **Private:** only one-way codes are kept, never names, emails, IP addresses or pages. Admins get daily totals only.
+- **Database:**
+  - new table `daily_activity`;
+  - new functions `note_activity` (internal), `touch_activity`, `admin_daily_active`;
+  - `record_view` now counts the visitor.
+  
+  Applied on dev; production at release. ERD/UML updated.
 
 ---
 
@@ -1473,6 +1490,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.4...v0.20.0-dev.5
 [0.20.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.3...v0.20.0-dev.4
 [0.20.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.2...v0.20.0-dev.3
 [0.20.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.0-dev.1...v0.20.0-dev.2

@@ -7,6 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import LogoMark from "@/components/LogoMark";
 import NotchMenu, { type MenuItem } from "./NotchMenu";
 import { useAlertCount } from "./data";
+import { supabase } from "@/lib/supabase";
 import InstallPrompt from "./InstallPrompt";
 import NotifyPrompt from "./NotifyPrompt";
 
@@ -25,6 +26,16 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
   requireAuth?: boolean;
 }) {
   const { session, authReady } = useAuth();
+  // Daily active users (#86): count this signed-in person once a day (the server keeps only a one-way code).
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (!uid) return;
+    const day = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+    try { if (localStorage.getItem("ww:active-day") === `${uid.slice(0, 8)}|${day}`) return; } catch { /* storage off: count anyway */ }
+    supabase().rpc("touch_activity").then(({ error }) => {
+      if (!error) try { localStorage.setItem("ww:active-day", `${uid.slice(0, 8)}|${day}`); } catch { /* ignore */ }
+    });
+  }, [uid]);
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
