@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import LogoMark from "@/components/LogoMark";
 import NotchMenu, { type MenuItem } from "./NotchMenu";
@@ -38,8 +38,19 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
     return () => { if (meta && before) meta.content = before; };
   }, []);
 
+  // Header that shrinks on scroll (v0.20.0, #84): full at the top, a slim bar once the content scrolls.
+  // Two thresholds (shrink past 40px, grow back under 8px) so it never flickers at one point.
+  const sheet = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const el = sheet.current; if (!el) return;
+    const on = () => setCompact((c) => (c ? el.scrollTop > 8 : el.scrollTop > 40));
+    el.addEventListener("scroll", on, { passive: true }); on();
+    return () => el.removeEventListener("scroll", on);
+  }, []);
+
   return (
-    <div className="app">
+    <div className={`app${compact ? " compact" : ""}`}>
       <div className="app-glow" aria-hidden />
       <div className="app-scroll">
         <header className="app-head">
@@ -53,7 +64,7 @@ export default function AppShell({ tab, title, aside, children, requireAuth = tr
             {aside}
           </div>
         </header>
-        <main className="app-sheet">{(!requireAuth || session) ? children : <p className="hint">Loading…</p>}</main>
+        <main className="app-sheet" ref={sheet}>{(!requireAuth || session) ? children : <p className="hint">Loading…</p>}</main>
       </div>
       {session && <DashMenu tab={tab} />}
       {session && <><InstallPrompt /><NotifyPrompt /></>}

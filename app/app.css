@@ -588,3 +588,29 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .app-head { padding-top: calc(22px + env(safe-area-inset-top)); }
 .fs-hint { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 22px; background: rgba(10, 37, 64, .86); color: #fff; font: 600 13px var(--ui-sans); white-space: nowrap; pointer-events: none; animation: fsHint 6s ease forwards; }
 @keyframes fsHint { 0% { opacity: 0; transform: translate(-50%, -8px); } 8%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* ── Header that shrinks on scroll (v0.20.0-dev.3, #84, board 32) ──
+   Full at the top. Once the content scrolls: the date hides, the logo stays, the title moves up beside it
+   and gets smaller, and the search or action gets compact. Scrolling back to the top restores it. */
+.app-head { transition: padding .28s ease; }
+.app-logo svg, .app-logo img { transition: width .28s ease, height .28s ease; }
+.app-kicker { max-height: 24px; overflow: hidden; transition: max-height .28s ease, opacity .2s ease, margin .28s ease; }
+.app-title h1, .home-tabs button { transition: font-size .28s ease, padding .28s ease; }
+.app-title-row { transition: padding .28s ease, margin .28s ease; }
+.home-search { transition: height .28s ease; }
+.app.compact .app-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+.app.compact .app-kicker { max-height: 0; opacity: 0; margin: 0; }
+.app.compact .app-top { position: relative; z-index: 1; pointer-events: none; }
+.app.compact .app-top > * { pointer-events: auto; }
+/* the title rises into the logo row, between the logo and the account */
+.app.compact .app-title-row { margin-top: -38px; padding: 0 0 12px 50px; gap: 10px; align-items: center; }
+.app.compact .app-title { min-height: 38px; display: flex; align-items: center; padding-right: 52px; }
+.app.compact .app-title h1, .app.compact .home-tabs button { font-size: 21px; }
+.app.compact .home-tabs { gap: 18px; }
+.app.compact .home-tabs button { padding-bottom: 4px; border-bottom-width: 2px; }
+.app.compact .app-title-row > :not(.app-title) { flex-basis: 100%; max-width: none; }
+.app.compact .home-search { height: 40px; }
+.app.compact .app-title-row .cal-add, .app.compact .app-title-row .ps-go, .app.compact .app-title-row button:not(.home-tabs button) { min-height: 38px; padding-top: 0; padding-bottom: 0; }
+.app.compact .app-logo svg, .app.compact .app-logo img { width: 32px; height: 32px; }
+.app.compact .app-avatar { width: 34px !important; height: 34px !important; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .app-head, .app-kicker, .app-title h1, .home-tabs button, .app-title-row, .home-search { transition: none; } }
