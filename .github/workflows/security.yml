@@ -53,7 +53,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+      # Needs the repository's Dependency graph (Settings › Code security). Until it's on, warn instead of
+      # failing; known-vulnerable packages are still blocked by the Dependencies (npm audit) job.
+      - name: Is the dependency graph on?
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/dependency-graph/compare/${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" >/dev/null 2>&1; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Dependency graph is off::Turn it on in Settings › Code security › Dependency graph so new packages are reviewed. npm audit still blocks known vulnerabilities."
+          fi
+      - if: steps.graph.outputs.on == 'true'
+        uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
 
