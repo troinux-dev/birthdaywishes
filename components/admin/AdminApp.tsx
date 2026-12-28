@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import SignedInMenu from "@/components/app/SignedInMenu";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthProvider";
 import LogoMark from "@/components/LogoMark";
@@ -76,8 +76,28 @@ function Tile({ label, value, sub, color }: { label: string; value: string; sub:
     </div>
   );
 }
+/** An info icon that shows an explanation on hover or tap (closes on an outside tap or Escape). The panel spans its card. */
+function InfoTip({ label, children }: { label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", close); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <span ref={box} className="adm-info" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" aria-label={`About ${label}`} aria-expanded={open} aria-describedby={open ? id : undefined} onClick={() => setOpen(!open)}><Icon name="info" size={15} /></button>
+      {open && <span id={id} role="tooltip" className="adm-info-tip">{children}</span>}
+    </span>
+  );
+}
+
 function Card({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
-  return <section className="adm-card"><header><h3>{title}</h3><p>{sub}</p></header>{children}</section>;
+  return <section className="adm-card"><header><h3>{title} <InfoTip label={title}>{sub}</InfoTip></h3></header>{children}</section>;
 }
 const Phase = ({ p }: { p: string }) => (
   <span className="adm-phase"><i style={{ background: PHASE[p]?.color }} />{PHASE[p]?.label ?? p}</span>
@@ -230,7 +250,7 @@ function Overview({ a, rangeLabel, openReports }: { a: Analytics | null; rangeLa
         </Card>
       </div>
       <section className="adm-card">
-        <header className="adm-row-head"><h3>All pages <em className="adm-total">{fmt(a.rows.length)}</em></h3><p>Every page, whatever the time range. IDs are one-way codes: no names, links or photos, and rows can’t be opened.</p></header>
+        <header className="adm-row-head"><h3>All pages <em className="adm-total">{fmt(a.rows.length)}</em> <InfoTip label="All pages">Every page, whatever the time range. IDs are one-way codes: no names, links or photos, and rows can’t be opened.</InfoTip></h3></header>
         <RowsTable rows={a.rows} cols={["account", "created", "phase", "theme", "plan", "reports"]} empty="No pages yet." />
       </section>
     </>
@@ -261,7 +281,7 @@ function FinanceTab({ f }: { f: Finance | null }) {
         </Card>
       </div>
       <section className="adm-card">
-        <header className="adm-row-head"><h3>Paying accounts</h3><p>Accounts that make money, most pages first. Account IDs are one-way codes; no emails or names.</p></header>
+        <header className="adm-row-head"><h3>Paying accounts <InfoTip label="Paying accounts">Accounts that make money, most pages first. Account IDs are one-way codes; no emails or names.</InfoTip></h3></header>
         {f.paying.length ? (
           <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th>Account ID</th><th>Plan</th><th>Paying since</th><th className="num">Pages</th><th className="num">Live now</th></tr></thead>
@@ -290,8 +310,7 @@ function Reports({ items, reload }: { items: Item[] | null; reload: () => Promis
   if (!items) return <p className="adm-hint">Loading…</p>;
   return (
     <section className="adm-card">
-      <header className="adm-row-head"><h3>Reported pages {items.length > 0 && <em className="adm-count">{items.length} open</em>}</h3>
-        <p>Only pages someone reported (or whose owner asked for a review) appear here. You can act on them until the report is closed.</p></header>
+      <header className="adm-row-head"><h3>Reported pages {items.length > 0 && <em className="adm-count">{items.length} open</em>} <InfoTip label="Reported pages">Only pages someone reported (or whose owner asked for a review) appear here. You can act on them until the report is closed.</InfoTip></h3></header>
       {items.length === 0 ? <p className="adm-hint">Nothing to review. Reported pages will show up here.</p> : (
         <ul className="adm-reports">{items.map((it) => <ReportItem key={it.id} it={it} reload={reload} />)}</ul>
       )}
@@ -368,14 +387,6 @@ function DailyActive() {
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [rows, setRows] = useState<{ t: string; accounts: number; guests: number }[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [tip, setTip] = useState(false);
-  useEffect(() => {
-    if (!tip) return;
-    const close = (e: Event) => { if (!(e.target as Element).closest?.(".adm-info")) setTip(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setTip(false); };
-    document.addEventListener("pointerdown", close); document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
-  }, [tip]);
   useEffect(() => {
     supabase().rpc("admin_daily_active", { p_days: days }).then(({ data, error }) => { if (error) setErr(error.message); else { setErr(null); setRows(data ?? []); } });
   }, [days]);
@@ -385,17 +396,12 @@ function DailyActive() {
     <section className="adm-card adm-dau">
       <header className="adm-row-head">
         <div><h3>Daily active users{" "}
-          <span className="adm-info" onMouseEnter={() => setTip(true)} onMouseLeave={() => setTip(false)}>
-            <button type="button" aria-label="Who counts as active" aria-expanded={tip} aria-describedby={tip ? "dau-tip" : undefined} onClick={() => setTip(!tip)}><Icon name="info" size={15} /></button>
-            {tip && (
-              <span id="dau-tip" role="tooltip" className="adm-info-tip">
-                <b>Account users:</b> signed in and used the app that day.<br />
-                <b>Guests:</b> opened a birthday page without signing in, counted once a day by a one-way browser code.<br />
-                No names, emails or IP addresses are kept.
-              </span>
-            )}
-          </span></h3>
-          <p>People who used Wish Well each day{today ? <> · today <b>{fmt(today.accounts)}</b> account users, <b>{fmt(today.guests)}</b> guests</> : null}{rows ? <> · average <b>{fmt(avg("accounts") + avg("guests"))}</b> a day</> : null}</p></div>
+          <InfoTip label="Daily active users">
+            <b>Account users:</b> signed in and used the app that day.<br />
+            <b>Guests:</b> opened a birthday page without signing in, counted once a day by a one-way browser code.<br />
+            No names, emails or IP addresses are kept.
+          </InfoTip></h3>
+          <p>{today ? <>Today <b>{fmt(today.accounts)}</b> account users, <b>{fmt(today.guests)}</b> guests</> : null}{rows ? <> · average <b>{fmt(avg("accounts") + avg("guests"))}</b> a day</> : null}</p></div>
         <div className="adm-range sm" role="group" aria-label="Time range">
           {([7, 30, 90] as const).map((d) => <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{d} days</button>)}
         </div>
@@ -438,7 +444,7 @@ function Accounts() {
       <DailyActive />
       <section className="adm-card">
         <header className="adm-row-head">
-          <h3>All accounts <em className="adm-total">{fmt(shown.length)}</em></h3>
+          <h3>All accounts <em className="adm-total">{fmt(shown.length)}</em> <InfoTip label="All accounts">Accounts and pages are one-way codes: no emails, names or links. Newest accounts first.</InfoTip></h3>
           <div className="adm-acc-tools">
             <input type="search" className="adm-search" placeholder="Find ac_… or pg_…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find an account or page code" />
             <div className="adm-range sm" role="group" aria-label="Plan">
@@ -447,7 +453,6 @@ function Accounts() {
             <button type="button" className="ghost-sm adm-toggle" onClick={() => { setAllOpen(!allOpen); setOpen({}); }}>{allOpen ? "Collapse all" : "Expand all"}</button>
           </div>
         </header>
-        <p className="adm-hint">Accounts and pages are one-way codes: no emails, names or links. Newest accounts first.</p>
         {shown.length === 0 ? <p className="adm-hint">No accounts match.</p> : (
           <ul className="adm-accounts">
             {shown.map((a) => (
