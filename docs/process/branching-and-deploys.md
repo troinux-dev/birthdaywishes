@@ -61,3 +61,7 @@ Dev and production have **separate Supabase projects** (see [environments.md](en
 ## Setting up the dev environment
 
 The one-time steps (Vercel settings, Supabase sign-in addresses, Google) are in [environments.md](environments.md).
+
+## Tracking
+
+Every feature, bug fix and release is an issue on the project board, linked to its PR, docs and design; see [tracking.md](tracking.md).

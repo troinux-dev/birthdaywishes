@@ -1,0 +1,84 @@
+# Keeps the project board (github.com/users/troinux-dev/projects/1) in step with issues and pull requests.
+#   Items (issues labelled type:feature / type:bug / type:chore):
+#     open → Todo · label "in-progress" → In Progress · closed (deployed to develop) → Done
+#   Releases (issues labelled "release"):
+#     open → Todo · label "in-progress" (on develop) → In Progress · closed (in production) → Done
+#   Pull requests: open → In Progress · merged → Done
+# Needs a repository secret PROJECT_TOKEN: a classic token with the "project" scope
+# (docs/process/tracking.md). Without it, this job warns and does nothing.
+name: Project board
+
+on:
+  issues:
+    types: [opened, reopened, closed, labeled, unlabeled]
+  pull_request_target:
+    types: [opened, reopened, closed, ready_for_review]
+  schedule:
+    - cron: "23 5 * * *" # daily catch-up
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-board
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the token is set
+        id: token
+        env:
+          T: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "::warning::PROJECT_TOKEN isn't set, so the project board can't be updated. See docs/process/tracking.md."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Sync to the board
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            // Runs only GitHub API calls: never checks out or runs code from the pull request.
+            const OWNER = "troinux-dev", NUMBER = 1;
+            const q = await github.graphql(`query($o:String!,$n:Int!){ user(login:$o){ projectV2(number:$n){ id
+              fields(first:50){ nodes{ ... on ProjectV2SingleSelectField { id name options { id name } } } } } } }`, { o: OWNER, n: NUMBER });
+            const project = q.user.projectV2;
+            const status = project.fields.nodes.find((f) => f && f.name === "Status");
+            if (!status) { core.setFailed("The board has no Status field"); return; }
+            const pick = (...names) => status.options.find((o) => names.includes(o.name.toLowerCase().replace(/\s+/g, " ")));
+            const TODO = pick("todo", "backlog"), DOING = pick("in progress"), DONE = pick("done");
+            const names = (x) => (x.labels || []).map((l) => (typeof l === "string" ? l : l.name));
+
+            function wanted(x, isPR) {
+              if (isPR) {
+                if (x.merged_at || x.merged) return DONE;
+                return x.state === "open" && !x.draft ? DOING : null;
+              }
+              const l = names(x);
+              if (!l.some((n) => n.startsWith("type:") || n === "release")) return null; // only tracked items
+              if (x.state === "closed") return x.state_reason === "not_planned" ? null : DONE;
+              return l.includes("in-progress") ? DOING : TODO;
+            }
+            async function sync(x, isPR) {
+              const opt = wanted(x, isPR);
+              if (!opt) return;
+              const add = await github.graphql(`mutation($p:ID!,$c:ID!){ addProjectV2ItemById(input:{projectId:$p, contentId:$c}){ item { id } } }`,
+                { p: project.id, c: x.node_id });
+              await github.graphql(`mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){ updateProjectV2ItemFieldValue(input:{projectId:$p, itemId:$i, fieldId:$f, value:{ singleSelectOptionId:$o } }){ projectV2Item { id } } }`,
+                { p: project.id, i: add.addProjectV2ItemById.item.id, f: status.id, o: opt.id });
+              core.info(`#${x.number} → ${opt.name}`);
+            }
+
+            const { owner, repo } = context.repo;
+            if (context.eventName === "issues") return sync(context.payload.issue, false);
+            if (context.eventName === "pull_request_target") return sync(context.payload.pull_request, true);
+            // Daily or by hand: everything since the board started (issues from #66, pull requests from #65).
+            const issues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "all", per_page: 100 });
+            for (const x of issues.filter((i) => i.number >= 65)) {
+              if (x.pull_request) {
+                const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: x.number });
+                await sync(pr, true);
+              } else await sync(x, false);
+            }
