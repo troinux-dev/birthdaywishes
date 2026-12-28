@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.19.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.4) | [#74](https://github.com/troinux-dev/birthdaywishes/pull/74) | **Feature table**: docs/feature_table.md lists every feature with its issue, release and description |
 | [v0.19.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.3) | [#72](https://github.com/troinux-dev/birthdaywishes/pull/72) | **Issue templates**: feature, bug and release, with user story and acceptance criteria |
 | [v0.19.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.2) | [#70](https://github.com/troinux-dev/birthdaywishes/pull/70) | **Project board**: issues and PRs for every feature, fix and release, synced by a workflow |
 | [v0.19.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.1) | [#65](https://github.com/troinux-dev/birthdaywishes/pull/65) | **Page transfer**: one-use magic link shown in the app, bound to one email, view-only copy option, 24 h undo; Play Store plan in to-do |
@@ -111,6 +112,15 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.19.0-dev.4] - 2026-12-28 · Feature table · [PR #74](https://github.com/troinux-dev/birthdaywishes/pull/74)
+
+- **Docs:** [docs/feature_table.md](docs/feature_table.md) lists all 39 features, oldest first. Each row has a number, a link to its issue (or its PR, for features from before issues were used), the production version that released it, the feature name and a short description.
+- Page transfer, project board tracking and this table show as "v0.19.0 (on dev)". The Play Store item shows as "Not started".
+- The tracking rules now say every new feature adds a row in its own PR.
+- No app or database changes.
 
 ---
 
@@ -1360,6 +1370,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.19.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.3...v0.19.0-dev.4
 [0.19.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.2...v0.19.0-dev.3
 [0.19.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.1...v0.19.0-dev.2
 [0.19.0-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.18.0-dev.7...v0.19.0-dev.1
