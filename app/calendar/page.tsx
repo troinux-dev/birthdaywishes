@@ -120,7 +120,8 @@ function CalendarBody({ ym, setYm }: { ym: { y: number; m: number }; setYm: (v: 
         <div className="cal-pin">
           <div className={`cal-pin-in${open ? " open" : ""}`}>
             <button type="button" className="cal-pin-bar" aria-expanded={open} onClick={() => setOpen(!open)}>
-              <span>{MONTHS[ym.m]} {ym.y}</span>
+              {/* Open, the month's own header names it, so the bar doesn't repeat it */}
+              <span>{open ? "" : `${MONTHS[ym.m]} ${ym.y}`}</span>
               <small>{open ? "Hide month" : "Full month"} <Icon name="chevron" size={14} stroke={2.6} /></small>
             </button>
             {open && (

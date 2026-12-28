@@ -44,7 +44,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
   It grows back under 8 px; the two thresholds stop it flickering. The change takes 0.28 s, with no animation when reduced motion is on.
 - **R11. Pinned while you scroll** (v0.20.0-dev.4, #87, board 33). Home › Events' dates strip and Home › Memories' month filters pin flush under the header while the list scrolls under them. A soft shadow shows only while they're pinned.
 - **R12. Calendar bar.** Once the month grid has scrolled away, a slim bar pins at the top with the month and one week: the picked day's week, else today's, else the month's first.
-  - Tap the bar: the full month opens over the list, with previous and next month.
+  - Tap the bar: the full month opens over the list, with previous and next month. The bar then shows only "Hide month", so the month name appears once (v0.20.0-dev.7, #92).
   - Tap a day or "Hide month" to fold it back.
   - Back at the top, the bar goes and the normal month shows.
   - It opens over the list, so nothing jumps.
