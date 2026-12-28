@@ -16,7 +16,7 @@ export default function CalendarPage() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   return (
-    <AppShell tab="cal" title={<h1>{MONTHS[ym.m]} <span>{ym.y}</span></h1>} aside={<CalendarAside />}>
+    <AppShell tab="cal" title={<h1>Event <span>calendar</span></h1>} aside={<CalendarAside />}>
       <CalendarBody ym={ym} setYm={setYm} />
     </AppShell>
   );
