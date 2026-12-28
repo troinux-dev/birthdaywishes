@@ -1302,3 +1302,13 @@ returns void language sql security definer set search_path = public as $$
 $$;
 revoke execute on function public.push_off(text) from public, anon;
 grant execute on function public.push_off(text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- v0.18.0-dev.5 · Owners can hide photos and videos (wishes already have `hidden`)
+--   Hidden media stays for the owner (and admins acting on reports) but leaves the
+--   public page, balloons, slideshow and Memories. Delete still removes it for good.
+-- ---------------------------------------------------------------------------
+alter table public.media add column if not exists hidden boolean not null default false;
+drop policy if exists "media public read" on public.media;
+create policy "media public read" on public.media for select to anon, authenticated
+  using ((public.birthday_public(birthday_id) and not hidden) or public.can_manage_birthday(birthday_id));

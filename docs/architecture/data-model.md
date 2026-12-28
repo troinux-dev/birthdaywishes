@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.17.0-dev.10** (notifications on owners' devices). New in dev.10 is `push_subscriptions`, with `push_on` and `push_off`. dev.9 added `page_views`, with `record_view` and `my_page_views`. Earlier v0.17.0 work: Calendar, Alerts and reminders. New in v0.17.0 are `saved_birthdays`, `notification_prefs`, `page_alert_prefs`, `guest_reminders` and `reminder_log`, plus the functions `remind_me` and `forget_me`.
+Last updated: **v0.18.0-dev.5** (hide photos and videos). New: `media.hidden`, and the public read rule skips hidden media. Earlier: dev.10 `push_subscriptions`; dev.9 `page_views`.
 
 ## ERD
 
@@ -43,7 +43,7 @@ erDiagram
     timestamptz created_at
   }
   WISHES { uuid id PK  uuid birthday_id FK  text from_name  text body  text color  boolean hidden  jsonb reactions  timestamptz created_at }
-  MEDIA { uuid id PK  uuid birthday_id FK  text kind  text path UK  text caption  boolean in_balloons  jsonb reactions }
+  MEDIA { uuid id PK  uuid birthday_id FK  text kind  text path UK  text caption  boolean in_balloons  boolean hidden "v0.18 dev.5"  jsonb reactions }
   PAGE_REPORTS { uuid id PK  uuid birthday_id FK  text reason  text note  text email  text visitor "one-way code"  timestamptz closed_at  text outcome }
   ACCOUNT_PLANS { uuid user_id PK  text plan "free | paid"  timestamptz paid_since }
   OWNER_NOTICES { uuid id PK  uuid owner_id FK  text title  text body  text tone  timestamptz read_at }
@@ -80,7 +80,7 @@ erDiagram
 |---|---|---|---|
 | birthdays | via `get_birthday_page` only | own rows; admins only while reported | owner and moderation fields guarded by a trigger |
 | wishes | insert while open; read after reveal | owner manages | rate-limited by trigger |
-| media | read (public pages) | owner manages | files in the `birthday-media` bucket, folder = page id |
+| media | read (public pages, **not hidden**) | owner manages, sees hidden ones | files in the `birthday-media` bucket, folder = page id; delete removes the file too |
 | page_reports | via `report_page` | — | admins via `admin_reports` / `moderate_page` |
 | saved_birthdays | — | own rows only | unique per person + day |
 | notification_prefs | — | own row only | |
@@ -219,4 +219,25 @@ sequenceDiagram
   J->>DB: read push_subscriptions, saved birthdays, pages, prefs (service role)
   J-->>U: one notification a day per person (same items as the email)
   J-->>G: big day (wishes open) · Memories (48 h later)
+```
+
+## UML: hide, show or delete (sequence, v0.18.0-dev.5)
+
+```mermaid
+sequenceDiagram
+  participant O as Owner (Customize › Photos & videos / Wishes)
+  participant UI as Pop-up (⋯ menu)
+  participant DB as Supabase
+  participant G as Guests
+  O->>UI: Hide from the page
+  UI->>DB: update media/wishes set hidden = true
+  DB-->>G: public read rules skip hidden rows (page, balloons, slideshow, Memories)
+  UI-->>O: tagged "Hidden" · note with Undo (sets hidden = false)
+  O->>UI: Delete for good
+  UI-->>O: gone from the list · note with Undo (6 s)
+  alt no Undo, or the pop-up closes
+    UI->>DB: delete row (+ storage file for media)
+  else Undo
+    UI-->>O: back in the list, nothing deleted
+  end
 ```

@@ -66,7 +66,8 @@
 .ev-card.ph-memories { background: #F3EEFF; }
 .ev-chip.memories { background: rgba(155, 107, 255, 0.16); color: #5B3BB5; }
 .ev-main { display: flex; flex-direction: column; gap: 9px; color: inherit; text-decoration: none; min-width: 0; padding-right: 26px; }
-.ev-name { font: 500 14.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ev-name { font: 500 14.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ev-name b { font-weight: 800; font-size: 16px; }
 .ev-name small { color: var(--w-muted-2); font-size: 12.5px; }
 .ev-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -411,3 +412,106 @@ body:has(.nm-host) .adm, body:has(.nm-host) .legal { padding-bottom: calc(110px 
 .ev-views.none small { font-size: 12px; color: var(--w-muted); }
 .ne-dup { margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; background: #FFF6DF; color: var(--w-ink); font-size: 14px; line-height: 1.5; }
 .ne-dup a { font-weight: 700; color: var(--w-purple-d); white-space: nowrap; }
+
+/* v0.18.0-dev.2 · Views: guests vs wishes, grouped bars (board 25) */
+.wb { --wb-g: #0B7BC1; --wb-w: #E0A21A; margin: 0 0 4px; }
+.wb-title { margin: 0; font: 700 14px var(--sans); color: var(--w-ink); }
+.wb-insight { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--w-muted-2); }
+.wb-insight b { color: var(--w-ink); }
+.wb-legend { display: flex; gap: 16px; margin: 0 0 10px; font-size: 12px; color: var(--w-muted-2); }
+.wb-legend span { display: flex; align-items: center; gap: 6px; }
+.wb-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.wb-legend i.g { background: var(--wb-g); } .wb-legend i.w { background: var(--wb-w); }
+.wb-plot { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); height: 128px; border-bottom: 1px solid #C9D6EA; }
+.wb-col { position: relative; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wb-pair { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; gap: 2px; height: 100%; align-items: flex-end; }
+.wb-bar { position: relative; width: 16px; height: 100%; }
+.wb-bar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 4px 4px 0 0; }
+.wb-bar.g i { background: var(--wb-g); } .wb-bar.w i { background: var(--wb-w); }
+.wb-bar i.zero { height: 2px; border-radius: 1px; background: #C9D6EA; }
+.wb-bar em { position: absolute; left: -6px; right: -6px; font: 700 11px var(--sans); font-style: normal; color: var(--w-ink); text-align: center; pointer-events: none; }
+.wb-col.on .wb-bar i:not(.zero) { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--w-ink); }
+.wb-col:hover .wb-bar i:not(.zero) { filter: brightness(1.08); }
+.wb-col:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: -2px; border-radius: 8px; }
+.wb-tip { position: absolute; left: 50%; z-index: 2; transform: translateX(-50%); display: grid; gap: 2px; min-width: 116px; padding: 8px 10px; border-radius: 10px; background: var(--w-ink); color: #fff; text-align: left; box-shadow: 0 6px 16px rgba(8, 42, 79, 0.25); pointer-events: none; white-space: nowrap; font-size: 12px; }
+.wb-tip small { font-size: 11px; color: #C9D6EA; margin-bottom: 2px; }
+.wb-tip span { display: flex; align-items: center; gap: 6px; }
+.wb-tip b { font: 700 13px var(--sans); }
+.wb-tip i { width: 10px; height: 3px; border-radius: 2px; }
+.wb-tip i.g { background: #5FB6F0; } .wb-tip i.w { background: var(--wb-w); }
+.wb-col:first-child .wb-tip { left: 0; transform: none; }
+.wb-col:last-child .wb-tip { left: auto; right: 0; transform: none; }
+.wb-col .wb-tip.side { transform: none; }
+.wb-col .wb-tip.side.r { left: calc(50% + 22px); right: auto; }
+.wb-col .wb-tip.side.l { left: auto; right: calc(50% + 22px); }
+.wb-x { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 8px; font-size: 11px; color: var(--w-muted-2); text-align: center; }
+.wb-x > span { display: grid; gap: 1px; }
+.wb-x small { font-size: 10px; }
+.wb-x .today { color: var(--w-ink); font-weight: 700; }
+
+/* v0.18.0-dev.5 · Hide, show or delete photos, videos and wishes (board 27) */
+.sf { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.sf button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--w-card); color: var(--w-ink); font: 700 13px var(--sans); cursor: pointer; }
+.sf button.on { background: var(--w-ink); color: #fff; }
+.sf button:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: 2px; }
+.sf-empty { margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--w-muted-2); }
+.media-list li.is-hidden .thumb img, .media-list li.is-hidden .thumb video { filter: grayscale(.6) brightness(.7); }
+.media-list li.is-hidden .media-meta { opacity: .7; }
+.media-list li .thumb { position: relative; }
+.hid-tag { position: absolute; left: 6px; top: 6px; z-index: 1; padding: 2px 8px; border-radius: 10px; background: var(--w-ink); color: #fff; font: 700 11px var(--sans); letter-spacing: .02em; }
+.hid-tag.inline { position: static; margin-left: 8px; vertical-align: 1px; }
+.im { position: relative; flex: none; align-self: flex-start; }
+.im-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--w-card); color: var(--w-ink); cursor: pointer; }
+.im-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--w-purple-d); }
+.im-menu { position: fixed; z-index: 120; min-width: 220px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(8, 42, 79, .28); }
+.im-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--w-ink); font: 500 15px var(--sans); text-align: left; cursor: pointer; }
+.im-menu button:hover, .im-menu button:focus-visible { background: var(--w-card); }
+.im-menu button.danger { color: #C2334D; }
+.im-menu hr { margin: 4px 8px; border: 0; border-top: 1px solid #E3E9F4; }
+.wm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.wm-list li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 10px 12px 14px; border-radius: 16px; background: var(--w-card); }
+.wm-list li.w-pink { background: #FFE3EC; } .wm-list li.w-sky { background: #E3F4FF; } .wm-list li.w-sun { background: #FFF3D6; }
+.wm-list li.w-mint { background: #E2F6EC; } .wm-list li.w-lilac { background: #EEE7FF; }
+.wm-list li.is-hidden { opacity: .7; }
+.wm-list li .im-btn { background: rgba(255, 255, 255, .85); }
+.wm-txt { flex: 1; min-width: 0; }
+.wm-txt b { font-size: 14px; color: var(--w-ink); }
+.wm-txt p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--w-ink); overflow-wrap: anywhere; }
+.undo-note { position: fixed; z-index: 90; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(420px, calc(100vw - 28px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--w-ink); color: #fff; font: 500 14px var(--sans); box-shadow: 0 10px 26px rgba(8, 42, 79, .35); animation: ntfIn .25s ease-out; }
+.undo-note span { flex: 1; }
+.undo-note button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--w-purple); color: var(--w-on-primary); font: 700 14px var(--sans); cursor: pointer; }
+.nm-step.manage .nm-step-ico { background: var(--w-card); color: var(--w-ink); }
+body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 130; }
+@media (min-width: 700px) { body.sheet-open .undo-note { bottom: 32px; } }
+
+/* v0.18.0-dev.6 · Theme pill on Home cards (board 24) */
+.ev-theme { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #DCE4F1; color: #3A4A6B; font: 700 11.5px var(--ui-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-theme i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 30, 61, .15); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* v0.18.0-dev.6 · Memories by month (board 28) */
+.mf { display: flex; gap: 8px; overflow-x: auto; margin: 0 -4px 14px; padding: 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mf::-webkit-scrollbar { display: none; }
+.mf button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--w-card); color: var(--w-ink); font: 700 13px var(--ui-sans); cursor: pointer; }
+.mf button small { font-size: 11px; opacity: .7; }
+.mf button.on { background: var(--w-ink); color: #fff; }
+.mf button:focus-visible { outline: 2px solid var(--w-purple-d); outline-offset: 2px; }
+.ev-month { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 6px 2px -2px; list-style: none; }
+.ev-month h2 { margin: 0; font: 700 12px var(--ui-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--w-muted-2); }
+.ev-month span { font: 500 12px var(--ui-sans); color: var(--w-muted); }
+
+/* v0.18.0-dev.6 · One font for the app's own controls (DM Sans), whatever the page theme.
+   Theme fonts stay for the birthday page itself (name, countdown, wish cards, slideshow). */
+:root { --ui-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
+.app, .nm, .ps-wrap, .sheet-wrap, .editor, .dock, .dock-menu, .modal-scrim, .undo-note, .im-menu, .ntf, .inst, .remind-me, .legal, .adm, .auth-card, .ab-card, .owner-toast, .nm-toast {
+  --sans: var(--ui-sans); --serif: var(--ui-sans);
+  font-family: var(--ui-sans);
+}
+.app :is(button, input, select, textarea), .nm :is(button, input, select, textarea), .ps-wrap :is(button, input, select, textarea),
+.sheet-wrap :is(button, input, select, textarea), .editor :is(button, input, select, textarea), .dock :is(button, input, select, textarea) { font-family: var(--ui-sans); }
+/* app inputs that used the handwriting font */
+.ps-wrap .media-meta input:not([type="checkbox"]), .editor .media-meta input:not([type="checkbox"]), .editor .wish-list span { font-family: var(--ui-sans); font-size: 15px; }
+/* the wish you're writing still previews in the wish card's own handwriting */
+.modal-scrim .composer textarea, .modal-scrim .sealed-preview p { font-family: var(--hand); }
+[data-theme="sky"] .modal-scrim .composer textarea { font-family: "Nunito Variable", sans-serif; }
+.adm code, .ps-wrap code, .editor code, .app code { font-family: var(--ui-sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; }

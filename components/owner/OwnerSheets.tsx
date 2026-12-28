@@ -5,6 +5,7 @@ import { useBirthday } from "../BirthdayProvider";
 import ThemePicker from "../ThemePicker";
 import MediaManager from "./MediaManager";
 import Sheet from "./Sheet";
+import { ItemMenu, ShowFilter, useUndo } from "./useUndo";
 import { Icon } from "../app/icons";
 import { MONTH_NAMES, birthIso } from "../app/NewEventForm";
 import { MEDIA_BUCKET, supabase } from "@/lib/supabase";
@@ -128,13 +129,55 @@ export function ThemeSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Photos & videos: upload + the list, the same as today's Customize (board 19). */
+/** Photos & videos: upload + the list (board 19), with hide, show and delete (board 27). */
 export function MediaSheet({ onClose }: { onClose: () => void }) {
-  const { media } = useBirthday();
+  const { media, allMedia } = useBirthday();
+  const hidden = allMedia.length - media.length;
   return (
-    <Sheet title="Photos & videos" sub={`${media.length} on the page · guests see them in the celebration and slideshow`} onClose={onClose}
+    <Sheet title="Photos & videos" sub={`${media.length} on the page${hidden ? ` · ${hidden} hidden` : ""} · guests see them in the celebration and slideshow`} onClose={onClose}
       foot={<button type="button" className="ps-go" onClick={onClose}>Done</button>}>
       <div className="ps-media"><MediaManager /></div>
+    </Sheet>
+  );
+}
+
+/** Wishes: every wish on the page, sealed ones too, with hide, show and delete (board 27). */
+export function WishesSheet({ onClose }: { onClose: () => void }) {
+  const { wishes, setWishHidden, removeWish, truePhase } = useBirthday();
+  const [filter, setFilter] = useState<"all" | "shown" | "hidden">("all");
+  const { later, done, pending, toast } = useUndo();
+  const live = wishes.filter((w) => !pending.has(w.id));
+  const hiddenCount = live.filter((w) => w.hidden).length;
+  const list = live.filter((w) => filter === "all" || (filter === "hidden" ? w.hidden : !w.hidden));
+  const sealed = truePhase === "countdown";
+  return (
+    <Sheet title="Wishes" onClose={onClose}
+      sub={`${live.length} ${live.length === 1 ? "wish" : "wishes"}${hiddenCount ? ` · ${hiddenCount} hidden` : ""}${sealed ? " · sealed for guests until the big day" : ""}`}
+      foot={<button type="button" className="ps-go" onClick={onClose}>Done</button>}>
+      {live.length === 0 ? <p className="sf-empty">No wishes yet. Share the link and they’ll appear here as they arrive.</p> : (
+        <>
+          <ShowFilter value={filter} onChange={setFilter} total={live.length} hidden={hiddenCount} />
+          {filter === "hidden" && list.length === 0 && <p className="sf-empty">Nothing hidden. Hidden wishes stay here for you; guests never see them.</p>}
+          <ul className="wm-list">
+            {list.map((w) => (
+              <li key={w.id} className={`w-${w.color} ${w.hidden ? "is-hidden" : ""}`}>
+                <div className="wm-txt">
+                  <b>{w.from || "Anonymous"}{w.hidden && <span className="hid-tag inline">Hidden</span>}</b>
+                  <p>{w.text}</p>
+                </div>
+                <ItemMenu label={`the wish from ${w.from || "Anonymous"}`} hidden={w.hidden}
+                  onHide={() => {
+                    const to = !w.hidden;
+                    void setWishHidden(w.id, to);
+                    done(to ? "Wish hidden from the page" : "Wish back on the page", () => void setWishHidden(w.id, !to), to ? "eyeOff" : "eye");
+                  }}
+                  onDelete={() => later(w.id, "Wish deleted", () => removeWish(w.id))} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {toast}
     </Sheet>
   );
 }

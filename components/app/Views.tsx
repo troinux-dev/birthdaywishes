@@ -34,16 +34,10 @@ export function ViewsRow({ p, onInvite }: { p: PageRow; onInvite: () => void }) 
   );
 }
 
-/** Views for one page: totals and new guests per day for the last 7 days (design board 25). */
+/** Views for one page: totals, and guests vs wishes per day for the last 7 days (design board 25). */
 export function ViewsSheet({ p, onClose, onInvite }: { p: PageRow; onClose: () => void; onInvite: () => void }) {
   const v = p.views ?? { guests: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0] };
   const days = v.days.length === 7 ? v.days : [0, 0, 0, 0, 0, 0, v.today];
-  const max = Math.max(1, ...days);
-  const labels = days.map((_, i) => {
-    if (i === 6) return "Today";
-    const d = new Date(); d.setDate(d.getDate() - (6 - i));
-    return d.toLocaleDateString(undefined, { weekday: "short" });
-  });
   return (
     <Sheet title={`${p.firstName}’s page`} sub="Views" onClose={onClose}
       foot={<button type="button" className="ps-go" onClick={onInvite}>Invite more guests</button>}>
@@ -52,16 +46,69 @@ export function ViewsSheet({ p, onClose, onInvite }: { p: PageRow; onClose: () =
         <div className="hl"><b>+{v.today}</b><span>new today</span></div>
         <div><b>{p.wishCount}</b><span>{p.wishCount === 1 ? "wish" : "wishes"}</span></div>
       </div>
-      <p className="vw-h">New guests, last 7 days</p>
-      <ol className="vw-bars" role="img" aria-label={`New guests per day: ${days.map((n, i) => `${labels[i]} ${n}`).join(", ")}`}>
-        {days.map((n, i) => (
-          <li key={i} className={i === 6 ? "today" : ""}>
-            <span>{n}</span>
-            <i style={{ height: n ? `${Math.max(6, Math.round((n / max) * 92))}px` : "2px" }} className={n ? "" : "zero"} />
-            <small>{labels[i]}</small>
-          </li>
-        ))}
-      </ol>
+      <WeekBars guests={days} wishes={p.wishDays?.length === 7 ? p.wishDays : [0, 0, 0, 0, 0, 0, 0]} />
     </Sheet>
+  );
+}
+
+
+/**
+ * Guests vs wishes per day, oldest first, today last (board 25): grouped thin bars on one baseline with a legend,
+ * numbers only on each series' busiest day, both numbers for a day on tap, hover or keyboard focus.
+ */
+export function WeekBars({ guests, wishes, now = new Date() }: { guests: number[]; wishes: number[]; now?: Date }) {
+  const [on, setOn] = useState<number | null>(null);
+  const n = guests.length;
+  const dates = guests.map((_, i) => { const d = new Date(now); d.setDate(d.getDate() - (n - 1 - i)); return d; });
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(undefined, o);
+  const long = (i: number) => (i === n - 1 ? "Today" : fmt(dates[i], { weekday: "short", day: "numeric", month: "short" }));
+  const max = Math.max(1, ...guests, ...wishes);
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const tg = sum(guests), tw = sum(wishes);
+  const gPeak = Math.max(...guests) > 0 ? guests.lastIndexOf(Math.max(...guests)) : -1;
+  const wPeak = Math.max(...wishes) > 0 ? wishes.lastIndexOf(Math.max(...wishes)) : -1;
+  const h = (x: number) => Math.round((x / max) * 104);
+  const g = (x: number) => plural(x, "guest", "guests");
+  const w = (x: number) => plural(x, "wish", "wishes");
+  return (
+    <section className="wb" aria-labelledby="wb-h">
+      <h3 id="wb-h" className="wb-title">Guests vs wishes · last 7 days</h3>
+      <p className="wb-insight">
+        {tg + tw === 0 ? "No new guests or wishes this week yet. Share the link to get the first ones."
+          : <><b>{g(tg)}</b> and <b>{w(tw)}</b> this week.{gPeak >= 0 && <> Busiest day: <b>{gPeak === n - 1 ? "today" : long(gPeak)}</b>.</>} Tap a day for its numbers.</>}
+      </p>
+      <div className="wb-legend" aria-hidden><span><i className="g" />Guests</span><span><i className="w" />Wishes</span></div>
+      <div className="wb-plot" role="group" aria-label="Guests and wishes per day" onPointerLeave={() => setOn(null)}>
+        {guests.map((gv, i) => {
+          const wv = wishes[i] ?? 0;
+          return (
+            <button key={i} type="button" aria-label={`${long(i)}: ${g(gv)}, ${w(wv)}`} className={`wb-col ${i === n - 1 ? "today" : ""} ${on === i ? "on" : ""}`}
+              onPointerEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={() => setOn(i)}>
+              <span className="wb-pair">
+                <span className="wb-bar g">{gv > 0 ? <i style={{ height: h(gv) }} /> : <i className="zero" />}{i === gPeak && on !== i && <em aria-hidden style={{ bottom: h(gv) + 4 }}>{gv}</em>}</span>
+                <span className="wb-bar w">{wv > 0 ? <i style={{ height: h(wv) }} /> : <i className="zero" />}{i === wPeak && on !== i && <em aria-hidden style={{ bottom: h(wv) + 4 }}>{wv}</em>}</span>
+              </span>
+              {on === i && (
+                // Above the bars when there's room; beside them (towards the middle) when the day is tall.
+                <span className={`wb-tip ${h(Math.max(gv, wv)) + 12 + 66 > 128 ? (i < n / 2 ? "side r" : "side l") : ""}`} aria-hidden
+                  style={{ bottom: h(Math.max(gv, wv)) + 12 + 66 > 128 ? Math.max(0, 128 - 66 - 4) : h(Math.max(gv, wv)) + 12 }}>
+                  <small>{long(i)}</small>
+                  <span><i className="g" /><b>{gv}</b> {gv === 1 ? "guest" : "guests"}</span>
+                  <span><i className="w" /><b>{wv}</b> {wv === 1 ? "wish" : "wishes"}</span>
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="wb-x" aria-hidden>
+        {guests.map((_, i) => (
+          <span key={i} className={i === n - 1 ? "today" : ""}>
+            <span>{i === n - 1 ? "Today" : fmt(dates[i], { weekday: "short" })}</span>
+            <small>{fmt(dates[i], { day: "numeric" })}</small>
+          </span>
+        ))}
+      </div>
+    </section>
   );
 }

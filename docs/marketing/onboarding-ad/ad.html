@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wish Well · onboarding ad (9:16)</title>
+<style>
+@font-face { font-family: "DM Sans"; src: url("dmsans.woff2") format("woff2"); font-weight: 100 1000; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0A3463; }
+body { font-family: "DM Sans", system-ui, sans-serif; color: #fff; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(165deg, #1A86D9 0%, #0E5C9E 46%, #0A3463 100%); }
+.glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .35; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+/* caption */
+.cap { position: absolute; left: 80px; right: 80px; top: 118px; text-align: center; }
+.chip { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px; border-radius: 28px; background: #FFC94A; color: #0A2540; font-weight: 800; font-size: 26px; letter-spacing: .08em; }
+.chip b { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #0A2540; color: #FFC94A; font-size: 22px; letter-spacing: 0; }
+.title { text-wrap: balance; margin: 26px 0 0; font-size: 76px; line-height: 1.02; font-weight: 800; letter-spacing: -.02em; }
+.sub { margin: 18px auto 0; max-width: 860px; text-wrap: balance; font-size: 36px; line-height: 1.3; color: #D6ECFF; font-weight: 500; }
+/* phone */
+#phone { position: absolute; left: 196px; top: 410px; transform-origin: 50% 0; width: 688px; height: 1456px; border-radius: 86px; background: #071A33; padding: 14px; box-shadow: 0 40px 90px rgba(3, 14, 32, .55), 0 0 0 2px rgba(255,255,255,.08) inset; }
+#screen { position: relative; width: 660px; height: 1428px; border-radius: 72px; overflow: hidden; background: #fff; }
+#screen img { position: absolute; left: 0; top: 0; width: 660px; height: 1428px; opacity: 0; transform-origin: 50% 40%; }
+.tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 6px solid #FFC94A; opacity: 0; pointer-events: none; }
+.dot { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 201, 74, .55); opacity: 0; }
+/* hook + end */
+.mark { position: absolute; left: 50%; width: 240px; height: 240px; margin-left: -120px; border-radius: 56px; box-shadow: 0 24px 60px rgba(3, 14, 32, .45); }
+.big { position: absolute; left: 70px; right: 70px; text-align: center; font-weight: 800; letter-spacing: -.025em; }
+.cta { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 14px; height: 108px; padding: 0 56px; border-radius: 54px; background: #38B6FF; color: #0A2540; font-size: 42px; font-weight: 800; white-space: nowrap; box-shadow: 0 18px 40px rgba(3, 14, 32, .35); }
+.url { position: absolute; left: 0; right: 0; text-align: center; font-size: 38px; font-weight: 700; color: #FFC94A; letter-spacing: .01em; }
+.spark { position: absolute; width: 18px; height: 18px; background: #FFC94A; transform: rotate(45deg); border-radius: 3px; opacity: 0; }
+/* coming soon */
+.soonpill { display: inline-block; padding: 12px 28px; border-radius: 30px; border: 3px solid #FFC94A; color: #FFC94A; font-weight: 800; font-size: 28px; letter-spacing: .16em; }
+.person { position: absolute; top: 820px; width: 250px; text-align: center; }
+.person .av { width: 190px; height: 190px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 80px; font-weight: 800; color: #0A2540; box-shadow: 0 16px 40px rgba(3,14,32,.4); }
+.person p { margin: 22px 0 0; font-size: 34px; font-weight: 700; }
+.person small { display: block; margin-top: 6px; font-size: 27px; color: #BFE2FF; font-weight: 500; }
+.card { position: absolute; top: 1210px; width: 380px; white-space: nowrap; padding: 26px; border-radius: 34px; background: #fff; color: #0F1E3D; box-shadow: 0 24px 60px rgba(3,14,32,.45); }
+.card h4 { margin: 0; font-size: 34px; }
+.card .row { display: flex; gap: 14px; margin-top: 18px; font-size: 25px; color: #56668A; font-weight: 600; }
+.card .row span { display: flex; align-items: center; gap: 8px; }
+.card .row i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; }
+.lock { position: absolute; left: 50%; top: 1470px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 600; color: #D6ECFF; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" style="left:-160px;top:180px;width:620px;height:620px;background:#38B6FF"></div>
+  <div class="glow" style="right:-200px;bottom:120px;width:700px;height:700px;background:#9B6BFF;opacity:.22"></div>
+
+  <!-- HOOK -->
+  <div class="layer" id="hook">
+    <img class="mark" id="hookMark" src="icon.svg" alt="" style="top:520px">
+    <div class="big" id="hookTitle" style="top:860px;font-size:104px;line-height:1.02">Never miss a<br>birthday again.</div>
+    <div class="big" id="hookSub" style="top:1140px;font-size:42px;font-weight:500;color:#D6ECFF;line-height:1.35;letter-spacing:0">Make a page. Collect wishes.<br>Celebrate together.</div>
+  </div>
+
+  <!-- STEPS (caption + phone) -->
+  <div class="layer" id="steps">
+    <div class="cap" id="cap">
+      <span class="chip" id="chip"><b id="chipN">1</b><span id="chipT">STEP 1 OF 6</span></span>
+      <h1 class="title" id="title">Add their birthday</h1>
+      <p class="sub" id="sub">Name, date, theme. Done in a minute.</p>
+    </div>
+    <div id="phone"><div id="screen">
+      <img id="s1" src="shots/02-new.png" alt="">
+      <img id="s2" src="shots/04-customize.png" alt="">
+      <img id="s3" src="shots/05-invite.png" alt="">
+      <img id="s4" src="shots/06b-wish-form.png" alt="">
+      <img id="s4b" src="shots/06c-sealed.png" alt="">
+      <img id="s5" src="shots/07-celebrate.png" alt="">
+      <img id="s6" src="shots/08-views.png" alt="">
+      <div class="dot" id="dot"></div>
+      <div class="tap" id="tap"></div>
+    </div></div>
+  </div>
+
+  <!-- COMING SOON -->
+  <div class="layer" id="soon">
+    <div class="cap" style="top:150px">
+      <span class="soonpill">COMING SOON</span>
+      <h1 class="title" style="margin-top:34px">Hand it to the<br>birthday star</h1>
+      <p class="sub">Transfer the page with every photo, video and wish.</p>
+    </div>
+    <div class="person" style="left:90px"><div class="av" style="background:#38B6FF">Y</div><p>You</p><small>made the page</small></div>
+    <div class="person" style="right:90px"><div class="av" style="background:#FFC94A">L</div><p>Lerato</p><small>owns it forever</small></div>
+    <svg id="arrow" width="300" height="60" viewBox="0 0 300 60" style="position:absolute;left:390px;top:885px" aria-hidden="true"><path d="M10 30 H270" stroke="#FFC94A" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 14" fill="none"/><path d="M255 12 L285 30 L255 48" stroke="#FFC94A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <div class="card" id="tcard">
+      <h4>Lerato’s page</h4>
+      <div class="row"><span><i style="background:#0B7BC1"></i>24 photos</span><span><i style="background:#E0A21A"></i>38 wishes</span></div>
+    </div>
+    <div class="lock"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFC94A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secured with a code from both of you</div>
+  </div>
+
+  <!-- END -->
+  <div class="layer" id="end">
+    <img class="mark" src="icon.svg" alt="" style="top:560px">
+    <div class="big" style="top:870px;font-size:110px">Wish Well</div>
+    <div class="big" style="top:1010px;font-size:42px;font-weight:500;color:#D6ECFF;letter-spacing:0">Every birthday, together.</div>
+    <div class="cta" id="cta" style="top:1180px">Start your first page →</div>
+    <div class="url" style="top:1340px">wishwellhq.vercel.app</div>
+  </div>
+
+  <div id="sparks"></div>
+</div>
+
+<script>
+// ---------- timeline (seconds) ----------
+const T = {
+  hook: [0, 2.6],
+  steps: [2.6, 21.4],
+  soon: [21.4, 24.2],
+  end: [24.2, 26.8],
+};
+const DUR = 26.8;
+// each step: [start, end, chipN, title, sub, imgId, tap [x,y] in 390x844 CSS px, tapAt (s from step start)]
+const STEPS = [
+  [2.6, 6.0, 1, "Add their birthday", "Name, date, theme. Done in a minute.", "s1", [195, 575], 2.1],
+  [6.0, 9.0, 2, "Make it theirs", "Photos, videos and a theme they’ll love.", "s2", [200, 618], 1.8],
+  [9.0, 12.0, 3, "Invite everyone", "Share on WhatsApp, Facebook or Instagram.", "s3", [118, 530], 1.8],
+  [12.0, 15.4, 4, "Wishes stay sealed", "Friends write now. It all opens on the big day.", "s4", [263, 542], 1.3],
+  [15.4, 18.4, 5, "Celebrate together", "Countdown, celebration and a slideshow of every wish.", "s5", [195, 720], 2.0],
+  [18.4, 21.4, 6, "See who’s joined", "Guests and wishes, day by day.", "s6", [235, 655], 1.4],
+];
+const K = 660 / 390; // CSS px of the app → px on the ad's screen
+
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const win = (t, a, b, fi = .35, fo = .35) => Math.min(ease(ramp(t, a, a + fi)), 1 - ease(ramp(t, b - fo, b)));
+
+// sparkles (fixed positions → deterministic frames)
+const SP = Array.from({ length: 14 }, (_, i) => ({ x: 90 + ((i * 397) % 900), y: 260 + ((i * 613) % 1400), s: 0.6 + ((i * 37) % 10) / 12, p: (i * 0.37) % 1 }));
+SP.forEach((s, i) => { const d = document.createElement("div"); d.className = "spark"; d.id = "sp" + i; d.style.left = s.x + "px"; d.style.top = s.y + "px"; $("sparks").appendChild(d); });
+
+function setT(t) {
+  // background sparkles twinkle gently throughout (stronger on hook / end)
+  const bright = Math.max(win(t, T.hook[0], T.hook[1] + .2, .01, .4), win(t, T.end[0] - .2, T.end[1], .4, .5));
+  SP.forEach((s, i) => {
+    const ph = (t / 2.2 + s.p) % 1, tw = Math.sin(ph * Math.PI);
+    const el = $("sp" + i); el.style.opacity = (0.08 + 0.55 * bright) * tw; el.style.transform = `rotate(45deg) scale(${s.s * (0.6 + 0.6 * tw)})`;
+  });
+
+  // HOOK — starts from the plain background (= the last frame) so the loop is seamless
+  const h = win(t, T.hook[0], T.hook[1], .01, .35);
+  $("hook").style.opacity = h;
+  $("hookMark").style.transform = `translateY(${(1 - out(ramp(t, 0, .7))) * 40}px) scale(${0.85 + 0.15 * out(ramp(t, 0, .7))})`;
+  $("hookMark").style.opacity = out(ramp(t, 0, .6));
+  $("hookTitle").style.opacity = out(ramp(t, .25, .9)); $("hookTitle").style.transform = `translateY(${(1 - out(ramp(t, .25, .9))) * 40}px)`;
+  $("hookSub").style.opacity = out(ramp(t, .6, 1.2)); $("hookSub").style.transform = `translateY(${(1 - out(ramp(t, .6, 1.2))) * 30}px)`;
+
+  // STEPS
+  const st = win(t, T.steps[0], T.steps[1], .4, .4);
+  $("steps").style.opacity = st;
+  $("phone").style.transform = `scale(.86) translateY(${(1 - out(ramp(t, T.steps[0], T.steps[0] + .7))) * 260 + ease(ramp(t, T.steps[1] - .4, T.steps[1])) * 120}px)`;
+  const cur = STEPS.find((s) => t >= s[0] && t < s[1]) || (t < T.steps[0] ? STEPS[0] : STEPS[STEPS.length - 1]);
+  const [a, b, n, title, sub, img, tap, tapAt] = cur;
+  // caption: fade/slide in at each step change
+  const ci = out(ramp(t, a, a + .45));
+  $("chipN").textContent = n; $("chipT").textContent = `STEP ${n} OF 6`;
+  $("title").textContent = title; $("sub").textContent = sub;
+  $("cap").style.opacity = ci * (1 - ease(ramp(t, b - .18, b)) * (n < 6 ? 1 : 0));
+  $("cap").style.transform = `translateY(${(1 - ci) * 26}px)`;
+  // screens: crossfade between steps (inside the timeline), slow push-in
+  const ids = ["s1", "s2", "s3", "s4", "s4b", "s5", "s6"];
+  ids.forEach((id) => { $(id).style.opacity = 0; });
+  STEPS.forEach((s, i) => {
+    const [sa, sb] = s; let o = 0;
+    if (t >= sa - .3 && t < sb + .3) o = Math.min(ease(ramp(t, sa - .3, sa + .05)), 1 - ease(ramp(t, sb - .05, sb + .3)));
+    if (i === 0 && t < sa) o = 1;
+    const z = 1 + 0.035 * ramp(t, sa, sb);
+    if (s[5] === "s4") {
+      // the wish form, then the sealed card after the tap on Send
+      const sw = ease(ramp(t, sa + tapAt + .35, sa + tapAt + .75));
+      $("s4").style.opacity = o * (1 - sw); $("s4b").style.opacity = o * sw;
+      $("s4").style.transform = $("s4b").style.transform = `scale(${z})`;
+    } else { $(s[5]).style.opacity = o; $(s[5]).style.transform = `scale(${z})`; }
+  });
+  // tap: dot lands, ring expands
+  const tt = t - (a + tapAt);
+  const x = tap[0] * K, y = tap[1] * K;
+  $("tap").style.left = $("dot").style.left = x + "px"; $("tap").style.top = $("dot").style.top = y + "px";
+  $("dot").style.opacity = tt > -.25 && tt < .45 ? Math.min(ramp(tt, -.25, 0), 1 - ramp(tt, .2, .45)) : 0;
+  $("dot").style.transform = `scale(${tt < 0 ? 1 : 0.8})`;
+  $("tap").style.opacity = tt > 0 && tt < .6 ? 1 - ramp(tt, 0, .6) : 0;
+  $("tap").style.transform = `scale(${0.3 + 1.1 * out(ramp(tt, 0, .6))})`;
+
+  // COMING SOON
+  const so = win(t, T.soon[0], T.soon[1], .4, .35);
+  $("soon").style.opacity = so;
+  const mv = ease(ramp(t, T.soon[0] + .7, T.soon[0] + 1.9));
+  $("tcard").style.left = (90 + 250 / 2 - 190 + mv * (1080 - 180 - 250)) + "px";
+  $("tcard").style.transform = `translateY(${-Math.sin(mv * Math.PI) * 70}px) rotate(${Math.sin(mv * Math.PI) * -4}deg)`;
+  $("arrow").style.opacity = 0.35 + 0.65 * Math.sin(ramp(t, T.soon[0] + .4, T.soon[1]) * Math.PI);
+
+  // END — fades back to the plain background, the hook's first frame
+  const e = win(t, T.end[0], T.end[1], .4, .45);
+  $("end").style.opacity = e;
+  $("cta").style.transform = `translateX(-50%) scale(${1 + 0.035 * Math.sin(ramp(t, T.end[0] + .6, T.end[1] - .4) * Math.PI * 2)})`;
+}
+window.setT = setT; window.DUR = DUR;
+setT(0);
+</script>
+</body>
+</html>

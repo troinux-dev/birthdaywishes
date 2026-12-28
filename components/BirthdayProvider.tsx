@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useMemo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { MEDIA_BUCKET, isConfigured, supabase } from "@/lib/supabase";
 import { prepareImage } from "@/lib/image";
 import { recordView } from "@/lib/device";
@@ -32,7 +32,9 @@ type Ctx = {
   /** Switches theme only; resolves to an error message, or null when saved. */
   updateTheme: (theme: string, options?: Birthday["themeOptions"]) => Promise<string | null>;
   addMedia: (files: File[]) => Promise<string[]>;
-  updateMedia: (id: string, patch: { caption?: string; inBalloons?: boolean }) => Promise<void>;
+  updateMedia: (id: string, patch: { caption?: string; inBalloons?: boolean; hidden?: boolean }) => Promise<void>;
+  /** Every photo and video, hidden ones included (for the owner's manager). `media` holds only what guests see. */
+  allMedia: MediaView[];
   removeMedia: (m: MediaView) => Promise<void>;
   addWish: (w: { from: string; text: string; color: WishColor }) => Promise<string | null>;
   removeWish: (id: string) => Promise<void>;
@@ -122,7 +124,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       reactions: r.reactions ?? {},
     })));
     setMedia((m.data ?? []).map((r) => ({
-      id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, createdAt: r.created_at,
+      id: r.id, kind: r.kind, path: r.path, caption: r.caption, inBalloons: r.in_balloons, hidden: !!r.hidden, createdAt: r.created_at,
       reactions: r.reactions ?? {},
       url: sb.storage.from(MEDIA_BUCKET).getPublicUrl(r.path).data.publicUrl,
     })));
@@ -260,10 +262,14 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     return errors;
   }, [refresh]);
 
-  const updateMedia = useCallback(async (id: string, patch: { caption?: string; inBalloons?: boolean }) => {
+  const updateMedia = useCallback(async (id: string, patch: { caption?: string; inBalloons?: boolean; hidden?: boolean }) => {
     const row: Record<string, unknown> = {};
     if (patch.caption !== undefined) row.caption = patch.caption;
     if (patch.inBalloons !== undefined) row.in_balloons = patch.inBalloons;
+    if (patch.hidden !== undefined) {
+      row.hidden = patch.hidden;
+      setMedia((ms) => ms.map((m) => (m.id === id ? { ...m, hidden: !!patch.hidden } : m))); // instant on screen
+    }
     const { error } = await supabase().from("media").update(row).eq("id", id);
     if (error) alert(error.message);
     await refresh();
@@ -329,6 +335,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
   }, [refresh]);
 
   const setWishHidden = useCallback(async (id: string, hidden: boolean) => {
+    setWishes((ws) => ws.map((w) => (w.id === id ? { ...w, hidden } : w))); // instant on screen
     const { error } = await supabase().from("wishes").update({ hidden }).eq("id", id);
     if (error) alert(error.message);
     await refresh();
@@ -347,10 +354,12 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     tagline: birthday?.tagline ?? "",
   };
 
+  const visibleMedia = useMemo(() => media.filter((m) => !m.hidden), [media]);
+
   return (
     <BirthdayCtx.Provider
       value={{
-        status, ready: status === "ready", error, slug, birthday, settings, media, wishes,
+        status, ready: status === "ready", error, slug, birthday, settings, media: visibleMedia, allMedia: media, wishes,
         updateBirthday, updateTheme, addMedia, updateMedia, removeMedia, addWish, removeWish, setWishHidden, react, editorOpen, setEditorOpen,
         phase, truePhase, revealAt, closesAt: revealAt + CELEBRATION_HOURS * 3600_000, serverNow, wishCount,
         previewReveal, setPreviewReveal,

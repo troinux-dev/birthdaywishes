@@ -143,27 +143,42 @@ and a fix or housekeeping change bumps the patch version. The version in `packag
 
 ### How a change reaches production
 
-Every pull request description needs **visuals**: the design artboards for UI work (exported to `docs/design/vX.Y.Z/`), or an end-to-end diagram when there's no UI. The **PR visuals** check fails without them, and the **Changelog** check fails unless the version is bumped and `CHANGELOG.md` has both an entry and a Summary-table row linking the PR. Tags and releases are created by the **Release** GitHub Action; nobody makes them by hand.
+Nothing goes straight to production. Every change lands on **`develop`** first, deploys to the **dev site** (https://wishwell-dev.vercel.app, its own database) for **user acceptance testing (UAT)**, and only reaches **`main`** (production, https://wishwellhq.vercel.app) after the owner has tested it and said go, with no bugs open. Every pull request and every release to either branch also passes the **Security** checks.
+
+Every pull request description needs **visuals**: design artboards for UI work, or an end-to-end diagram when there's no UI. The **PR visuals** check fails without them. The **Changelog** check fails unless the version is bumped (`x.y.z-dev.N` on `develop`, `x.y.z` on `main`) and `CHANGELOG.md` has both an entry and a Summary-table row linking the PR. Tags and releases are created by the **Release** GitHub Action, never by hand: pre-releases from `develop`, releases from `main`.
 
 ```mermaid
-flowchart LR
-    A["Branch<br/>(feature or devops)"] --> B["Pull request<br/>version bump · CHANGELOG entry + Summary row · visuals"]
-    B --> C1["Check: PR visuals<br/>design images or diagram"]
-    B --> C3["Check: Changelog<br/>version bump · entry · Summary row"]
-    B --> C2["Check: Vercel preview build"]
-    C1 --> D["Self-review comment"]
-    C3 --> D
-    C2 --> D
-    D --> E["Squash-merge to main"]
-    E --> F["Vercel deploys production"]
-    E --> G["Release action<br/>reads package.json version"]
-    G --> H{"Release for<br/>vX.Y.Z exists?"}
-    H -- "No" --> I["Tag the merge commit vX.Y.Z<br/>+ GitHub Release with the CHANGELOG entry"]
-    H -- "Yes, entry edited" --> J["Refresh the release notes"]
-    H -- "Yes, unchanged" --> K["Skip"]
-    M["Manual run: Run workflow → backfill"] -.-> L["Every older CHANGELOG version<br/>released at its own merge commit"]
+flowchart TD
+    A["Feature / fix branch<br/>design first (canvas board)"] --> B["PR → develop<br/>version x.y.z-dev.N · CHANGELOG · visuals"]
+    B --> C{"Checks<br/>Visuals · Changelog · Vercel preview<br/>🔒 Security: guards · npm audit · gitleaks · CodeQL"}
+    C -- fail --> A
+    C -- pass --> D["Self-review → squash-merge to develop<br/>dev database migrations applied first"]
+    D --> E["DEV deploy: wishwell-dev.vercel.app<br/>🔒 Security re-runs on develop · pre-release vX.Y.Z-dev.N"]
+    E --> F{"UAT on the dev site<br/>owner tests"}
+    F -- "bug found" --> A
+    F -- "no bugs + owner says go" --> G["Draft release PR develop → main<br/>version x.y.z · all changes since the last release"]
+    G --> H{"Checks + 🔒 Security<br/>Supabase security advisors on production"}
+    H -- fail --> A
+    H -- pass --> I["Apply production database migrations<br/>verify rules + row counts before/after"]
+    I --> J["Merge to main"]
+    J --> K["PRD deploy: wishwellhq.vercel.app<br/>🔒 Security re-runs on main"]
+    J --> L["Release action: tag vX.Y.Z + GitHub Release<br/>notes from CHANGELOG"]
+    W["Weekly 🔒 Security scan<br/>(new advisories in unchanged code)"] -.-> E
+    W -.-> K
 ```
 
+#### Security checks (`.github/workflows/security.yml`)
+
+| Job | What it stops |
+|---|---|
+| **App guards** (`scripts/security/check.sh --bundle`) | Server secrets (service-role key, VAPID private key, Resend key, cron secret) read outside `app/api/`, or given a `NEXT_PUBLIC_` name; non-public values in committed `.env` files; secret-shaped strings in the repo; tables without row-level security; `SECURITY DEFINER` functions without a fixed `search_path`; direct write grants to `anon`; unreviewed `dangerouslySetInnerHTML` / `eval`; any secret in the built browser bundle |
+| **Dependencies** | Known high/critical vulnerabilities in production packages, critical in any package (`npm audit`) |
+| **New dependencies** | PRs that add a package with a high-severity advisory |
+| **Secrets** (gitleaks, whole history) | Keys, tokens and passwords committed anywhere, ever. Only the Supabase *publishable* key is allowed (public by design) |
+| **Code scanning** (CodeQL, security-extended) | Injection, XSS, open redirects, unsafe data flows in TypeScript |
+| **Supabase advisors** (at each release, by the release checklist) | Database security notices on the dev and production projects (RLS, exposed functions, auth settings) |
+
+GitHub's own secret scanning and push protection are also on for the repository. Details: [docs/process/security.md](docs/process/security.md).
 
 ## Layout
 

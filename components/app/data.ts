@@ -11,7 +11,7 @@ import { savedAlertIds } from "./AlertsExtras";
 
 /** Guest views of one page: devices that opened it (each counts once, private browsing included). */
 export type Views = { guests: number; today: number; days: number[] };
-export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number; views: Views | null };
+export type PageRow = Birthday & { createdAt: string; wishCount: number; mediaCount: number; views: Views | null; /** New wishes per day, last 7 days in the page's time zone, today last. */ wishDays: number[] };
 export type Notice = { id: string; title: string; body: string; tone: string };
 
 /** Status of a page right now: countdown → celebration (48 h) → memories, in its own time zone. */
@@ -20,6 +20,15 @@ export function pageStatus(b: Birthday, now = Date.now()) {
   const closesAt = revealAt + CELEBRATION_HOURS * 3600_000;
   const phase: Phase = phaseAt(now, revealAt);
   return { phase, revealAt, closesAt };
+}
+
+/** Counts of timestamps per day for the last 7 days in a time zone, oldest first, today last. */
+export function perDay(times: string[], tz: string, now = Date.now()): number[] {
+  const key = (t: number) => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Africa/Johannesburg" }).format(t); } catch { return new Date(t).toISOString().slice(0, 10); } };
+  const days = [6, 5, 4, 3, 2, 1, 0].map((g) => key(now - g * 86400_000));
+  const out = days.map(() => 0);
+  for (const t of times) { const i = days.indexOf(key(Date.parse(t))); if (i >= 0) out[i]++; }
+  return out;
 }
 
 export function span(ms: number) {
@@ -40,17 +49,18 @@ export function useMyPages() {
     const sb = supabase();
     const { data, error } = await sb.from("birthdays").select("*").eq("owner_id", uid).order("created_at", { ascending: false });
     if (error) { setError(error.message); return; }
-    const rows = (data ?? []).map((r) => ({ ...birthdayFromRow(r), createdAt: r.created_at as string, wishCount: 0, mediaCount: 0, views: null as Views | null }));
+    const rows = (data ?? []).map((r) => ({ ...birthdayFromRow(r), createdAt: r.created_at as string, wishCount: 0, mediaCount: 0, views: null as Views | null, wishDays: [0, 0, 0, 0, 0, 0, 0] }));
     const ids = rows.map((r) => r.id);
     if (ids.length) {
       const [w, m, v] = await Promise.all([
-        sb.from("wishes").select("birthday_id").in("birthday_id", ids).eq("hidden", false),
+        sb.from("wishes").select("birthday_id,created_at").in("birthday_id", ids).eq("hidden", false),
         sb.from("media").select("birthday_id").in("birthday_id", ids),
         sb.rpc("my_page_views"),
       ]);
       const count = (list: { birthday_id: string }[] | null, id: string) => (list ?? []).filter((x) => x.birthday_id === id).length;
       const views = new Map<string, Views>(((v.data ?? []) as (Views & { birthday_id: string })[]).map((x) =>
         [x.birthday_id, { guests: Number(x.guests) || 0, today: Number(x.today) || 0, days: (x.days ?? []).map(Number) }]));
+      rows.forEach((r) => { r.wishDays = perDay(((w.data ?? []) as { birthday_id: string; created_at: string }[]).filter((x) => x.birthday_id === r.id).map((x) => x.created_at), r.timezone); });
       rows.forEach((r) => { r.wishCount = count(w.data, r.id); r.mediaCount = count(m.data, r.id); r.views = v.error ? null : views.get(r.id) ?? { guests: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0] }; });
     }
     setPages(rows);

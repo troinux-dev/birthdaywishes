@@ -247,6 +247,7 @@ export function ThemeArt() {
       {art?.stickers.map((src, i) => {
         const team = theme.id === "sports-bar" && TEAM_ART[src.replace(/^.*\/(\w+)-sports-bar\.svg$/, "$1")];
         return team
+          // safe: TEAM_ART is built-in SVG from this repo and the colours come from the theme definition, never from user input
           ? <svg key={src + i} className={`theme-sticker s${i}`} viewBox="0 0 100 100" dangerouslySetInnerHTML={{ __html: team.replaceAll("{a1}", theme.balloons[0].c).replaceAll("{a2}", theme.balloons[1].c) }} />
           // eslint-disable-next-line @next/next/no-img-element
           : <img key={src + i} className={`theme-sticker s${i}`} src={src} alt="" draggable={false} />;
