@@ -569,3 +569,11 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .tr-done .ps-go, .tr-problem .tr-actions { width: 100%; }
 .tr-done-ico { width: 60px; height: 60px; border-radius: 50%; background: #FFC94A; color: #0A2540; display: grid; place-items: center; }
 .tr-problem-ico { width: 60px; height: 60px; border-radius: 50%; background: #FFF1F3; color: #C2334D; display: grid; place-items: center; }
+
+/* Notices in Alerts: OK, and Undo for a transfer (v0.19.0-dev.5) */
+.al-item:has(.al-acts) { flex-wrap: wrap; }
+.al-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-left: auto; }
+.al-item:has(.al-undo) .al-acts { flex-basis: 100%; }
+.al-ok { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: #F1F5FC; color: var(--w-ink); font: 700 12.5px var(--ui-sans); cursor: pointer; }
+.al-undo { background: var(--w-purple); color: var(--w-on-primary); }
+.al-acts .errors { flex-basis: 100%; text-align: right; font: 600 12px var(--ui-sans); font-style: normal; }

@@ -14,6 +14,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | Version | PR | Summary |
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
+| [v0.19.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.5) | [#76](https://github.com/troinux-dev/birthdaywishes/pull/76) | **Transfer alerts**: transfer notices move to Alerts with OK and Undo (Undo for the old owner only); ERD and UML updated |
 | [v0.19.0-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.4) | [#74](https://github.com/troinux-dev/birthdaywishes/pull/74) | **Feature table**: docs/feature_table.md lists every feature with its issue, release and description |
 | [v0.19.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.3) | [#72](https://github.com/troinux-dev/birthdaywishes/pull/72) | **Issue templates**: feature, bug and release, with user story and acceptance criteria |
 | [v0.19.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.2) | [#70](https://github.com/troinux-dev/birthdaywishes/pull/70) | **Project board**: issues and PRs for every feature, fix and release, synced by a workflow |
@@ -112,6 +113,25 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 Only this one addition; nothing existing changes or is removed.
 
 **Why it matters:** owners control exactly what everyone sees, and can tell at a glance whether visitors turn into wishes.
+
+---
+
+## [0.19.0-dev.5] - 2026-12-28 · Transfer notices in Alerts with OK and Undo · [PR #76](https://github.com/troinux-dev/birthdaywishes/pull/76)
+
+From user testing of page transfer (#66). Item: [#75](https://github.com/troinux-dev/birthdaywishes/issues/75). Design: board 29, screen 5.
+
+- **Notices are in Alerts, not Events:** "…’s page was transferred", "…’s page is yours now" and "…’s page went back" show on the Alerts tab, which has the badge. So do moderation notices, which already appeared there. The Events tab shows birthdays only.
+- **OK and Undo:**
+  - Every notice has **OK**, which moves it to Viewed, where it can be restored.
+  - The old owner's "…’s page was transferred" also has **Undo · time left** while the 24 hours last. Undo asks you to confirm, gives the page back and clears that alert.
+  - The new owner then gets "…’s page went back" with **OK** only, because they can't undo.
+- **Events:** the Transferred card and the Undo row on view-only cards are gone. The View only card stays.
+- **Docs:** ERD and UML updated. That covers `owner_notices.transfer_id`, the transfer sequence through Alerts, the app structure (TransferSheet, /t link page, view-only card and bar, Alerts notices) and the access table. Requirements R7 and R9 are updated.
+
+**Database (applied to dev):** migration `transfer_alerts_v0190_dev5`.
+- Adds `owner_notices.transfer_id` (nullable, links to `page_transfers`).
+- `accept_page_transfer` sets it and says "undo from Alerts".
+- `undo_page_transfer` clears that alert.
 
 ---
 
@@ -1370,6 +1390,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.19.0-dev.5]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.4...v0.19.0-dev.5
 [0.19.0-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.3...v0.19.0-dev.4
 [0.19.0-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.2...v0.19.0-dev.3
 [0.19.0-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.19.0-dev.1...v0.19.0-dev.2
