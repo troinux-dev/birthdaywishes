@@ -35,8 +35,9 @@ The issue templates (New issue › Feature request, Bug report, Release) open wi
 1. **New request or bug:** open an issue with its type label and the links table (PR, docs, design, release). It starts in **Todo**.
 2. **Start work:** add `in-progress` (→ In progress). Design first (canvas board), then build on a branch.
 3. **Open the PR into `develop`:** link the item and the release (→ the PR shows In progress).
-4. **Merged and deployed to develop:** close the item as completed with a comment naming the version (→ Done). Tick it in the release issue's "Items" list. The release gets `in-progress` if it doesn't have it yet.
-5. **Release to production** (only with the owner's go-ahead): once the release PR into `main` is merged and deployed, close the release issue (→ Done).
+4. **Feature table:** a new feature adds a row to [docs/feature_table.md](../feature_table.md) in its PR, released in "vX.Y.Z (on dev)". At the production release, change it to the release version.
+5. **Merged and deployed to develop:** close the item as completed with a comment naming the version (→ Done). Tick it in the release issue's "Items" list. The release gets `in-progress` if it doesn't have it yet.
+6. **Release to production** (only with the owner's go-ahead): once the release PR into `main` is merged and deployed, close the release issue (→ Done).
 
 ## How the board stays in step
 
