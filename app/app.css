@@ -579,14 +579,11 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .al-acts .errors { flex-basis: 100%; text-align: right; font: 600 12px var(--ui-sans); font-style: normal; }
 
 /* ── App look and feel on phones (v0.20.0, board 30) ──
-   App screens scroll the page itself (not a frame inside it), so phone browsers hide their bars on scroll. */
-html.doc-scroll, html.doc-scroll body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: visible; background: #0E5C9E; overscroll-behavior-y: none; }
-html.doc-scroll .app { position: relative; inset: auto; min-height: 100dvh; display: flex; flex-direction: column; }
-html.doc-scroll .app-glow { position: fixed; }
-html.doc-scroll .app-scroll { position: relative; inset: auto; overflow: visible; flex: 1; min-height: 100dvh; }
-html.doc-scroll .app-sheet { min-height: 60dvh; }
-/* nothing scrolls behind an open sheet */
-html.doc-scroll body.sheet-open, html.doc-scroll body:has(.ps-wrap) { overflow: hidden; }
+   A fixed app frame (v0.20.0-dev.2, #81): the blue header and the menu stay put; only the cream
+   content area scrolls, with its own momentum, like a native app. */
+.app-scroll { overflow: hidden; }
+.app-head { flex: none; }
+.app-sheet { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 /* edge to edge (Home Screen app): keep clear of the notch and status bar */
 .app-head { padding-top: calc(22px + env(safe-area-inset-top)); }
 .fs-hint { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 22px; background: rgba(10, 37, 64, .86); color: #fff; font: 600 13px var(--ui-sans); white-space: nowrap; pointer-events: none; animation: fsHint 6s ease forwards; }
