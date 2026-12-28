@@ -1,0 +1,51 @@
+# App look and feel on phones (full screen in the browser)
+
+**Status:** built on `develop` in v0.20.0-dev.1, waiting for user testing. **Item:** #78 · **Release:** #79 · **Design:** board 30 ("Full-screen app on phones").
+
+## Why
+
+Most people open Wish Well from a link, in their phone's browser. It should feel like an app straight away: only the phone's status bar (time, battery) at the top, with no address bar or browser menus. That makes Wish Well a cross-platform app with no store and no install.
+
+## What phones allow
+
+- **No browser lets a website go full screen by itself as it opens.** This is a security rule. Full screen needs a person's touch first.
+- **Android browsers** (Chrome, Huawei Browser, Samsung Internet) can go full screen while *keeping* the status bar (`navigationUI: "show"`).
+- **iPhone Safari** never lets a website hide its bars. Scrolling shrinks them to a small address strip. Only Home Screen apps are fully bar-free.
+- **Added to the Home Screen** (any phone), Wish Well already opens with only the status bar (`display: standalone`).
+
+## User stories
+
+| # | As… | I want… | So that… |
+|---|---|---|---|
+| US1 | Phone user (Android) | Wish Well to go full screen on my first touch, keeping the time and battery | it looks like an app without installing |
+| US2 | Phone user | the first touch to still do what I tapped | I don't waste a tap |
+| US3 | Phone user | full screen to come back after a file picker, share sheet or back gesture | it stays app-like |
+| US4 | Phone user | to turn full screen off and have it stay off | I'm in control |
+| US5 | Phone user (iPhone and Android) | the browser bars to tuck away as I scroll | I see more of Wish Well |
+| US6 | Phone user | the browser colour to match the blue header | what's left of the browser blends in |
+| US7 | Home Screen user | the opening screen and status bar in Wish Well blue, with a proper app tile | it looks finished |
+| US8 | Computer user | nothing to change | full screen stays my choice |
+
+## Requirements
+
+- **R1.** On touch phones in the browser (not the installed app, not computers), the first `touchend` or `click` calls `requestFullscreen({ navigationUI: "show" })`. The touch carries on as normal.
+- **R2.** A "Tap anywhere for full screen" hint shows at the top until full screen is on (at most 6 s).
+- **R3.** When full screen ends (file picker, share sheet, back), the next touch turns it on again, unless the person turned it off.
+- **R4.** The Fullscreen buttons (More menu, guest controls, F key) save the choice: off stays off (`ww:fs-off`), and turning it on clears that.
+- **R5.** App screens scroll the page itself (`html.doc-scroll`) instead of a fixed inner frame, so mobile browsers hide their bars on scroll. Nothing scrolls behind an open sheet. Birthday pages keep their fixed stage.
+- **R6.** `theme-color` is the header blue (#1A86D9) on app screens and is restored on birthday pages.
+- **R7.** Edge to edge: `viewport-fit=cover`, a black-translucent status bar on iPhone Home Screen apps, and a header padded by the safe-area inset.
+- **R8.** Manifest: background and theme colour #1A86D9; a rounded-tile icon with transparent corners; a full-bleed icon for launchers that crop (`purpose: maskable`).
+- **R9.** The iPhone "Add to Home Screen" prompt is unchanged (asked once).
+
+## Acceptance tests
+
+`scripts/e2e/fullscreen_e2e.py` (20 checks): Android phone emulation, a guest without an account, and a computer.
+
+On a real phone (dev site), check:
+- the status bar stays while the address bar goes;
+- full screen comes back after the photo picker.
+
+## Out of scope
+
+- The Google Play app (#68) opens with only the status bar from the first launch.
