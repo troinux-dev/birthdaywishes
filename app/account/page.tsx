@@ -11,6 +11,8 @@ import { InstallRow } from "@/components/app/InstallPrompt";
 import { siteOrigin } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { useStuck } from "@/components/app/useStuck";
+import PlanBilling from "@/components/app/PlanBilling";
+import { TIER_NAME, type Tier } from "@/lib/billing/plans";
 
 /** Account: profile, notifications, plan & billing, log out (+ Admin for admins). Board 17. */
 export default function AccountPage() {
@@ -36,7 +38,7 @@ function Row({ icon, title, note, onClick, href, tone, tag }: { icon: string; ti
 
 function AccountBody() {
   const { session, isAdmin } = useAuth();
-  const [plan, setPlan] = useState<string>("free");
+  const [plan, setPlan] = useState<Tier>("free");
   const [editing, setEditing] = useState(false);
   const [signin, setSignin] = useState(false);
   const [queue, setQueue] = useState(0);
@@ -52,7 +54,8 @@ function AccountBody() {
   const google = user.app_metadata?.provider === "google";
 
   useEffect(() => {
-    supabase().from("account_plans").select("plan").eq("user_id", user.id).maybeSingle().then(({ data }) => { if (data?.plan) setPlan(data.plan); });
+    supabase().from("account_plans").select("plan,tier").eq("user_id", user.id).maybeSingle().then(({ data }) => { if (data?.plan === "paid" && data.tier) setPlan(data.tier as Tier); });
+    if (window.location.hash === "#plans") setBilling(true);
   }, [user.id]);
 
   return (
@@ -71,16 +74,11 @@ function AccountBody() {
 
       <button type="button" className="ac-sec ac-fold" aria-expanded={billing} aria-controls="ac-billing" onClick={() => setBilling(!billing)}>
         <span>Plan &amp; billing</span>
-        <em>{billing ? "Hide" : plan === "paid" ? "Paid plan" : "Free plan"} <Icon name="chevron" size={14} stroke={2.6} /></em>
+        <em>{billing ? "Hide" : `${TIER_NAME[plan]} plan`} <Icon name="chevron" size={14} stroke={2.6} /></em>
       </button>
       {billing && (
         <div id="ac-billing" className="ac-fold-body">
-          <div className="ac-plan">
-            <span className="ac-txt"><b>{plan === "paid" ? "Paid plan" : "Free plan"}</b><small>{plan === "paid" ? "Thank you for supporting Wish Well" : "Up to 25 pages · all themes"}</small></span>
-            <em className="ac-soon">{plan === "paid" ? "Active" : "Upgrade · soon"}</em>
-          </div>
-          <Row icon="grid" title="Billing history" note="No payments yet" onClick={() => {}} />
-          <Row icon="card" title="Payment method" note="Added when subscriptions launch" onClick={() => {}} />
+          <PlanBilling userId={user.id} />
         </div>
       )}
 

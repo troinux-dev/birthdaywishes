@@ -13,9 +13,11 @@ ok()   { echo "✓ $*"; }
 SRC="app components lib proxy.ts next.config.ts"
 
 # 1. Server-only secrets are read only in server code (API routes), never in browser code.
-SECRETS='SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|VAPID_PRIVATE_KEY|RESEND_API_KEY|CRON_SECRET|GOOGLE_CLIENT_SECRET'
-hits=$(grep -rnE "process\.env\.($SECRETS)|env\[['\"]($SECRETS)" $SRC 2>/dev/null | grep -v "^app/api/" || true)
-[ -z "$hits" ] && ok "server-only secrets are read only in app/api/" || { bad "server-only secret read outside app/api/:"; echo "$hits"; }
+SECRETS='SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|VAPID_PRIVATE_KEY|RESEND_API_KEY|CRON_SECRET|GOOGLE_CLIENT_SECRET|PAYSTACK_SECRET_KEY|PAYSTACK_WEBHOOK_SECRET'
+hits=$(grep -rnE "process\.env\.($SECRETS)|env\[['\"]($SECRETS)|env\(['\"]($SECRETS)" $SRC 2>/dev/null | grep -v "^app/api/" || true)
+# lib/billing/* may read them too, but only in files marked import "server-only" (never bundled for browsers).
+hits=$(echo "$hits" | while IFS= read -r h; do [ -z "$h" ] && continue; f=${h%%:*}; case "$f" in lib/billing/*) head -3 "$f" | grep -q 'import "server-only"' && continue;; esac; echo "$h"; done)
+[ -z "$hits" ] && ok "server-only secrets are read only in app/api/ and server-only lib/billing" || { bad "server-only secret read outside app/api/:"; echo "$hits"; }
 
 # 2. No secret ever gets a browser-visible name.
 hits=$(grep -rnoE "NEXT_PUBLIC_[A-Z_]*(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD|RESEND|CRON)[A-Z_]*" $SRC $(git ls-files '.env*') .github 2>/dev/null || true)

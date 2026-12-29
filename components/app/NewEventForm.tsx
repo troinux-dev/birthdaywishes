@@ -103,7 +103,7 @@ export default function NewEventForm({ onCreated, draft = false, onDraft }: {
     const { data, error } = await supabase().from("birthdays")
       .insert({ first_name: first.trim(), last_name: last.trim(), birth_date: date, theme, theme_options: theme === "sports-bar" ? themeOptions : {}, timezone: browserTimeZone() })
       .select().single();
-    if (error) { setBusy(false); setErr(error.message); return; }
+    if (error) { setBusy(false); setErr(error.message.startsWith("PLAN_LIMIT") ? "LIMIT" : error.message); return; }
     const r = (e.target as HTMLElement).getBoundingClientRect();
     fireConfetti(r.left + r.width / 2, r.top + 40, 80);
     try { sessionStorage.setItem("ww:sent-new", "1"); } catch { /* private mode */ }
@@ -179,7 +179,7 @@ export default function NewEventForm({ onCreated, draft = false, onDraft }: {
           <a href={`/b/${dup.slug}`}>Open {dup.name}’s page</a>
         </p>
       )}
-      {err && <p className="errors">{err}</p>}
+      {err === "LIMIT" ? <p className="errors ne-limit">You&apos;ve used the new pages on your plan. Pro gives you 10, Pro Plus unlimited. <a href="/account#plans">See plans</a></p> : err && <p className="errors">{err}</p>}
       <button className="ne-go" disabled={busy || !ready || !theme}>{busy ? "Creating…" : !ready ? "Add a name and birthday" : !theme ? "Pick a theme to create" : draft ? "Save & create my account →" : "Create event →"}</button>
     </form>
   );
