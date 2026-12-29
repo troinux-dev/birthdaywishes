@@ -15,7 +15,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 |---|---|---|
 | [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
 | [v0.20.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2) | [#113](https://github.com/troinux-dev/birthdaywishes/pull/113) | **Web: every screen centred** (production) |
-| v0.20.3-dev.1 | [#109](https://github.com/troinux-dev/birthdaywishes/pull/109) | **Live domain**: wishwellhq.co is the main address; old links forward |
+| [v0.20.3-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3-dev.1) | [#109](https://github.com/troinux-dev/birthdaywishes/pull/109) | **Live domain**: wishwellhq.co is the main address; old links forward |
 | [v0.20.2-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2-dev.1) | [#111](https://github.com/troinux-dev/birthdaywishes/pull/111) | **Web**: every screen centred |
 | [v0.20.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1) | [#108](https://github.com/troinux-dev/birthdaywishes/pull/108) | **Admin dashboard: explanations as tooltips** (production) |
 | [v0.20.1-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.2) | [#107](https://github.com/troinux-dev/birthdaywishes/pull/107) | **Admin**: all explanations as tooltips |
