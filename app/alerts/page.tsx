@@ -6,6 +6,7 @@ import AppShell from "@/components/app/AppShell";
 import { Icon } from "@/components/app/icons";
 import { pageStatus, readDone, readSeen, span, useMyPages, writeDone, writeSeen } from "@/components/app/data";
 import { Schedules, useSavedAlerts, type AlertItem } from "@/components/app/AlertsExtras";
+import { useStuck } from "@/components/app/useStuck";
 import { supabase } from "@/lib/supabase";
 
 /** Alerts: reminders and notices, each with one tap to act (board 11). */
@@ -60,12 +61,16 @@ function AlertsBody() {
   };
   const restore = (a: AlertItem) => { const next = done.filter((x) => x !== a.id); setDone(next); writeDone(next); };
   useEffect(() => { if (new URLSearchParams(window.location.search).get("view") === "schedules") setView("schedules"); }, []);
+  const [tabsRef, tabsStuck] = useStuck<HTMLDivElement>();
 
   return (
     <div className="al">
-      <div className="seg" role="tablist" aria-label="Alerts">
-        <button type="button" role="tab" aria-selected={view === "alerts"} onClick={() => setView("alerts")}>Alerts{open.length ? ` · ${open.length}` : ""}</button>
-        <button type="button" role="tab" aria-selected={view === "schedules"} onClick={() => setView("schedules")}>Schedules</button>
+      {/* The Alerts / Schedules tabs stay pinned under the header while the list scrolls (#125) */}
+      <div ref={tabsRef} className={`al-tabs${tabsStuck ? " stuck" : ""}`}>
+        <div className="seg" role="tablist" aria-label="Alerts">
+          <button type="button" role="tab" aria-selected={view === "alerts"} onClick={() => setView("alerts")}>Alerts{open.length ? ` · ${open.length}` : ""}</button>
+          <button type="button" role="tab" aria-selected={view === "schedules"} onClick={() => setView("schedules")}>Schedules</button>
+        </div>
       </div>
       {view === "schedules" ? <Schedules pages={pages ?? []} /> : pages === null ? <p className="hint">Loading…</p> : (
         <>

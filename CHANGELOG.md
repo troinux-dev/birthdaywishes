@@ -13,10 +13,13 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
-| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
-| [v0.20.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2) | [#113](https://github.com/troinux-dev/birthdaywishes/pull/113) | **Web: every screen centred** (production) |
+| [v0.20.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4) | [#128](https://github.com/troinux-dev/birthdaywishes/pull/128) | **Alerts tabs pinned; free security checks** (production) |
+| [v0.20.4-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.4) | [#126](https://github.com/troinux-dev/birthdaywishes/pull/126) | **Alerts**: Alerts / Schedules tabs stay pinned |
+| [v0.20.4-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.2) | [#121](https://github.com/troinux-dev/birthdaywishes/pull/121) | **Security**: Semgrep and OSV-Scanner, so checks work on a private repo |
+| [v0.20.4-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.1) | [#119](https://github.com/troinux-dev/birthdaywishes/pull/119) | **Docs**: changelog order, feature table rows 42–48 |
 | [v0.20.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3) | [#117](https://github.com/troinux-dev/birthdaywishes/pull/117) | **Live domain: wishwellhq.co** (production) |
 | [v0.20.3-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3-dev.1) | [#109](https://github.com/troinux-dev/birthdaywishes/pull/109) | **Live domain**: wishwellhq.co is the main address; old links forward |
+| [v0.20.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2) | [#113](https://github.com/troinux-dev/birthdaywishes/pull/113) | **Web: every screen centred** (production) |
 | [v0.20.2-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.2-dev.1) | [#111](https://github.com/troinux-dev/birthdaywishes/pull/111) | **Web**: every screen centred |
 | [v0.20.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1) | [#108](https://github.com/troinux-dev/birthdaywishes/pull/108) | **Admin dashboard: explanations as tooltips** (production) |
 | [v0.20.1-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.1-dev.2) | [#107](https://github.com/troinux-dev/birthdaywishes/pull/107) | **Admin**: all explanations as tooltips |
@@ -38,6 +41,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.19.0-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.3) | [#72](https://github.com/troinux-dev/birthdaywishes/pull/72) | **Issue templates**: feature, bug and release, with user story and acceptance criteria |
 | [v0.19.0-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.2) | [#70](https://github.com/troinux-dev/birthdaywishes/pull/70) | **Project board**: issues and PRs for every feature, fix and release, synced by a workflow |
 | [v0.19.0-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.19.0-dev.1) | [#65](https://github.com/troinux-dev/birthdaywishes/pull/65) | **Page transfer**: one-use magic link shown in the app, bound to one email, view-only copy option, 24 h undo; Play Store plan in to-do |
+| [v0.18.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0) | [#62](https://github.com/troinux-dev/birthdaywishes/pull/62) | **Release**: v0.18.0-dev.1 to dev.7: hide/show/delete photos, videos and wishes; guests vs wishes chart; one app font; theme pill; Memories by month across years; security scans on every release; onboarding ad and to-dos |
 | [v0.18.0-dev.7](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.7) | [#64](https://github.com/troinux-dev/birthdaywishes/pull/64) | **Dev only**: Security workflow (guards, npm audit, gitleaks, CodeQL) on every PR/release to DEV and PRD; UAT stage in the release flow; Memories months across years |
 | [v0.18.0-dev.6](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.6) | [#63](https://github.com/troinux-dev/birthdaywishes/pull/63) | **Dev only**: DM Sans for every app control on every theme; theme pill on Home cards; Memories filtered by month, A–Z |
 | [v0.18.0-dev.5](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.18.0-dev.5) | [#61](https://github.com/troinux-dev/birthdaywishes/pull/61) | **Dev only**: owners hide/show/delete photos, videos and wishes with Undo; new Wishes pop-up in Customize |
@@ -104,6 +108,46 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 ---
 
+## [0.20.4] - 2026-12-29 · Alerts tabs pinned; free security checks · [PR #128](https://github.com/troinux-dev/birthdaywishes/pull/128)
+
+**Production release** of v0.20.4-dev.1, dev.2 and dev.4 (PRs #119, #121, #126), on the owner's go-ahead. Release item: [#127](https://github.com/troinux-dev/birthdaywishes/issues/127). Deployment record: [docs/releases/v0.20.4.md](docs/releases/v0.20.4.md).
+
+- **Alerts tab:** the Alerts / Schedules tabs stay pinned under the header while you scroll.
+- **Security checks that also work on a private repo:** Semgrep (code scanning) and OSV-Scanner (new dependencies and licences) on every change; a shell-injection pattern in the release workflow fixed.
+- **Docs:** changelog summary in order; feature table rows 42–48.
+- No database changes. Input hardening (#122) follows in a later release.
+
+---
+
+## [0.20.4-dev.4] - 2026-12-29 · Alerts tabs stay pinned · [PR #126](https://github.com/troinux-dev/birthdaywishes/pull/126)
+
+From user testing. Item: [#125](https://github.com/troinux-dev/birthdaywishes/issues/125).
+
+- On the Alerts tab, the **Alerts / Schedules** tabs now stay pinned under the header while you scroll, like the dates on Home, so you can switch without scrolling back up.
+
+---
+
+## [0.20.4-dev.2] - 2026-12-29 · Security checks for a private repo · [PR #121](https://github.com/troinux-dev/birthdaywishes/pull/121)
+
+Item: [#120](https://github.com/troinux-dev/birthdaywishes/issues/120).
+
+- **Code scanning (Semgrep):** free Semgrep Community Edition scans every PR and push with security rules for JavaScript, TypeScript, React, Next.js, OWASP Top 10 and secrets; any high-severity finding blocks the change.
+- **New dependencies (OSV):** Google's free OSV-Scanner blocks a PR that adds a known-vulnerable package, or a new package under a licence we can't ship.
+- **CodeQL and GitHub dependency review** now run only while the repo is public, so the checks stay green once it's private. gitleaks, npm audit and the app guards are unchanged.
+- Workflow and script only; the app is unchanged.
+
+---
+
+## [0.20.4-dev.1] - 2026-12-29 · Docs: changelog order and feature table · [PR #119](https://github.com/troinux-dev/birthdaywishes/pull/119)
+
+Item: [#118](https://github.com/troinux-dev/birthdaywishes/issues/118).
+
+- **Changelog:** the Summary table is sorted newest first again; the v0.20.3 entry records the checks after release and the owner's confirmation that wishwellhq.co works.
+- **Feature table:** rows for the admin tooltips (v0.20.1), centred screens on computers (v0.20.2) and the live domain (v0.20.3), plus the to-do items: email sign-up off (#83), payment plans (#101), more occasions (#114) and feedback (#115).
+- Documentation only; the app is unchanged.
+
+---
+
 ## [0.20.3] - 2026-12-29 · Live domain: wishwellhq.co · [PR #117](https://github.com/troinux-dev/birthdaywishes/pull/117)
 
 **Production release** of v0.20.3-dev.1 (PR #109), after the owner connected the domain and updated Supabase and Google. Release item: [#116](https://github.com/troinux-dev/birthdaywishes/issues/116). Deployment record: [docs/releases/v0.20.3.md](docs/releases/v0.20.3.md).
@@ -111,6 +155,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 - **wishwellhq.co is Wish Well's address.** Share links, WhatsApp previews, sign-in and emails use it.
 - **Old links keep working:** wishwellhq.vercel.app, birthdaywishes-tan.vercel.app and www.wishwellhq.co forward (308) to the same page on wishwellhq.co.
 - People signed in on the old address sign in once more on wishwellhq.co. No database changes.
+- **Confirmed after release (2026-12-29):** wishwellhq.co loads with share images on the new address; an old `/b/…` link forwards to the same page; Google sign-in reads "to continue to wishwellhq.co"; domain ownership verified in Google Search Console; the owner confirmed everything works. Google brand verification (app name **Wish Well**, logo) was submitted, so the sign-in screen will show the name once Google approves.
 
 ---
 
@@ -1633,6 +1678,10 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.4...v0.20.4
+[0.20.4-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.2...v0.20.4-dev.4
+[0.20.4-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.1...v0.20.4-dev.2
+[0.20.4-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3...v0.20.4-dev.1
 [0.20.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3-dev.1...v0.20.3
 [0.20.3-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.2...v0.20.3-dev.1
 [0.20.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.2-dev.1...v0.20.2
