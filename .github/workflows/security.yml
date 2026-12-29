@@ -19,6 +19,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  visibility:
+    # CodeQL and GitHub's dependency review need a paid licence on a private repository.
+    # Semgrep and OSV-Scanner (below) are free and run whatever the visibility.
+    name: Repository visibility
+    runs-on: ubuntu-latest
+    outputs:
+      private: ${{ steps.v.outputs.private }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "private=$(gh api repos/${{ github.repository }} --jq .private)" >> "$GITHUB_OUTPUT"
+
   guards:
     name: App guards (secrets, RLS, bundle)
     runs-on: ubuntu-latest
@@ -49,7 +62,8 @@ jobs:
 
   dependency-review:
     name: New dependencies (review)
-    if: github.event_name == 'pull_request'
+    needs: visibility
+    if: github.event_name == 'pull_request' && needs.visibility.outputs.private == 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,6 +102,8 @@ jobs:
 
   codeql:
     name: Code scanning (CodeQL)
+    needs: visibility
+    if: needs.visibility.outputs.private == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -101,3 +117,64 @@ jobs:
       - uses: github/codeql-action/analyze@v3
         with:
           category: "/language:javascript-typescript"
+
+  semgrep:
+    # Free static analysis (Semgrep Community Edition, LGPL; fine on private code). Fails on any
+    # high-severity (ERROR) finding; lower ones are listed in the log. No account, no metrics sent.
+    name: Code scanning (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.190.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan (security rules for JavaScript, TypeScript, React, Next.js, secrets)
+        run: |
+          semgrep scan --metrics=off \
+            --config p/javascript --config p/typescript --config p/react --config p/nextjs \
+            --config p/secrets --config p/owasp-top-ten \
+            --exclude scripts/e2e --exclude docs --exclude public \
+            --severity ERROR --error
+      - name: Lower-severity findings (for information)
+        if: always()
+        run: |
+          semgrep scan --metrics=off \
+            --config p/javascript --config p/typescript --config p/react --config p/nextjs \
+            --exclude scripts/e2e --exclude docs --exclude public \
+            --severity WARNING || true
+
+  osv:
+    # Free replacement for GitHub's dependency review (Google OSV-Scanner, Apache-2.0).
+    # On a pull request: fails if it adds a package with a known vulnerability the base branch didn't have,
+    # or a new package under a licence we can't ship (GPL/AGPL/SSPL or no licence).
+    # On pushes and the weekly run: lists every known vulnerability (npm audit blocks high/critical).
+    name: New dependencies (OSV)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: head
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - name: Scan this branch
+        uses: google/osv-scanner-action/osv-scanner-action@fdde4934242abe4019a075c117e8a772aa41ba63 # v2.8.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --format=json
+            --output=osv-head.json
+            --lockfile=head/package-lock.json
+      - name: Scan the base branch
+        if: github.event_name == 'pull_request'
+        uses: google/osv-scanner-action/osv-scanner-action@fdde4934242abe4019a075c117e8a772aa41ba63 # v2.8.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --format=json
+            --output=osv-base.json
+            --lockfile=base/package-lock.json
+      - name: Compare
+        run: node head/scripts/security/osv-compare.mjs osv-head.json ${{ github.event_name == 'pull_request' && 'osv-base.json base/package-lock.json' || '' }} head/package-lock.json
+

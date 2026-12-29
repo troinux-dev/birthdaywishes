@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.20.4-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.2) | [#121](https://github.com/troinux-dev/birthdaywishes/pull/121) | **Security**: Semgrep and OSV-Scanner, so checks work on a private repo |
 | [v0.20.4-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.1) | [#119](https://github.com/troinux-dev/birthdaywishes/pull/119) | **Docs**: changelog order, feature table rows 42–48 |
 | [v0.20.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3) | [#117](https://github.com/troinux-dev/birthdaywishes/pull/117) | **Live domain: wishwellhq.co** (production) |
 | [v0.20.3-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3-dev.1) | [#109](https://github.com/troinux-dev/birthdaywishes/pull/109) | **Live domain**: wishwellhq.co is the main address; old links forward |
@@ -102,6 +103,17 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.20.4-dev.2] - 2026-12-29 · Security checks for a private repo · [PR #121](https://github.com/troinux-dev/birthdaywishes/pull/121)
+
+Item: [#120](https://github.com/troinux-dev/birthdaywishes/issues/120).
+
+- **Code scanning (Semgrep):** free Semgrep Community Edition scans every PR and push with security rules for JavaScript, TypeScript, React, Next.js, OWASP Top 10 and secrets; any high-severity finding blocks the change.
+- **New dependencies (OSV):** Google's free OSV-Scanner blocks a PR that adds a known-vulnerable package, or a new package under a licence we can't ship.
+- **CodeQL and GitHub dependency review** now run only while the repo is public, so the checks stay green once it's private. gitleaks, npm audit and the app guards are unchanged.
+- Workflow and script only; the app is unchanged.
 
 ---
 
@@ -1645,6 +1657,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.4-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.1...v0.20.4-dev.2
 [0.20.4-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3...v0.20.4-dev.1
 [0.20.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3-dev.1...v0.20.3
 [0.20.3-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.2...v0.20.3-dev.1
