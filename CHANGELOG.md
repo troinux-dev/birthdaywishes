@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.20.5-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.1) | [#123](https://github.com/troinux-dev/birthdaywishes/pull/123) | **Security**: headers, safe upload types, path and time zone checks |
 | [v0.20.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4) | [#128](https://github.com/troinux-dev/birthdaywishes/pull/128) | **Alerts tabs pinned; free security checks** (production) |
 | [v0.20.4-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.4) | [#126](https://github.com/troinux-dev/birthdaywishes/pull/126) | **Alerts**: Alerts / Schedules tabs stay pinned |
 | [v0.20.4-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.2) | [#121](https://github.com/troinux-dev/birthdaywishes/pull/121) | **Security**: Semgrep and OSV-Scanner, so checks work on a private repo |
@@ -105,6 +106,18 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.20.5-dev.1] - 2026-12-29 · Every input and upload protected · [PR #123](https://github.com/troinux-dev/birthdaywishes/pull/123)
+
+Item: [#122](https://github.com/troinux-dev/birthdaywishes/issues/122). Audit and fixes, from the owner's request to protect every input against SQL injection and other attacks.
+
+- **Audit:** no SQL is ever built from user input (Supabase's parameterised API and typed functions only); every table has row-level security; every text field has a length or format check; text shown on pages and in emails is escaped.
+- **Browser security headers** on every page: other sites can't frame Wish Well (clickjacking), no MIME sniffing, HTTPS enforced (HSTS), strict referrer, camera/microphone/location off.
+- **Uploads:** only real photo and video formats (JPEG, PNG, WebP, GIF, HEIC, AVIF, MP4, MOV, WebM), never SVG, enforced by storage as well as the app.
+- **Database checks:** a photo or video's stored path must sit in its own page's folder; notification time zones must be real ones. All existing data already fits (119 files on production).
+- **Database:** migration `v0_20_4_dev_3_input_hardening` applied on dev 29 Dec 2026; production at the next release.
 
 ---
 
@@ -1678,6 +1691,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.5-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4...v0.20.5-dev.1
 [0.20.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.4...v0.20.4
 [0.20.4-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.2...v0.20.4-dev.4
 [0.20.4-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.1...v0.20.4-dev.2

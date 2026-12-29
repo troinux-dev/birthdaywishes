@@ -42,7 +42,7 @@ export default function MediaManager() {
           <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
           <strong>{busy ? "Uploading…" : "Drop photos & short videos"}</strong>
           <small>or click to browse · up to {MAX_FILE_MB} MB · videos up to {MAX_VIDEO_SECONDS}s</small>
-          <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => upload(e.target.files)} />
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif,video/mp4,video/quicktime,video/webm" multiple hidden onChange={(e) => upload(e.target.files)} />
         </div>
         {errors.length > 0 && <ul className="errors">{errors.map((er) => <li key={er}>{er}</li>)}</ul>}
 

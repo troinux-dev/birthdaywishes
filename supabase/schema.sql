@@ -1775,3 +1775,33 @@ begin
 end $$;
 revoke execute on function public.admin_daily_active(int) from public, anon;
 grant execute on function public.admin_daily_active(int) to authenticated;
+-- ---------------------------------------------------------------------------
+-- v0.20.4-dev.3 · Input hardening (#122)
+--   Uploads: only real photo and video formats (no SVG, which can carry script).
+--   media.path: must be "<its page id>/(images|videos)/<uuid>.<ext>".
+--   notification_prefs.timezone: a real time zone, at most 64 characters.
+-- ---------------------------------------------------------------------------
+update storage.buckets
+   set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','image/avif',
+                                  'video/mp4','video/quicktime','video/webm']
+ where id = 'birthday-media';
+
+alter table public.media drop constraint if exists media_path_shape;
+alter table public.media add constraint media_path_shape
+  check (length(path) <= 200 and path ~ ('^' || birthday_id::text || '/(images|videos)/[0-9a-f-]{36}\.[A-Za-z0-9]{1,8}$'));
+
+alter table public.notification_prefs drop constraint if exists notification_prefs_timezone_len;
+alter table public.notification_prefs add constraint notification_prefs_timezone_len check (length(timezone) <= 64);
+
+create or replace function public.notification_prefs_check_tz()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.timezone is not null and not exists (select 1 from pg_timezone_names where name = new.timezone) then
+    raise exception 'Unknown time zone: %', left(new.timezone, 64) using errcode = '22023';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.notification_prefs_check_tz() from public, anon, authenticated;
+drop trigger if exists notification_prefs_check_tz on public.notification_prefs;
+create trigger notification_prefs_check_tz before insert or update of timezone on public.notification_prefs
+  for each row execute function public.notification_prefs_check_tz();
