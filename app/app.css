@@ -661,3 +661,45 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
 .al-tabs .seg { margin-bottom: 10px; }
 .al-tabs.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
 @media (min-width: 900px) { .al-tabs { top: -26px; margin: 0 -32px; padding: 8px 32px 2px; } }
+
+/* Plan & billing (v0.20.5, board 35) */
+.pb { display: flex; flex-direction: column; gap: 0; padding-bottom: 6px; }
+.pb-sec { margin: 14px 2px 8px; font: 800 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--w-muted-2); }
+.pb-card { background: #fff; border: 1.5px solid var(--w-line); border-radius: 18px; padding: 14px 15px; margin-bottom: 12px; }
+.pb-card.best { border: 2px solid var(--w-purple); }
+.pb-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pb-top > b { font-size: 17px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+.pb-top span b { font-size: 20px; font-weight: 800; }
+.pb-top small { color: var(--w-muted-2); font-size: 12px; }
+.pb-best { font-style: normal; padding: 3px 9px; border-radius: 99px; background: #FFC94A; color: #5a3d00; font: 800 10.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.pb-card ul { list-style: none; margin: 8px 0 12px; padding: 0; }
+.pb-card li, .pb-unlocked li { position: relative; padding: 3px 0 3px 22px; font-size: 13px; color: var(--w-ink); }
+.pb-card li::before, .pb-unlocked li::before { content: "✓"; position: absolute; left: 2px; color: #18a05a; font-weight: 800; }
+.pb-card .ps-go { width: 100%; }
+.pb-note { margin: 0 2px 8px; font-size: 12px; }
+.pb-up { display: flex; flex-direction: column; gap: 3px; width: 100%; margin: 4px 0 10px; padding: 13px 15px; border: 0; border-left: 4px solid #FFC94A; border-radius: 16px; background: #fff; text-align: left; cursor: pointer; color: var(--w-ink); }
+.pb-up b { font-size: 14.5px; font-weight: 800; }
+.pb-up small { font-size: 12px; color: var(--w-muted-2); }
+.ac-soon.on { background: #e6f7ee; color: #14713f; }
+.ac-soon.warn { background: #fdecea; color: #B3261E; }
+.pb-hist { list-style: none; margin: 0 0 8px; padding: 0; }
+.pb-hist li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--w-line); font-size: 13px; }
+.pb-msg { margin: 8px 2px; }
+.pb-modes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.pb-mode { display: flex; flex-direction: column; gap: 4px; padding: 12px 13px 12px 36px; position: relative; border: 1.5px solid var(--w-line); border-radius: 16px; background: #fff; text-align: left; cursor: pointer; color: var(--w-ink); }
+.pb-mode::before { content: ""; position: absolute; left: 13px; top: 15px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--w-muted-2); }
+.pb-mode[aria-checked="true"] { border: 2px solid var(--w-purple); }
+.pb-mode[aria-checked="true"]::before { border-color: var(--w-purple); background: radial-gradient(var(--w-purple) 45%, transparent 50%); }
+.pb-mode b { font-size: 14px; font-weight: 800; }
+.pb-mode small { font-size: 12px; color: var(--w-muted-2); }
+.pb-safe { text-align: center; font-size: 11.5px; }
+.pb-return { padding-top: 8px; }
+.pb-done { text-align: center; background: #fff; border-radius: 18px; padding: 22px 16px; margin-bottom: 14px; }
+.pb-done h2 { margin: 8px 0 6px; font-size: 20px; }
+.pb-tick { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: #e6f7ee; color: #18a05a; font-size: 34px; }
+.pb-spin { display: block; width: 44px; height: 44px; margin: 6px auto; border-radius: 50%; border: 4px solid var(--w-line); border-top-color: var(--w-purple); animation: pbspin 1s linear infinite; }
+@keyframes pbspin { to { transform: rotate(360deg); } }
+.pb-unlocked { list-style: none; display: inline-block; text-align: left; margin: 10px 0 0; padding: 0; }
+.pb-back { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.ne-limit { margin-top: 6px; }
+.ne-limit a { color: var(--w-purple-d); font-weight: 700; }

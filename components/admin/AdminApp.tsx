@@ -1,5 +1,6 @@
 "use client";
 
+import AdminPricing from "./AdminPricing";
 import Link from "next/link";
 import SignedInMenu from "@/components/app/SignedInMenu";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
@@ -270,6 +271,7 @@ function FinanceTab({ f }: { f: Finance | null }) {
         <Tile label="Pages on paid accounts" value={fmt(f.pages.paid)} sub={`${pct(f.pages.paid, total)} of all pages · ${fmt(f.pages.paid_live)} live now`} color={C.paid} />
         <Tile label="Pages on free accounts" value={fmt(f.pages.free)} sub={`${pct(f.pages.free, total)} of all pages · ${fmt(f.pages.free_live)} live now`} color={C.free} />
       </Pinned>
+      <AdminPricing />
       <div className="adm-cards">
         <Card title="Revenue" sub="Appears once subscriptions launch">
           <div className="adm-empty-chart"><p>Every account is <b>Free</b> until its owner switches to <b>Paid</b>. Revenue per {f.unit} shows here when subscriptions launch.</p></div>

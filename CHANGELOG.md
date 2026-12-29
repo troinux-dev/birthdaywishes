@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.20.5-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.2) | [#131](https://github.com/troinux-dev/birthdaywishes/pull/131) | **Payments**: Pro and Pro Plus with Paystack, regional prices, upgrade, admin pricing |
 | [v0.20.5-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.1) | [#123](https://github.com/troinux-dev/birthdaywishes/pull/123) | **Security**: headers, safe upload types, path and time zone checks |
 | [v0.20.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4) | [#128](https://github.com/troinux-dev/birthdaywishes/pull/128) | **Alerts tabs pinned; free security checks** (production) |
 | [v0.20.4-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.4) | [#126](https://github.com/troinux-dev/birthdaywishes/pull/126) | **Alerts**: Alerts / Schedules tabs stay pinned |
@@ -106,6 +107,25 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.20.5-dev.2] - 2026-12-29 · Payments phase 1: Paystack plans · [PR #131](https://github.com/troinux-dev/birthdaywishes/pull/131)
+
+Item: [#130](https://github.com/troinux-dev/birthdaywishes/issues/130) (decisions in [#124](https://github.com/troinux-dev/birthdaywishes/issues/124)). Design: board 35. Docs: `docs/features/payments.md`, ERD and payment sequence in `docs/architecture/data-model.md`.
+
+- **Plans:** Free (3 new pages, 60 s videos), Pro (R47 a year: memories forever, 10 pages, premium themes) and Pro Plus (R97 a year: unlimited pages, 2-minute videos). Pages made before launch stay free forever and don't count.
+- **Account › Plan & billing:** plans at your region's price (from your device's time zone), then pay by a card that renews every year or for one year (card, Capitec Pay or EFT) on Paystack's secure page. When you come back, your plan switches on as soon as Paystack confirms. You can change your card, stop renewing, get a refund within 7 days, and see your billing history.
+- **Upgrade Pro → Pro Plus** for a percentage of the price gap (50% by default: R25), keeping the renewal date.
+- **Admin › Finance › Pricing:** local (South Africa) and global (US, UK, Europe, rest of world) prices, the upgrade %, and rand exchange rates, checked and logged with history. Admins are warned when a foreign card pays the South African price.
+- **Limits:** a 4th new page on Free (11th on Pro) shows a link to the plans; the database enforces it. Pro Plus videos can be up to 2 minutes.
+- **Security:**
+  - Paystack keys are server-only.
+  - Webhooks are checked: Paystack's addresses, an HMAC SHA-512 signature, and each event stored once.
+  - Amounts are always worked out on the server, and a payment must match them.
+  - Billing tables have row-level security.
+  - The security guard now covers the Paystack keys.
+- **Database:** migration `v0_20_5_dev_2_payments_paystack` (dev first, with the owner's confirmation).
 
 ---
 
@@ -1691,6 +1711,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.5-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.5-dev.1...v0.20.5-dev.2
 [0.20.5-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4...v0.20.5-dev.1
 [0.20.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.4...v0.20.4
 [0.20.4-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.2...v0.20.4-dev.4

@@ -12,7 +12,12 @@ export type { MediaView } from "@/lib/types";
 
 export type ReactTarget = "wish" | "media";
 
-export const MAX_VIDEO_SECONDS = 60;
+export const MAX_VIDEO_SECONDS = 60; // Free and Pro; Pro Plus: 120 (v0.20.5)
+/** The signed-in owner's video length limit from their plan (60 s, or 2 minutes on Pro Plus). */
+export async function videoLimit(): Promise<number> {
+  try { const { data } = await supabase().rpc("my_plan"); const n = Number(data?.video_seconds); return n >= MAX_VIDEO_SECONDS && n <= 600 ? n : MAX_VIDEO_SECONDS; }
+  catch { return MAX_VIDEO_SECONDS; }
+}
 export const MAX_FILE_MB = 50; // Supabase Free plan per-file limit
 
 type Status = "loading" | "ready" | "not-found" | "hidden" | "error";
@@ -234,6 +239,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     if (!b) return ["Birthday not loaded"];
     const sb = supabase();
     const errors: string[] = [];
+    const maxVideo = files.some((x) => x.type.startsWith("video/")) ? await videoLimit() : MAX_VIDEO_SECONDS;
     for (const original of files) {
       let f = original;
       // Only real photo and video formats (#122): SVG and other types can carry script.
@@ -247,7 +253,7 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
       if (f.size > MAX_FILE_MB * 1024 * 1024) { errors.push(`${f.name}: files must be under ${MAX_FILE_MB} MB`); continue; }
       if (kind === "video") {
         const d = await videoDuration(f);
-        if (d > MAX_VIDEO_SECONDS) { errors.push(`${f.name}: keep videos under ${MAX_VIDEO_SECONDS}s (this one is ${Math.round(d)}s)`); continue; }
+        if (d > maxVideo) { errors.push(`${f.name}: keep videos under ${maxVideo}s${maxVideo === MAX_VIDEO_SECONDS ? " (Pro Plus: 2 minutes)" : ""} (this one is ${Math.round(d)}s)`); continue; }
       }
       const ext = (f.name.split(".").pop() || (kind === "image" ? "jpg" : "mp4")).toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${b.id}/${kind}s/${crypto.randomUUID()}.${ext}`;

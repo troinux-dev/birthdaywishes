@@ -1805,3 +1805,256 @@ revoke execute on function public.notification_prefs_check_tz() from public, ano
 drop trigger if exists notification_prefs_check_tz on public.notification_prefs;
 create trigger notification_prefs_check_tz before insert or update of timezone on public.notification_prefs
   for each row execute function public.notification_prefs_check_tz();
+
+-- ---------------------------------------------------------------------------
+-- v0.20.5-dev.2 · Payments phase 1: Paystack, plans, prices, subscriptions (#130, decisions in #124)
+--   Plans: Free (3 new pages, 60 s videos) · Pro (10 pages, memories forever, premium themes)
+--          · Pro Plus (unlimited pages, 2-minute videos). Billed yearly.
+--   Prices: one row per region and plan, set by admins (local = South Africa in ZAR; global = US, UK,
+--   Europe, rest of world). Paystack (South Africa) charges in rand, so global prices are charged at the
+--   rand amount worked out from the admin's exchange rates.
+--   Only the server (service role) writes checkouts, subscriptions and events: the webhook decides.
+-- ---------------------------------------------------------------------------
+
+-- Pages made before payments launched stay free forever and don't count towards the limits.
+alter table public.birthdays add column if not exists legacy boolean not null default false;
+update public.birthdays set legacy = true where not legacy;
+
+-- account_plans keeps plan = 'free' | 'paid' (reports use it) and gains the tier.
+alter table public.account_plans add column if not exists tier text not null default 'free';
+alter table public.account_plans drop constraint if exists account_plans_tier_check;
+alter table public.account_plans add constraint account_plans_tier_check check (tier in ('free', 'pro', 'pro_plus'));
+update public.account_plans set tier = 'pro_plus' where plan = 'paid' and tier = 'free';
+
+-- Prices per region and plan (admins edit; everyone may read, to show them).
+create table if not exists public.billing_prices (
+  region text not null check (region in ('za', 'us', 'uk', 'eu', 'row')),
+  tier text not null check (tier in ('pro', 'pro_plus')),
+  currency text not null check (currency in ('ZAR', 'USD', 'GBP', 'EUR')),
+  amount numeric(10,2) not null check (amount > 0 and amount <= 100000),
+  updated_at timestamptz not null default now(),
+  primary key (region, tier)
+);
+alter table public.billing_prices enable row level security;
+revoke insert, update, delete on table public.billing_prices from anon, authenticated;
+drop policy if exists "prices read" on public.billing_prices;
+create policy "prices read" on public.billing_prices for select to anon, authenticated using (true);
+insert into public.billing_prices (region, tier, currency, amount) values
+  ('za','pro','ZAR',47), ('za','pro_plus','ZAR',97),
+  ('us','pro','USD',4.99), ('us','pro_plus','USD',9.99),
+  ('uk','pro','GBP',3.99), ('uk','pro_plus','GBP',7.99),
+  ('eu','pro','EUR',4.49), ('eu','pro_plus','EUR',8.99),
+  ('row','pro','USD',3.99), ('row','pro_plus','USD',7.99)
+on conflict do nothing;
+
+-- One settings row: upgrade discount (% off the price gap) and rand exchange rates.
+create table if not exists public.billing_settings (
+  id boolean primary key default true check (id),
+  upgrade_discount_pct int not null default 50 check (upgrade_discount_pct between 0 and 100),
+  zar_per_usd numeric(8,4) not null default 18.40 check (zar_per_usd > 0 and zar_per_usd < 1000),
+  zar_per_gbp numeric(8,4) not null default 23.50 check (zar_per_gbp > 0 and zar_per_gbp < 1000),
+  zar_per_eur numeric(8,4) not null default 19.60 check (zar_per_eur > 0 and zar_per_eur < 1000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null
+);
+alter table public.billing_settings enable row level security;
+revoke insert, update, delete on table public.billing_settings from anon, authenticated;
+drop policy if exists "billing settings read" on public.billing_settings;
+create policy "billing settings read" on public.billing_settings for select to anon, authenticated using (true);
+insert into public.billing_settings (id) values (true) on conflict do nothing;
+
+-- Every price or setting change: who, when, before and after (admins read).
+create table if not exists public.billing_price_changes (
+  id bigint generated always as identity primary key,
+  changed_by uuid references auth.users(id) on delete set null,
+  changed_at timestamptz not null default now(),
+  before jsonb not null,
+  after jsonb not null,
+  apply_to_renewals boolean not null default false
+);
+alter table public.billing_price_changes enable row level security;
+revoke all on table public.billing_price_changes from anon, authenticated;
+grant select on table public.billing_price_changes to authenticated;
+drop policy if exists "price changes admin read" on public.billing_price_changes;
+create policy "price changes admin read" on public.billing_price_changes for select to authenticated using ((select public.is_admin()));
+
+-- Paystack plan codes, one per plan and rand amount (made by the server the first time it's needed).
+create table if not exists public.billing_provider_plans (
+  provider text not null default 'paystack',
+  tier text not null check (tier in ('pro', 'pro_plus')),
+  amount_cents int not null check (amount_cents > 0),
+  plan_code text not null,
+  created_at timestamptz not null default now(),
+  primary key (provider, tier, amount_cents)
+);
+alter table public.billing_provider_plans enable row level security;
+revoke all on table public.billing_provider_plans from anon, authenticated;
+
+-- Each checkout started (the server sets the amount; the webhook checks the payment matches it).
+create table if not exists public.billing_checkouts (
+  reference text primary key check (reference ~ '^ww_[a-z0-9_]{8,60}$'),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null default 'paystack',
+  kind text not null check (kind in ('new', 'upgrade')),
+  tier text not null check (tier in ('pro', 'pro_plus')),
+  mode text not null check (mode in ('renew', 'once')),
+  region text not null check (region in ('za', 'us', 'uk', 'eu', 'row')),
+  shown_currency text not null,
+  shown_amount numeric(10,2) not null,
+  amount_cents int not null check (amount_cents > 0),
+  status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'refunded')),
+  card_country text,
+  card_last4 text,
+  channel text,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz,
+  refunded_at timestamptz
+);
+create index if not exists billing_checkouts_user_idx on public.billing_checkouts (user_id, created_at desc);
+alter table public.billing_checkouts enable row level security;
+revoke insert, update, delete on table public.billing_checkouts from anon, authenticated;
+drop policy if exists "checkouts own read" on public.billing_checkouts;
+create policy "checkouts own read" on public.billing_checkouts for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+
+-- The account's current paid plan (one per account).
+create table if not exists public.subscriptions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  provider text not null default 'paystack',
+  tier text not null check (tier in ('pro', 'pro_plus')),
+  mode text not null check (mode in ('renew', 'once')),
+  status text not null check (status in ('active', 'non_renewing', 'past_due', 'cancelled', 'expired', 'refunded')),
+  period_start timestamptz not null,
+  period_end timestamptz not null,
+  customer_code text,
+  subscription_code text,
+  email_token text,
+  card_last4 text,
+  last_reference text,
+  updated_at timestamptz not null default now()
+);
+alter table public.subscriptions enable row level security;
+revoke all on table public.subscriptions from anon, authenticated;
+grant select (user_id, provider, tier, mode, status, period_start, period_end, card_last4, updated_at) on table public.subscriptions to authenticated;
+drop policy if exists "subscriptions own read" on public.subscriptions;
+create policy "subscriptions own read" on public.subscriptions for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+
+-- Every provider event, stored once (a repeated delivery is ignored).
+create table if not exists public.billing_events (
+  id bigint generated always as identity primary key,
+  provider text not null,
+  event_key text not null,
+  type text not null,
+  reference text,
+  received_at timestamptz not null default now(),
+  payload jsonb not null,
+  unique (provider, event_key)
+);
+alter table public.billing_events enable row level security;
+revoke all on table public.billing_events from anon, authenticated;
+
+-- Which region's prices a visitor sees, from their device's time zone.
+create or replace function public.billing_region(p_tz text)
+returns text language sql immutable set search_path = public as $$
+  select case
+    when p_tz is null or length(p_tz) > 64 then 'za'
+    when p_tz in ('Africa/Johannesburg', 'Africa/Maseru', 'Africa/Mbabane') then 'za'
+    when p_tz like 'America/%' or p_tz like 'US/%' or p_tz in ('Pacific/Honolulu') then 'us'
+    when p_tz in ('Europe/London', 'Europe/Belfast', 'Europe/Guernsey', 'Europe/Isle_of_Man', 'Europe/Jersey', 'GB', 'GB-Eire') then 'uk'
+    when p_tz like 'Europe/%' or p_tz like 'Atlantic/Canary' or p_tz like 'Atlantic/Madeira' or p_tz like 'Atlantic/Azores' then 'eu'
+    else 'row' end;
+$$;
+grant execute on function public.billing_region(text) to anon, authenticated;
+
+-- Plan limits in one place.
+create or replace function public.tier_of(p_user uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select tier from public.account_plans where user_id = p_user and plan = 'paid'), 'free');
+$$;
+revoke execute on function public.tier_of(uuid) from public, anon, authenticated;
+
+create or replace function public.my_plan()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with t as (select public.tier_of(auth.uid()) as tier)
+  select jsonb_build_object(
+    'tier', t.tier,
+    'page_limit', case t.tier when 'free' then 3 when 'pro' then 10 else null end,
+    'pages_used', (select count(*) from public.birthdays where owner_id = auth.uid() and not legacy),
+    'legacy_pages', (select count(*) from public.birthdays where owner_id = auth.uid() and legacy),
+    'video_seconds', case t.tier when 'pro_plus' then 120 else 60 end,
+    'memories_forever', t.tier <> 'free')
+  from t where auth.uid() is not null;
+$$;
+revoke execute on function public.my_plan() from public, anon;
+grant execute on function public.my_plan() to authenticated;
+
+-- Page limit: Free 3, Pro 10, Pro Plus unlimited (pages from before launch don't count).
+create or replace function public.birthdays_owner_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare lim int;
+begin
+  if auth.uid() is null then return new; end if;   -- SQL editor or migration
+  if tg_op = 'INSERT' then
+    new.owner_id := auth.uid();
+    new.legacy := false;
+    new.moderation := 'ok'; new.moderation_reason := null; new.moderation_note := null; new.review_requested_at := null;
+    lim := case public.tier_of(new.owner_id) when 'free' then 3 when 'pro' then 10 else null end;
+    if not public.is_admin() and lim is not null
+       and (select count(*) from public.birthdays where owner_id = new.owner_id and not legacy) >= lim then
+      raise exception 'PLAN_LIMIT: your plan allows % new pages.', lim using errcode = 'P0001';
+    end if;
+  else
+    new.legacy := old.legacy;
+    if coalesce(current_setting('wishwell.transferring', true), '') <> 'on' then
+      new.owner_id := old.owner_id;
+    end if;
+    if coalesce(current_setting('wishwell.moderating', true), '') <> 'on' then
+      new.moderation := old.moderation; new.moderation_reason := old.moderation_reason;
+      new.moderation_note := old.moderation_note; new.review_requested_at := old.review_requested_at;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.birthdays_owner_guard() from public, anon, authenticated;
+
+-- Admin: change prices, upgrade % and rates in one go, checked and logged.
+create or replace function public.admin_set_pricing(p jsonb, p_apply_to_renewals boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare before_ jsonb; after_ jsonb; r record; cur text; amt numeric;
+begin
+  if not public.is_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
+  if jsonb_typeof(p) <> 'object' or jsonb_typeof(coalesce(p->'prices', '[]'::jsonb)) <> 'array'
+     or jsonb_array_length(coalesce(p->'prices', '[]'::jsonb)) > 20 then
+    raise exception 'Bad pricing' using errcode = '22023';
+  end if;
+  select jsonb_build_object('prices', (select jsonb_agg(to_jsonb(b) - 'updated_at' order by region, tier) from public.billing_prices b),
+                            'settings', (select to_jsonb(s) - 'updated_at' - 'updated_by' - 'id' from public.billing_settings s)) into before_;
+  for r in select * from jsonb_to_recordset(coalesce(p->'prices', '[]'::jsonb)) as x(region text, tier text, amount numeric) loop
+    if r.region not in ('za','us','uk','eu','row') or r.tier not in ('pro','pro_plus') then raise exception 'Bad region or plan' using errcode = '22023'; end if;
+    amt := round(r.amount, 2);
+    if amt is null or amt <= 0 or amt > 100000 or amt <> r.amount then raise exception 'Prices must be above 0 with at most 2 decimals' using errcode = '22023'; end if;
+    cur := case r.region when 'za' then 'ZAR' when 'uk' then 'GBP' when 'eu' then 'EUR' else 'USD' end;
+    update public.billing_prices set amount = amt, currency = cur, updated_at = now() where region = r.region and tier = r.tier;
+  end loop;
+  if p ? 'settings' then
+    update public.billing_settings set
+      upgrade_discount_pct = coalesce((p->'settings'->>'upgrade_discount_pct')::int, upgrade_discount_pct),
+      zar_per_usd = coalesce((p->'settings'->>'zar_per_usd')::numeric, zar_per_usd),
+      zar_per_gbp = coalesce((p->'settings'->>'zar_per_gbp')::numeric, zar_per_gbp),
+      zar_per_eur = coalesce((p->'settings'->>'zar_per_eur')::numeric, zar_per_eur),
+      updated_at = now(), updated_by = auth.uid()
+    where id;
+  end if;
+  if exists (select 1 from public.billing_prices b1 where b1.tier = 'pro_plus' and b1.amount <= (select b2.amount from public.billing_prices b2 where b2.region = b1.region and b2.tier = 'pro')) then
+    raise exception 'Pro Plus must cost more than Pro in every region' using errcode = '22023';
+  end if;
+  select jsonb_build_object('prices', (select jsonb_agg(to_jsonb(b) - 'updated_at' order by region, tier) from public.billing_prices b),
+                            'settings', (select to_jsonb(s) - 'updated_at' - 'updated_by' - 'id' from public.billing_settings s)) into after_;
+  if after_ is distinct from before_ then
+    insert into public.billing_price_changes (changed_by, before, after, apply_to_renewals) values (auth.uid(), before_, after_, coalesce(p_apply_to_renewals, false));
+  end if;
+  return after_;
+end $$;
+revoke execute on function public.admin_set_pricing(jsonb, boolean) from public, anon;
+grant execute on function public.admin_set_pricing(jsonb, boolean) to authenticated;

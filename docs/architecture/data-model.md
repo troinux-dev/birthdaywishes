@@ -26,6 +26,13 @@ erDiagram
   AUTH_USERS ||--o{ PAGE_VIEWERS : "keeps a view-only copy"
   PAGE_TRANSFERS |o--o{ OWNER_NOTICES : "notice with Undo (v0.19 dev.5)"
   ADMINS }o..o{ AUTH_USERS : "by email"
+  AUTH_USERS ||--o| SUBSCRIPTIONS : "paid plan (v0.20.5)"
+  AUTH_USERS ||--o{ BILLING_CHECKOUTS : "payments (v0.20.5)"
+  BILLING_PRICES }o..o{ BILLING_CHECKOUTS : "priced from (region, tier)"
+  BILLING_SETTINGS ||..o{ BILLING_CHECKOUTS : "upgrade % and rand rates"
+  BILLING_PROVIDER_PLANS ||..o{ SUBSCRIPTIONS : "Paystack plan code"
+  BILLING_CHECKOUTS ||..o{ BILLING_EVENTS : "confirmed by (reference)"
+  AUTH_USERS ||--o{ BILLING_PRICE_CHANGES : "admin changed"
 
   AUTH_USERS { uuid id PK  text email  timestamptz created_at  timestamptz last_sign_in_at }
   ADMINS { text email PK }
@@ -50,7 +57,14 @@ erDiagram
   WISHES { uuid id PK  uuid birthday_id FK  text from_name  text body  text color  boolean hidden  jsonb reactions  timestamptz created_at }
   MEDIA { uuid id PK  uuid birthday_id FK  text kind  text path UK  text caption  boolean in_balloons  boolean hidden "v0.18 dev.5"  jsonb reactions }
   PAGE_REPORTS { uuid id PK  uuid birthday_id FK  text reason  text note  text email  text visitor "one-way code"  timestamptz closed_at  text outcome }
-  ACCOUNT_PLANS { uuid user_id PK  text plan "free | paid"  timestamptz paid_since }
+  ACCOUNT_PLANS { uuid user_id PK  text plan "free | paid"  text tier "free | pro | pro_plus (v0.20.5)"  timestamptz paid_since }
+  BILLING_PRICES { text region PK "za | us | uk | eu | row"  text tier PK "pro | pro_plus"  text currency "ZAR USD GBP EUR"  numeric amount }
+  BILLING_SETTINGS { boolean id PK "one row"  int upgrade_discount_pct "0-100, default 50"  numeric zar_per_usd  numeric zar_per_gbp  numeric zar_per_eur }
+  BILLING_PRICE_CHANGES { bigint id PK  uuid changed_by FK  timestamptz changed_at  jsonb before  jsonb after  boolean apply_to_renewals }
+  BILLING_PROVIDER_PLANS { text provider PK  text tier PK  int amount_cents PK  text plan_code }
+  BILLING_CHECKOUTS { text reference PK "ww_…"  uuid user_id FK  text kind "new | upgrade"  text tier  text mode "renew | once"  text region  text shown_currency  numeric shown_amount  int amount_cents "rand cents charged"  text status "pending | paid | failed | refunded"  text card_country  text card_last4 }
+  SUBSCRIPTIONS { uuid user_id PK  text tier  text mode  text status "active | non_renewing | past_due | cancelled | expired | refunded"  timestamptz period_end  text customer_code "server only"  text subscription_code "server only"  text email_token "server only" }
+  BILLING_EVENTS { bigint id PK  text provider  text event_key "sha256 of the body, unique"  text type  text reference  jsonb payload }
   OWNER_NOTICES { uuid id PK  uuid owner_id FK  text title  text body  text tone  uuid transfer_id FK "v0.19 dev.5: set on the old owner's transfer notice"  timestamptz read_at "OK in Alerts sets it" }
   SAVED_BIRTHDAYS {
     uuid id PK
@@ -118,6 +132,11 @@ erDiagram
 | owner_notices | — | read own unread rows; `dismiss_notice` (OK) | written by moderation and transfer functions; shown in **Alerts** only (not on Home) |
 | page_viewers | — | read own rows; `my_view_pages`, `view_only_owner`, `leave_view_only` | written only by accept and undo |
 | daily_activity | via `touch_activity` (signed in, counts yourself) and `record_view` only | admins read daily totals via `admin_daily_active` (never rows) | no direct read or write by anyone; one-way codes only; 50,000 guests a day at most |
+| billing_prices, billing_settings | read (to show prices) | read; admins change via `admin_set_pricing` (checked and logged) | v0.20.5 |
+| billing_price_changes | — | admins read | written only by `admin_set_pricing` |
+| billing_checkouts | — | read own rows (history) | written only by the server (service role) |
+| subscriptions | — | read own row, safe columns only (no Paystack codes or tokens) | written only by the server after a verified payment or a signed webhook |
+| billing_events, billing_provider_plans | — | — | server only |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
 ## UML: app structure (v0.17.0, transfer added in v0.19.0)
@@ -325,4 +344,29 @@ sequenceDiagram
   AD->>DB: admin_daily_active(7 | 30 | 90)
   DB->>DB: is_admin()? else "Not allowed"
   DB-->>AD: [{t, accounts, guests}] for every day, zeros included
+```
+
+## UML: paying for a plan (sequence, v0.20.5-dev.2)
+
+```mermaid
+sequenceDiagram
+  participant U as Person (Account › Plan & billing)
+  participant A as Wish Well server (/api/billing)
+  participant D as Database
+  participant P as Paystack
+  U->>A: checkout {tier, mode, tz} + sign-in token
+  A->>D: region from time zone, price, upgrade %, rand rate
+  A->>D: billing_checkouts (pending, amount set by the server)
+  A->>P: initialize (rand amount, plan code if it renews by card)
+  P-->>U: Paystack's secure page
+  U->>P: pays (card, Capitec Pay or EFT)
+  P-->>U: back to /account/return
+  U->>A: confirm {reference}
+  A->>P: verify(reference)
+  A->>D: amount and currency match? → paid, subscription, account plan, notice
+  P->>A: webhook charge.success (signed, from Paystack's addresses)
+  A->>D: stored once; same activation (does nothing the second time)
+  P->>A: subscription.create / invoice.payment_failed / renewal charge / disable
+  A->>D: link, past due, add a year, or stop renewing
+  Note over A,D: Daily job: plans past their end (+7 days if a renewal failed) go back to Free; one-year plans get reminders 30 and 7 days before.
 ```
