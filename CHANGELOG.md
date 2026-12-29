@@ -1622,6 +1622,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.3-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.2...v0.20.3-dev.1
 [0.20.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.2-dev.1...v0.20.2
 [0.20.2-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1...v0.20.2-dev.1
 [0.20.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.1-dev.2...v0.20.1
