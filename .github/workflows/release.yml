@@ -34,4 +34,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRERELEASE: ${{ github.ref_name == 'develop' && '1' || '' }}
-        run: scripts/release.sh ${{ inputs.backfill && '--backfill' || '' }}
+          BACKFILL: ${{ inputs.backfill && '--backfill' || '' }}
+        # Values from GitHub go in through env, never straight into the script (Semgrep: run-shell-injection).
+        run: scripts/release.sh $BACKFILL
