@@ -655,3 +655,9 @@ body.sheet-open .undo-note { bottom: calc(104px + env(safe-area-inset-bottom)); 
   .app.narrow .app-head { max-width: calc(760px + 96px); }
   .app.narrow .app-sheet > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 }
+
+/* Alerts: the Alerts / Schedules tabs stay pinned while the list scrolls (v0.20.4-dev.4, #125) */
+.al-tabs { position: sticky; top: -18px; z-index: 3; background: var(--w-cream); margin: 0 -18px; padding: 8px 18px 2px; }
+.al-tabs .seg { margin-bottom: 10px; }
+.al-tabs.stuck { box-shadow: 0 10px 12px -12px rgba(15, 30, 61, .35); }
+@media (min-width: 900px) { .al-tabs { top: -26px; margin: 0 -32px; padding: 8px 32px 2px; } }
