@@ -236,9 +236,10 @@ export function BirthdayProvider({ slug, children }: { slug: string; children: R
     const errors: string[] = [];
     for (const original of files) {
       let f = original;
-      const kind = f.type.startsWith("video/") ? "video"
-        : f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name) ? "image" : null;
-      if (!kind) { errors.push(`${f.name}: not an image or video`); continue; }
+      // Only real photo and video formats (#122): SVG and other types can carry script.
+      const kind = /^video\/(mp4|quicktime|webm)$/.test(f.type) ? "video"
+        : /^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(f.type) || (!f.type && /\.hei[cf]$/i.test(f.name)) ? "image" : null;
+      if (!kind) { errors.push(`${f.name}: use a photo (JPEG, PNG, WebP, GIF, HEIC) or a video (MP4, MOV, WebM)`); continue; }
       if (kind === "image") {
         try { f = await prepareImage(f); }
         catch (e) { errors.push(`${f.name}: ${(e as Error).message}`); continue; }

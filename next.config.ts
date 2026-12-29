@@ -29,6 +29,22 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/b/[slug]/opengraph-image": ["./assets/og-fonts/**"],
   },
+  // Browser security headers on every response (#122). No full script policy yet: Google sign-in and
+  // Supabase load from their own hosts; these block framing, MIME sniffing, plugins and base-tag tricks.
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      ],
+    }];
+  },
 };
 
 export default nextConfig;

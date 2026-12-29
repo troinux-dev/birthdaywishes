@@ -24,9 +24,27 @@ Every change is scanned before it reaches the dev site (`develop`) and again bef
    - `dangerouslySetInnerHTML` / `eval` only where reviewed (a `safe:` comment with the reason on the line above);
    - the built browser bundle (`.next/static`) contains no secret or secret name.
 2. **Dependencies**: `npm audit`. High or critical in production packages fails, and critical in any package fails.
-3. **New dependencies** (pull requests): fails if a PR adds a package with a high-severity advisory.
+3. **New dependencies** (pull requests): GitHub dependency review fails if a PR adds a package with a high-severity advisory (runs only while the repo is public).
+   **New dependencies (OSV)**, free and working on a private repo too: Google OSV-Scanner scans the PR and its base. It fails on any known vulnerability the PR adds, or on a new package under GPL/AGPL/SSPL/BUSL/Commons-Clause or with no licence (`scripts/security/osv-compare.mjs`). #120
 4. **Secrets**: gitleaks over the **whole git history** with `.gitleaks.toml`. The only allowed match is the Supabase *publishable* key, which is public by design.
-5. **Code scanning**: GitHub CodeQL, `security-extended` queries for TypeScript (injection, XSS, open redirects, unsafe data flows). Findings appear under the repository's Security tab.
+5. **Code scanning**: GitHub CodeQL, `security-extended` queries for TypeScript (injection, XSS, open redirects, unsafe data flows). Runs only while the repo is public (its licence needs a paid plan for private code).
+   **Code scanning (Semgrep)**, free on private code: Semgrep Community Edition with the JavaScript, TypeScript, React, Next.js, OWASP Top 10 and secrets rules. Any high-severity finding fails. On its first run it found a shell-injection pattern in `release.yml`, now fixed. #120
+
+## Input protection (#122)
+
+How every way in is protected; keep these true when adding features.
+
+| Way in | Protection |
+|---|---|
+| **Database queries** | The app never writes SQL. It uses Supabase's API, which sends values separately from queries, and typed RPC arguments. No database function runs `EXECUTE` with user text, and the only `execute format()` is one-off setup over fixed table names. So SQL injection has no way in. |
+| **Database rules** | Row-level security on every table. Every `SECURITY DEFINER` function pins `search_path`. Triggers stop owners setting owner, slug or moderation fields. |
+| **Free text** (names, wishes, messages) | Each column has a length or format check in the database, so the browser can't be bypassed. |
+| **Fixed choices** (theme, colour, kind, status, plan, reason) | `CHECK (x IN (...))` lists. |
+| **Time zones** | Pages and notification settings accept only real time zones (`pg_timezone_names`), at most 64 characters. |
+| **Uploads** | The storage bucket accepts only JPEG, PNG, WebP, GIF, HEIC/HEIF, AVIF, MP4, MOV and WebM, up to 50 MB; never SVG, which can carry script. `media.path` must be `<its page id>/(images|videos)/<uuid>.<ext>`. |
+| **Showing text** | React escapes everything. The one `dangerouslySetInnerHTML` inserts only built-in theme SVG. Emails escape every value. |
+| **Browser headers** | `frame-ancestors 'none'` and `X-Frame-Options: DENY` (no clickjacking), `nosniff`, HSTS, a strict referrer, camera, microphone and location off, `object-src 'none'`, `base-uri 'self'`. |
+| **Server routes** | The only one, `/api/cron/reminders`, needs `CRON_SECRET`. |
 
 ## Release checklist (DEV and PRD)
 
