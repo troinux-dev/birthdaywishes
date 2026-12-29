@@ -13,7 +13,9 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
-| [v0.20.4-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.3) | [#123](https://github.com/troinux-dev/birthdaywishes/pull/123) | **Security**: headers, safe upload types, path and time zone checks |
+| [v0.20.5-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.1) | [#123](https://github.com/troinux-dev/birthdaywishes/pull/123) | **Security**: headers, safe upload types, path and time zone checks |
+| [v0.20.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4) | [#128](https://github.com/troinux-dev/birthdaywishes/pull/128) | **Alerts tabs pinned; free security checks** (production) |
+| [v0.20.4-dev.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.4) | [#126](https://github.com/troinux-dev/birthdaywishes/pull/126) | **Alerts**: Alerts / Schedules tabs stay pinned |
 | [v0.20.4-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.2) | [#121](https://github.com/troinux-dev/birthdaywishes/pull/121) | **Security**: Semgrep and OSV-Scanner, so checks work on a private repo |
 | [v0.20.4-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4-dev.1) | [#119](https://github.com/troinux-dev/birthdaywishes/pull/119) | **Docs**: changelog order, feature table rows 42–48 |
 | [v0.20.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.3) | [#117](https://github.com/troinux-dev/birthdaywishes/pull/117) | **Live domain: wishwellhq.co** (production) |
@@ -107,7 +109,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 ---
 
-## [0.20.4-dev.3] - 2026-12-29 · Every input and upload protected · [PR #123](https://github.com/troinux-dev/birthdaywishes/pull/123)
+## [0.20.5-dev.1] - 2026-12-29 · Every input and upload protected · [PR #123](https://github.com/troinux-dev/birthdaywishes/pull/123)
 
 Item: [#122](https://github.com/troinux-dev/birthdaywishes/issues/122). Audit and fixes, from the owner's request to protect every input against SQL injection and other attacks.
 
@@ -115,6 +117,26 @@ Item: [#122](https://github.com/troinux-dev/birthdaywishes/issues/122). Audit an
 - **Browser security headers** on every page: other sites can't frame Wish Well (clickjacking), no MIME sniffing, HTTPS enforced (HSTS), strict referrer, camera/microphone/location off.
 - **Uploads:** only real photo and video formats (JPEG, PNG, WebP, GIF, HEIC, AVIF, MP4, MOV, WebM), never SVG, enforced by storage as well as the app.
 - **Database checks:** a photo or video's stored path must sit in its own page's folder; notification time zones must be real ones. All existing data already fits (119 files on production).
+- **Database:** migration `v0_20_4_dev_3_input_hardening` applied on dev 29 Dec 2026; production at the next release.
+
+---
+
+## [0.20.4] - 2026-12-29 · Alerts tabs pinned; free security checks · [PR #128](https://github.com/troinux-dev/birthdaywishes/pull/128)
+
+**Production release** of v0.20.4-dev.1, dev.2 and dev.4 (PRs #119, #121, #126), on the owner's go-ahead. Release item: [#127](https://github.com/troinux-dev/birthdaywishes/issues/127). Deployment record: [docs/releases/v0.20.4.md](docs/releases/v0.20.4.md).
+
+- **Alerts tab:** the Alerts / Schedules tabs stay pinned under the header while you scroll.
+- **Security checks that also work on a private repo:** Semgrep (code scanning) and OSV-Scanner (new dependencies and licences) on every change; a shell-injection pattern in the release workflow fixed.
+- **Docs:** changelog summary in order; feature table rows 42–48.
+- No database changes. Input hardening (#122) follows in a later release.
+
+---
+
+## [0.20.4-dev.4] - 2026-12-29 · Alerts tabs stay pinned · [PR #126](https://github.com/troinux-dev/birthdaywishes/pull/126)
+
+From user testing. Item: [#125](https://github.com/troinux-dev/birthdaywishes/issues/125).
+
+- On the Alerts tab, the **Alerts / Schedules** tabs now stay pinned under the header while you scroll, like the dates on Home, so you can switch without scrolling back up.
 
 ---
 
@@ -1669,7 +1691,9 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
-[0.20.4-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.2...v0.20.4-dev.3
+[0.20.5-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4...v0.20.5-dev.1
+[0.20.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.4...v0.20.4
+[0.20.4-dev.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.2...v0.20.4-dev.4
 [0.20.4-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.1...v0.20.4-dev.2
 [0.20.4-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3...v0.20.4-dev.1
 [0.20.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.3-dev.1...v0.20.3

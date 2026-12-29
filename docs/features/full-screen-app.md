@@ -42,7 +42,7 @@ Most people open Wish Well from a link, in their phone's browser. It should feel
   - the search or action becomes compact (40 px).
 
   It grows back under 8 px; the two thresholds stop it flickering. The change takes 0.28 s, with no animation when reduced motion is on.
-- **R11. Pinned while you scroll** (v0.20.0-dev.4, #87, board 33). Home › Events' dates strip and Home › Memories' month filters pin flush under the header while the list scrolls under them. A soft shadow shows only while they're pinned.
+- **R11. Pinned while you scroll** (v0.20.0-dev.4, #87, board 33). Home › Events' dates strip and Home › Memories' month filters pin flush under the header while the list scrolls under them. A soft shadow shows only while they're pinned. The Alerts tab's Alerts / Schedules tabs pin the same way (v0.20.4-dev.4, #125).
 - **R12. Calendar month folds** (v0.20.0-dev.10, #98; replaces the overlay bar of dev.4–dev.8).
   - The month starts open only if it and your events fit on the screen, so nothing needs scrolling. Otherwise it starts folded to one week: the picked day's, else today's, else the month's first.
   - Starting to scroll folds it to a week. The folded week stays at the top while the list scrolls.
