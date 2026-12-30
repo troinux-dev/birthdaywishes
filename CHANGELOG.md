@@ -13,6 +13,7 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 
 | Version | PR | Summary |
 |---|---|---|
+| [v0.20.5-dev.3](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.3) | [#133](https://github.com/troinux-dev/birthdaywishes/pull/133) | **Docs**: ERD and UML for payments; older diagrams render again |
 | [v0.20.5-dev.2](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.2) | [#131](https://github.com/troinux-dev/birthdaywishes/pull/131) | **Payments**: Pro and Pro Plus with Paystack, regional prices, upgrade, admin pricing |
 | [v0.20.5-dev.1](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.5-dev.1) | [#123](https://github.com/troinux-dev/birthdaywishes/pull/123) | **Security**: headers, safe upload types, path and time zone checks |
 | [v0.20.4](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.20.4) | [#128](https://github.com/troinux-dev/birthdaywishes/pull/128) | **Alerts tabs pinned; free security checks** (production) |
@@ -107,6 +108,16 @@ Latest first. Every merged PR adds a row here, and the **Changelog** check on ea
 | [v0.2.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.2.0) | [#2](https://github.com/troinux-dev/birthdaywishes/pull/2) | Share previews, smaller photo uploads, slideshow preloading, upcoming-first dashboard |
 | [v0.1.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.1.0) | [#1](https://github.com/troinux-dev/birthdaywishes/pull/1) | MVP: a birthday page for every person, with a celebrate page and a slideshow |
 | [v0.0.0](https://github.com/troinux-dev/birthdaywishes/releases/tag/v0.0.0) | — | Repository created |
+
+---
+
+## [0.20.5-dev.3] - 2026-12-30 · ERD and UML for payments · [PR #133](https://github.com/troinux-dev/birthdaywishes/pull/133)
+
+Item: [#132](https://github.com/troinux-dev/birthdaywishes/issues/132). Docs only, no app or database change.
+
+- **ERD:** the billing tables now list every column (checked against the dev database), plus `birthdays.legacy` and who last changed the billing settings.
+- **UML:** payments added to the app-structure diagram (Plan & billing, the return page, Admin pricing, the billing API); new **billing code** class diagram (plans, Paystack adapter, server core, routes); new **paid plan status** state diagram (active, past due, not renewing, cancelled, expired, refunded).
+- **Fixed:** four older sequence diagrams (alerts, guest views, prompts, transfer) didn't render because semicolons in their text broke Mermaid. All 12 diagrams on the page now render.
 
 ---
 
@@ -1711,6 +1722,7 @@ ERD and UML are updated in `docs/architecture/data-model.md`.
 - Empty repository (`README.md` only). This is the baseline the versions above build on.
 
 [0.18.0]: https://github.com/troinux-dev/birthdaywishes/compare/v0.17.1...v0.18.0
+[0.20.5-dev.3]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.5-dev.2...v0.20.5-dev.3
 [0.20.5-dev.2]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.5-dev.1...v0.20.5-dev.2
 [0.20.5-dev.1]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4...v0.20.5-dev.1
 [0.20.4]: https://github.com/troinux-dev/birthdaywishes/compare/v0.20.4-dev.4...v0.20.4

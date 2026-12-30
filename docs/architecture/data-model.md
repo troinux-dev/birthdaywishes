@@ -2,7 +2,7 @@
 
 **Rule:** every design that changes the database updates this page (ERD + UML) in the same pull request.
 
-Last updated: **v0.20.0-dev.5** (daily active users, #86). New: `daily_activity`, one row per person per day (`account` or `guest`) as a one-way code; written by `touch_activity` and `record_view` through the internal `note_activity`, read by admins only as daily totals through `admin_daily_active`. v0.19.0-dev.5: `owner_notices.transfer_id`, so Alerts can offer Undo on a transfer notice. v0.19.0-dev.1: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
+Last updated: **v0.20.5-dev.3** (payments, #130/#132). New in v0.20.5-dev.2: billing tables (`billing_prices`, `billing_settings`, `billing_price_changes`, `billing_provider_plans`, `billing_checkouts`, `subscriptions`, `billing_events`), `birthdays.legacy` (pages made before launch, free forever, not counted towards plan limits) and `account_plans.tier`; functions `my_plan`, `tier_of`, `billing_region`, `admin_set_pricing`; the owner guard now enforces plan page limits. v0.20.0-dev.5 (daily active users, #86): `daily_activity`, one row per person per day (`account` or `guest`) as a one-way code; written by `touch_activity` and `record_view` through the internal `note_activity`, read by admins only as daily totals through `admin_daily_active`. v0.19.0-dev.5: `owner_notices.transfer_id`, so Alerts can offer Undo on a transfer notice. v0.19.0-dev.1: `page_transfers` and `page_viewers`; the owner guard lets ownership change only inside a transfer. Earlier: v0.18.0-dev.5 `media.hidden`; dev.10 `push_subscriptions`; dev.9 `page_views`.
 
 ## ERD
 
@@ -33,6 +33,7 @@ erDiagram
   BILLING_PROVIDER_PLANS ||..o{ SUBSCRIPTIONS : "Paystack plan code"
   BILLING_CHECKOUTS ||..o{ BILLING_EVENTS : "confirmed by (reference)"
   AUTH_USERS ||--o{ BILLING_PRICE_CHANGES : "admin changed"
+  AUTH_USERS ||--o{ BILLING_SETTINGS : "last updated by"
 
   AUTH_USERS { uuid id PK  text email  timestamptz created_at  timestamptz last_sign_in_at }
   ADMINS { text email PK }
@@ -40,6 +41,7 @@ erDiagram
     uuid id PK
     text slug UK "20261225-amara-k7q2z9, never changes"
     uuid owner_id FK
+    boolean legacy "v0.20.5: made before payments launched; free forever, not counted"
     text first_name
     text last_name
     date birth_date
@@ -58,13 +60,13 @@ erDiagram
   MEDIA { uuid id PK  uuid birthday_id FK  text kind  text path UK  text caption  boolean in_balloons  boolean hidden "v0.18 dev.5"  jsonb reactions }
   PAGE_REPORTS { uuid id PK  uuid birthday_id FK  text reason  text note  text email  text visitor "one-way code"  timestamptz closed_at  text outcome }
   ACCOUNT_PLANS { uuid user_id PK  text plan "free | paid"  text tier "free | pro | pro_plus (v0.20.5)"  timestamptz paid_since }
-  BILLING_PRICES { text region PK "za | us | uk | eu | row"  text tier PK "pro | pro_plus"  text currency "ZAR USD GBP EUR"  numeric amount }
-  BILLING_SETTINGS { boolean id PK "one row"  int upgrade_discount_pct "0-100, default 50"  numeric zar_per_usd  numeric zar_per_gbp  numeric zar_per_eur }
+  BILLING_PRICES { text region PK "za | us | uk | eu | row"  text tier PK "pro | pro_plus"  text currency "ZAR USD GBP EUR"  numeric amount  timestamptz updated_at }
+  BILLING_SETTINGS { boolean id PK "one row"  int upgrade_discount_pct "0-100, default 50"  numeric zar_per_usd  numeric zar_per_gbp  numeric zar_per_eur  timestamptz updated_at  uuid updated_by FK }
   BILLING_PRICE_CHANGES { bigint id PK  uuid changed_by FK  timestamptz changed_at  jsonb before  jsonb after  boolean apply_to_renewals }
-  BILLING_PROVIDER_PLANS { text provider PK  text tier PK  int amount_cents PK  text plan_code }
-  BILLING_CHECKOUTS { text reference PK "ww_…"  uuid user_id FK  text kind "new | upgrade"  text tier  text mode "renew | once"  text region  text shown_currency  numeric shown_amount  int amount_cents "rand cents charged"  text status "pending | paid | failed | refunded"  text card_country  text card_last4 }
-  SUBSCRIPTIONS { uuid user_id PK  text tier  text mode  text status "active | non_renewing | past_due | cancelled | expired | refunded"  timestamptz period_end  text customer_code "server only"  text subscription_code "server only"  text email_token "server only" }
-  BILLING_EVENTS { bigint id PK  text provider  text event_key "sha256 of the body, unique"  text type  text reference  jsonb payload }
+  BILLING_PROVIDER_PLANS { text provider PK  text tier PK  int amount_cents PK  text plan_code "made on first use"  timestamptz created_at }
+  BILLING_CHECKOUTS { text reference PK "ww_…"  uuid user_id FK  text kind "new | upgrade"  text tier  text mode "renew | once"  text region  text shown_currency  numeric shown_amount  int amount_cents "rand cents charged"  text status "pending | paid | failed | refunded"  text card_country  text card_last4  text channel  timestamptz created_at  timestamptz paid_at  timestamptz refunded_at }
+  SUBSCRIPTIONS { uuid user_id PK  text provider  text tier  text mode "renew | once"  text status "active | non_renewing | past_due | cancelled | expired | refunded"  timestamptz period_start  timestamptz period_end  text customer_code "server only"  text subscription_code "server only"  text email_token "server only"  text card_last4  text last_reference  timestamptz updated_at }
+  BILLING_EVENTS { bigint id PK  text provider  text event_key "sha256 of the body, unique per provider"  text type  text reference  timestamptz received_at  jsonb payload }
   OWNER_NOTICES { uuid id PK  uuid owner_id FK  text title  text body  text tone  uuid transfer_id FK "v0.19 dev.5: set on the old owner's transfer notice"  timestamptz read_at "OK in Alerts sets it" }
   SAVED_BIRTHDAYS {
     uuid id PK
@@ -139,7 +141,7 @@ erDiagram
 | billing_events, billing_provider_plans | — | — | server only |
 | page_views | via `record_view` only | owners read counts via `my_page_views` (never rows) | no direct read or write by anyone; salted with the page id so devices can't be followed across pages |
 
-## UML: app structure (v0.17.0, transfer added in v0.19.0)
+## UML: app structure (v0.17.0, transfer added in v0.19.0, payments in v0.20.5)
 
 ```mermaid
 classDiagram
@@ -164,7 +166,12 @@ classDiagram
   class TransferLinkPage { /t/secret · sign in · preview · Accept · wrong account }
   class ViewOnlyCard { Home card tagged View only · Remove from my account }
   class ViewOnlyBar { on the page: View only · owned by … }
-  class AccountPage { profile · NotifySheet · plan · admin · log out }
+  class AccountPage { profile · NotifySheet · Plan & billing fold · admin · log out }
+  class PlanBilling { Free usage · Pro / Pro Plus cards · PaySheet · upgrade · card · stop renewing · refund · history }
+  class BillingReturnPage { /account/return · Activating… → You're on … }
+  class AdminPricing { local + global prices · upgrade % · rand rates · history }
+  class plans_ts { regionFromTimeZone() quote() money() PAGE_LIMIT VIDEO_SECONDS }
+  class billing_api { /api/billing/checkout · confirm · manage · webhook/paystack · /api/cron/billing }
   class Sheets { DetailsSheet · ThemeSheet · MediaSheet · WishesSheet · WishComposer · ShareSheet }
   class data_ts { useMyPages() (pages + view-only pages + transfers + notices) useAlertCount() alertIds() pageStatus() }
   class saved_ts { useSaved() usePrefs() loadSaved() loadPrefs() }
@@ -193,6 +200,12 @@ classDiagram
   AlertsPage --> data_ts
   AccountPage --> saved_ts
   NewEventForm --> saved_ts
+  NewEventForm --> PlanBilling : PLAN_LIMIT › See plans
+  AccountPage --> PlanBilling
+  PlanBilling --> plans_ts
+  PlanBilling --> billing_api : checkout · manage
+  BillingReturnPage --> billing_api : confirm
+  AdminPricing --> plans_ts
   saved_ts --> reminders_ts
   data_ts --> reminders_ts
 ```
@@ -208,7 +221,7 @@ sequenceDiagram
   A->>DB: saved_birthdays, notification_prefs, own birthdays, owner_notices
   DB-->>A: only this user's rows
   A->>A: reminders.ts: days left → dueStep(schedule)
-  A-->>U: badge count of unseen; Alerts list with Create page / Invite / Open
+  A-->>U: badge count of unseen · Alerts list with Create page / Invite / Open
   U->>A: Create page
   A->>A: New event, pre-filled from the saved birthday
 ```
@@ -243,12 +256,12 @@ sequenceDiagram
   G->>P: open the page
   P->>P: once per browser session (sessionStorage)
   P->>P: traits = sha256(browser, screen, time zone, languages, GPU, cores)
-  P->>P: local = sha256(random id in localStorage; new in each private window)
+  P->>P: local = sha256(random id in localStorage · new in each private window)
   P->>DB: record_view(slug, traits, local)
   DB->>DB: owner signed in? → "owner" (not counted)
-  DB->>DB: device = sha256(page id + traits + network address); local_key = sha256(page id + local)
+  DB->>DB: device = sha256(page id + traits + network address) · local_key = sha256(page id + local)
   alt a row matches device OR local_key
-    DB-->>P: "seen" (refresh last_at; same device, any window or network)
+    DB-->>P: "seen" (refresh last_at · same device, any window or network)
   else no match (cap: 5,000 a page, 300 new a day)
     DB-->>P: "counted" (new row)
   end
@@ -267,7 +280,7 @@ sequenceDiagram
   participant DB as Supabase
   participant J as Daily job (09:00)
   Note over U: Max one card per visit
-  U->>U: visit 1: "Add to Home Screen" (only if not installed; asked once per device)
+  U->>U: visit 1: "Add to Home Screen" (only if not installed · asked once per device)
   U->>U: a later visit: "Never miss a birthday" (every 5 days until on)
   U->>DB: Turn on → push_on(endpoint, keys)
   G->>G: left a wish here earlier, page not in Memories yet
@@ -324,7 +337,7 @@ sequenceDiagram
     DB->>DB: owner_id := A · B → page_viewers · A's transfer alert cleared
     DB-->>B: Alert "…’s page went back" (OK only: B can't undo)
   else A taps OK
-    A->>DB: dismiss_notice (moves to Viewed; Undo gone from Alerts)
+    A->>DB: dismiss_notice (moves to Viewed · Undo gone from Alerts)
   end
 ```
 
@@ -365,8 +378,91 @@ sequenceDiagram
   A->>P: verify(reference)
   A->>D: amount and currency match? → paid, subscription, account plan, notice
   P->>A: webhook charge.success (signed, from Paystack's addresses)
-  A->>D: stored once; same activation (does nothing the second time)
+  A->>D: stored once · same activation (does nothing the second time)
   P->>A: subscription.create / invoice.payment_failed / renewal charge / disable
   A->>D: link, past due, add a year, or stop renewing
-  Note over A,D: Daily job: plans past their end (+7 days if a renewal failed) go back to Free; one-year plans get reminders 30 and 7 days before.
+  Note over A,D: Daily job: plans past their end (+7 days if a renewal failed) go back to Free · one-year plans get reminders 30 and 7 days before.
+```
+
+## UML: billing code (classes, v0.20.5-dev.2)
+
+The billing core doesn't depend on Paystack: a second provider (e.g. Paddle for USD, GBP and EUR) is another adapter with the same functions.
+
+```mermaid
+classDiagram
+  direction LR
+  class plans_ts {
+    <<shared, no secrets>>
+    +Tier free|pro|pro_plus
+    +Region za|us|uk|eu|row
+    +regionFromTimeZone(tz) Region
+    +quote(prices, settings, region, tier, kind) Quote
+    +zarCents(amount, currency, settings) int
+    +money(amount, currency) string
+  }
+  class server_ts {
+    <<server-only>>
+    +admin() service-role client
+    +userFrom(request) User
+    +startCheckout(user, body, origin) url
+    +activate(reference, transaction) activated|already|mismatch
+    +confirm(user, reference)
+    +handleEvent(raw, key)
+    +manage(user, card|cancel|refund)
+    +expire(now) count
+  }
+  class paystack_ts {
+    <<server-only adapter>>
+    +initialize() authorization_url
+    +verify(reference)
+    +createPlan() plan_code
+    +createSubscription()
+    +manageLink(code)
+    +disableSubscription(code, token)
+    +refund(reference)
+    +verifySignature(raw, headers) bool
+  }
+  class route_ts {
+    <<server-only>>
+    +billingRoute() same-site Origin · sign-in token · 4 KB body
+  }
+  class CheckoutRoute { POST /api/billing/checkout }
+  class ConfirmRoute { POST /api/billing/confirm }
+  class ManageRoute { POST /api/billing/manage }
+  class WebhookRoute { POST /api/billing/webhook/paystack · IP list · signature · 64 KB }
+  class CronRoute { GET /api/cron/billing · CRON_SECRET }
+  class Database { billing_prices · billing_settings · billing_checkouts · subscriptions · billing_events · account_plans · owner_notices }
+  CheckoutRoute --> route_ts
+  ConfirmRoute --> route_ts
+  ManageRoute --> route_ts
+  route_ts --> server_ts
+  WebhookRoute --> paystack_ts : verifySignature
+  WebhookRoute --> server_ts : handleEvent
+  CronRoute --> server_ts : expire
+  server_ts --> plans_ts : quote
+  server_ts --> paystack_ts
+  server_ts --> Database : service role
+```
+
+## UML: a paid plan's status (state, v0.20.5-dev.2)
+
+`account_plans.tier` follows the subscription: Pro or Pro Plus while it's live, Free after it ends or is refunded.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Free
+  Free --> active : verified payment (charge.success or confirm)
+  active --> active : renewal (+1 year) · upgrade Pro→Pro Plus (same end date) · refund of an upgrade (back to Pro)
+  active --> past_due : invoice.payment_failed
+  past_due --> active : renewal charge succeeds
+  past_due --> expired : 7 days after the end date (daily job)
+  active --> non_renewing : subscription.not_renew
+  active --> cancelled : Stop renewing · subscription.disable
+  non_renewing --> expired : end date passes
+  cancelled --> expired : end date passes
+  active --> expired : one-year plan ends (reminders 30 and 7 days before)
+  active --> refunded : Refund within 7 days (new plan)
+  expired --> Free
+  refunded --> Free
+  expired --> active : pays again
 ```
